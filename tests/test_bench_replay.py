@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from tcc_bench.protocol import TOPIC_ACK, TOPIC_REPORT
-from tcc_bench.replay import EventLog, Irrigation, load_irrigations, run_replay, schedule
+from tcc_bench.replay import EventLog, Irrigation, load_irrigations, run_replay, schedule, select_event
 
 IRRIGATIONS = [
     Irrigation(1, date(2024, 6, 7), 59.19),
@@ -92,6 +92,25 @@ def test_load_irrigations_numbers_events_by_date(tmp_path):
     csv.write_text("date,irr_net,irr_gross\n2024-06-20,55.1,64.82\n2024-06-07,50.31,59.19\n")
     assert load_irrigations(csv) == [Irrigation(1, date(2024, 6, 7), 59.19),
                                      Irrigation(2, date(2024, 6, 20), 64.82)]
+
+
+def test_select_event_keeps_only_that_irrigation():
+    assert select_event(IRRIGATIONS, 3) == [IRRIGATIONS[2]]
+    with pytest.raises(ValueError):
+        select_event(IRRIGATIONS, 4)
+
+
+def test_single_event_is_sent_at_once_with_its_own_key(tmp_path):
+    transport = FakeTransport(FakeBench())
+    path = tmp_path / "run_01.jsonl"
+    with EventLog(path, {"run": 1}) as events:
+        outcomes = run_replay(select_event(IRRIGATIONS, 3), 1, transport, events, day_seconds=60,
+                              t_conf=0.05, t_rel=0.05, attempts=3)
+    assert outcomes["completed"] == 1
+    assert json.loads(transport.sent[0][1])["event"] == 3
+    sent = next(json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()
+                if json.loads(line)["kind"] == "sent")
+    assert sent["scheduled_s"] == 0
 
 
 def test_happy_path(tmp_path):

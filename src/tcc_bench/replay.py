@@ -42,6 +42,14 @@ def load_irrigations(csv_path: str | Path) -> list[Irrigation]:
             for i, r in enumerate(rows, start=1)]
 
 
+def select_event(irrigations: list[Irrigation], event: int) -> list[Irrigation]:
+    """Só a rega de posição event, para o acionamento sob demanda; ela sai na hora."""
+    chosen = [irr for irr in irrigations if irr.event == event]
+    if not chosen:
+        raise ValueError(f"a rega {event} não existe; o arquivo tem {len(irrigations)} regas")
+    return chosen
+
+
 def schedule(irrigations: list[Irrigation], day_seconds: float) -> list[float]:
     """Instante de publicação de cada rega, em segundos desde o início do replay."""
     first = irrigations[0].date
