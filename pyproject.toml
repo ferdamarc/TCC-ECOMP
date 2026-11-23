@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tcc-irrigation"
+version = "0.2.0"
+description = "Lâmina de irrigação por Kc-NDVI (FAO-56) com Sentinel-2, ERA5-Land e validação por geeSEBAL no Google Earth Engine"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.24",
+    "pandas>=2.0",
+    "earthengine-api>=1.0",
+    "requests>=2.31",
+    "matplotlib>=3.7",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "paho-mqtt>=2.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+notebooks = ["jupyter>=1.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"tcc_irrigation.geesebal" = ["LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
