@@ -340,8 +340,6 @@ models/checkpoints/
 models/final/
 
 # Resultados intermediários
-results/maps/*.tif
-results/maps/*.tiff
 results/reports/*.html
 
 # ============================================================================
@@ -502,3 +500,17 @@ Dicas Apresentação com o LaTeX Beamer.pdf
 # ============================================================================
 to do.txt
 anotations.txt
+
+# ============================================================================
+# Credenciais (Google Earth Engine etc.)
+# ============================================================================
+*.env
+!*.env.example
+config/credentials.env
+config/secrets/
+*service-account*.json
+*-key.json
+
+# Firmware da bancada (PlatformIO): saída de compilação e credenciais da rede
+hardware/firmware/.pio/
+hardware/firmware/include/secrets.h
