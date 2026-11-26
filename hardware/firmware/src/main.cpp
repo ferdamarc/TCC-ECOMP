@@ -49,7 +49,7 @@ void finish_irrigation(uint32_t now) {
     build_report(last_report, sizeof(last_report), report);
     done_run = current_run;
     done_event = current_event;
-    // Se esta publicação se perder, o PC reenvia a ordem e a regra 3 reenvia o relatório.
+    // Se esta publicação se perder, o PC reenvia a ordem e a placa reenvia este relatório.
     mqtt.publish(TOPIC_REPORT, last_report);
     Serial.printf("rega %u/%u concluida: %s\n", done_run, done_event, last_report);
 }
