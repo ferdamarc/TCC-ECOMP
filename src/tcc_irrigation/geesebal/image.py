@@ -11,7 +11,7 @@ Somente a preparação da entrada foi alterada; a sequência de cálculo do bala
     via LAI (não usa a ST_B10 da C2, para preservar o método validado);
   - máscara: QA_PIXEL (ver masks.py);
   - elevação solar: propriedade SUN_ELEVATION (a C1 SR fornecia SOLAR_ZENITH_ANGLE);
-  - Landsat 5/7 não são suportados (o estudo usa 2024, Landsat 8/9).
+  - Landsat 5/7 não são suportados (os estudos usam Landsat 8/9).
 """
 import ee
 
