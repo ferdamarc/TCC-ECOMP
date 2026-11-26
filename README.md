@@ -1,6 +1,6 @@
 # TCC-UNIFESP
 
-**Sistema de Agricultura de Precisão para o Manejo Sustentável de Recursos Hídricos baseado na Fusão de Dados de Sensores IoT e Imagens de Satélite**
+**Estimativa da Lâmina de Irrigação por Sensoriamento Remoto e Dados Climáticos no Google Earth Engine**
 
 Trabalho de Conclusão de Curso apresentado ao Instituto de Ciência e Tecnologia da Universidade Federal de São Paulo (UNIFESP) como requisito parcial para obtenção do título de Bacharel em Engenharia de Computação.
 
@@ -20,20 +20,24 @@ São José dos Campos, SP
 
 ## Sobre o Projeto
 
-Este projeto propõe o desenvolvimento de um sistema de agricultura de precisão focado no manejo hídrico sustentável, baseado na fusão de dados provenientes de sensores IoT instalados em campo e de imagens de satélite. O objetivo é gerar mapas de recomendação de irrigação mais precisos e eficientes, contribuindo para:
+O projeto estima **quanto irrigar** em pivôs centrais usando **apenas dados orbitais e de reanálise climática gratuitos**, sem sensores em campo. O método segue a FAO-56 (Allen et al., 1998):
 
-- **ODS 2**: Fome Zero e Agricultura Sustentável
-- **ODS 6**: Água Potável e Saneamento
-- **ODS 12**: Consumo e Produção Responsáveis
+1. **NDVI do Sentinel-2** só nas passagens limpas (máscara Cloud Score+), interpolado entre as datas de passagem;
+2. **estágios fenológicos** e **coeficiente de cultura (Kc)** derivados do NDVI escalonado;
+3. **ETo Penman-Monteith** a partir do ERA5-Land;
+4. **balanço hídrico diário da zona radicular** (FAO-56 cap. 8) → lâmina líquida, lâmina bruta e volume;
+5. **validação independente** contra a evapotranspiração real do **geeSEBAL** (Landsat 8/9), portado para a Landsat Collection 2.
+
+Toda decisão metodológica está ligada à literatura em [docs/others/decisoes_metodologicas.md](docs/others/decisoes_metodologicas.md).
+
+Contribuições aos ODS 2 (Fome Zero e Agricultura Sustentável), 6 (Água Potável e Saneamento) e 12 (Consumo e Produção Responsáveis).
 
 ### Objetivos Específicos
 
-1. Revisar a literatura sobre IoT, sensoriamento remoto e técnicas de fusão de dados aplicadas à agricultura de precisão
-2. Definir a arquitetura do sistema de coleta e armazenamento de dados
-3. Estabelecer metodologia para aquisição e processamento de imagens de satélite
-4. Desenvolver modelo de _machine learning_ para fusão de dados
-5. Implementar protótipo do sistema com _dashboard_ de recomendação
-6. Analisar a eficácia na redução do desperdício de água
+1. Selecionar pivôs centrais e uma safra de inverno irrigada no oeste baiano a partir do levantamento ANA/Embrapa
+2. Extrair séries de NDVI das passagens limpas (Sentinel-2) e obter ETo e chuva (ERA5-Land)
+3. Estimar o Kc por sensoriamento remoto e calcular ETc, balanço hídrico, lâminas e volumes
+4. Validar a ETc contra a ETa do geeSEBAL
 
 ---
 
@@ -41,46 +45,24 @@ Este projeto propõe o desenvolvimento de um sistema de agricultura de precisão
 
 ```
 TCC-UNIFESP/
-├── docs/                      # Documentação completa
-│   ├── written/              # Monografia em LaTeX
-│   └── presentations/        # Apresentações Beamer
-│       ├── defesa/          # Apresentação de defesa
-│       ├── qualificacao/    # Apresentação de qualificação
-│       └── seminarios/      # Outras apresentações
-│
-├── data/                     # Dados do projeto (não versionados)
-│   ├── raw/                 # Dados brutos
-│   ├── interim/             # Dados intermediários
-│   ├── processed/           # Dados processados
-│   └── external/            # Dados externos (shapefiles, etc.)
-│
-├── models/                   # Modelos treinados (não versionados)
-│   ├── checkpoints/         # Checkpoints de treinamento
-│   └── final/               # Modelos finais
-│
-├── notebooks/               # Jupyter notebooks para análise
-│
-├── results/                 # Resultados e produtos
-│   ├── figures/            # Figuras para monografia
-│   ├── maps/               # Mapas temáticos
-│   ├── reports/            # Relatórios gerados
-│   └── metrics/            # Métricas de desempenho
-│
-├── hardware/                # Documentação de hardware IoT
-│   ├── schematics/         # Esquemas elétricos
-│   ├── firmware/           # Código para ESP32
-│   └── datasheets/         # Datasheets dos componentes
-│
-├── config/                  # Arquivos de configuração
-├── scripts/                 # Scripts auxiliares
-├── tests/                   # Testes unitários
-│
-├── .gitignore
-├── requirements.txt         # Dependências Python
-└── README.md               # Este arquivo
+├── config/            # config.yaml (parâmetros com fonte) e credentials.env (GEE, não versionado)
+├── data/              # não versionado: external/ (pivôs ANA), interim/ (cache GEE), processed/
+├── docs/
+│   ├── written/       # monografia (LaTeX, abnTeX2) e refs.bib
+│   ├── presentations/ # apresentações Beamer
+│   └── others/        # revisão da literatura e matriz de decisões metodológicas
+├── notebooks/         # análises exploratórias
+├── results/           # figures/, metrics/
+├── scripts/           # pontos de entrada (ver scripts/README.md)
+├── src/tcc_irrigation/
+│   ├── eto.py, weather.py                 # ETo FAO-56 e ERA5-Land
+│   ├── kc_ndvi.py, phenology.py           # Kc pelo NDVI e estágios da cultura
+│   ├── soil.py, water_balance.py          # solo (SoilGrids/FAO-56 Tab. 19) e balanço hídrico
+│   ├── geesebal/, sebal.py                # geeSEBAL portado para Landsat C2 e ETa nos pivôs
+│   ├── pivots.py, extract.py, pipeline.py # pivôs ANA, cache do GEE, modelagem por pivô
+│   └── metrics.py                         # métricas da validação
+└── tests/             # pytest (inclui os exemplos numéricos da FAO-56)
 ```
-
-Cada diretório principal contém um `README.md` com documentação detalhada.
 
 ---
 
@@ -88,134 +70,57 @@ Cada diretório principal contém um `README.md` com documentação detalhada.
 
 ### Pré-requisitos
 
-- **Python**: 3.9 ou superior
-- **LaTeX**: TeX Live (Linux), MiKTeX (Windows) ou MacTeX (macOS)
-- **Git**: para controle de versão
-- **Conda** ou **venv**: para ambiente virtual Python
+- **Python** 3.10 ou superior
+- Projeto no **Google Cloud** com a Earth Engine API habilitada
+- **LaTeX**: TeX Live, MiKTeX ou MacTeX (para a monografia)
 
 ### Instalação
 
-1. **Clone o repositório:**
-   ```bash
-   git clone https://github.com/fernando-daniel98/TCC-UNIFESP.git
-   cd TCC-UNIFESP
-   ```
+```bash
+git clone https://github.com/fernando-daniel98/TCC-UNIFESP.git
+cd TCC-UNIFESP
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -e ".[dev]"
+cp config/credentials.env.example config/credentials.env   # preencha GEE_PROJECT
+earthengine authenticate
+```
 
-2. **Crie e ative um ambiente virtual:**
-   ```bash
-   # Com conda
-   conda create -n tcc-unifesp python=3.9
-   conda activate tcc-unifesp
+### Fluxo de execução
 
-   # Ou com venv
-   python -m venv venv
-   source venv/bin/activate  # Linux/macOS
-   .\venv\Scripts\Activate   # Windows
-   ```
+```bash
+python scripts/select_pivots.py            # 1. triagem dos pivôs → preencher pivots.ids no config
+python scripts/run_study.py --extract      # 2. extrai do GEE (inclui geeSEBAL), calcula as lâminas e valida
+python scripts/make_figures.py             # 3. figuras para a monografia
+```
 
-3. **Instale as dependências Python:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+Depois da extração, `run_study.py` e `make_figures.py` rodam só com o cache local, sem GEE.
 
-4. **Configure as credenciais (se necessário):**
-   ```bash
-   cp config/credentials.env.example config/credentials.env
-   # Editar credentials.env com suas chaves
-   ```
+### Testes
+
+```bash
+pytest
+```
 
 ### Compilando a Monografia
 
 ```bash
 cd docs/written
-pdflatex monografia_EC.tex
-bibtex monografia_EC
-pdflatex monografia_EC.tex
-pdflatex monografia_EC.tex
-```
-
-Ou com `latexmk`:
-```bash
 latexmk -pdf monografia_EC.tex
-```
-
----
-
-## Uso
-
-### Executar Análise Exploratória
-```bash
-jupyter notebook notebooks/01_exploratory_data_analysis.ipynb
-```
-
-### Processar Dados de Satélite
-```bash
-python scripts/download_satellite_data.py \
-  --start-date 2025-01-01 \
-  --end-date 2025-12-31 \
-  --cloud-cover 20
-```
-
-### Treinar Modelo
-```bash
-python scripts/train_model.py \
-  --model random_forest \
-  --features data/processed/features.csv \
-  --target umidade_solo
-```
-
-### Gerar Mapa de Irrigação
-```bash
-python scripts/generate_irrigation_map.py \
-  --model models/final/rf_v1.0.pkl \
-  --features data/processed/features_20251208.tif \
-  --output results/maps/
-```
-
----
-
-## Testes
-
-```bash
-pytest tests/
 ```
 
 ---
 
 ## Status do Desenvolvimento
 
-- [x] Estruturação do repositório
-- [x] Fundamentação teórica
-- [ ] Coleta de dados IoT (Caminho B)
-- [ ] Processamento de imagens de satélite
-- [ ] Fusão de dados
-- [ ] Treinamento de modelos
-- [ ] Validação
-- [ ] Dashboard de recomendação
-- [ ] Escrita da monografia
+- [x] Revisão da literatura e redefinição do método (sem IoT)
+- [x] Implementação do método e testes contra a FAO-56
+- [x] Portagem do geeSEBAL para Landsat Collection 2
+- [ ] Seleção dos pivôs e da safra
+- [ ] Extração GEE e validação contra geeSEBAL
+- [ ] Figuras
+- [ ] Escrita final da monografia
 - [ ] Preparação da defesa
-
----
-
-## Documentação Adicional
-
-- [Documentação Completa](docs/README.md)
-- [Estrutura de Dados](data/README.md)
-- [Notebooks](notebooks/README.md)
-- [Hardware IoT](hardware/README.md)
-- [Scripts](scripts/README.md)
-
----
-
-## Contribuindo
-
-Este é um projeto acadêmico individual. Sugestões e feedback são bem-vindos através de _issues_.
-
----
-
-## Licença
-
-Este projeto é desenvolvido para fins acadêmicos como parte do Trabalho de Conclusão de Curso.
 
 ---
 
@@ -235,21 +140,19 @@ UNIFESP - Instituto de Ciência e Tecnologia
 
 - Profa. Dra. Fernanda Quelho Rossi pela orientação
 - UNIFESP - Instituto de Ciência e Tecnologia
+- Equipe do geeSEBAL (et-brasil/UFRGS), cujo código (licença MIT) foi portado neste trabalho
 
 ---
 
 ## Citação
 
-Se você utilizar este trabalho, por favor cite:
-
 ```bibtex
-@mastersthesis{marcelino2025tcc,
+@mastersthesis{marcelino2026tcc,
   author  = {Fernando Daniel Marcelino},
-  title   = {Sistema de Agricultura de Precisão para o Manejo Sustentável 
-             de Recursos Hídricos baseado na Fusão de Dados de Sensores 
-             IoT e Imagens de Satélite},
+  title   = {Estimativa da Lâmina de Irrigação por Sensoriamento Remoto
+             e Dados Climáticos no Google Earth Engine},
   school  = {Universidade Federal de São Paulo},
-  year    = {2025},
+  year    = {2026},
   address = {São José dos Campos, SP},
   type    = {Trabalho de Conclusão de Curso}
 }
@@ -257,4 +160,4 @@ Se você utilizar este trabalho, por favor cite:
 
 ---
 
-**Última atualização:** Dezembro de 2025
+**Última atualização:** Outubro de 2026

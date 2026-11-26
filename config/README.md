@@ -1,10 +1,5 @@
 # Configurações
 
-Contém arquivos de configuração centralizados para o sistema.
-
-## Arquivos
-
-- `config.yaml` - Configuração principal do projeto
-- `logging_config.yaml` - Configuração de logs
-- `credentials.env.example` - Template para variáveis de ambiente sensíveis
-
+- `config.yaml` — parâmetros do estudo (pivôs, período, cultura, sensores, solo, irrigação). Cada valor indica a fonte na literatura; os marcados como **SEM VALOR CANÔNICO** não têm valor fixado pela literatura e são declarados no arquivo.
+- `estudos/<estudo>.yaml` — blocos `study` e `pivots` de outro estudo, sobrepostos ao `config.yaml` com `--config`; os parâmetros do método continuam no `config.yaml`.
+- `credentials.env.example` — modelo das variáveis do Google Earth Engine. Copie para `credentials.env` (não versionado) e preencha `GEE_PROJECT`.

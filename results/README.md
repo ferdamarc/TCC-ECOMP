@@ -1,17 +1,4 @@
 # Resultados
 
-Armazena os produtos finais gerados pelo sistema: figuras, mapas, relatórios e métricas.
-
-## Estrutura
-
-- `figures/` - Figuras para monografia e apresentações
-- `maps/` - Mapas temáticos e produtos de sensoriamento remoto
-- `reports/` - Relatórios automáticos gerados
-- `metrics/` - Métricas de desempenho dos modelos
-├── introducao/
-├── fundamentacao/
-├── metodologia/
-├── resultados/
-└── conclusao/
-```
-
+- `figures/` — figuras da monografia (`scripts/make_figures.py`)
+- `metrics/` — resumo do ciclo por pivô, pares ETc × ETa e métricas da validação contra o geeSEBAL (`scripts/run_study.py`)

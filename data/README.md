@@ -1,10 +1,7 @@
 # Dados
 
-Contém todos os dados utilizados no projeto. **Os arquivos de dados não são versionados no Git.**
+**Os arquivos de dados não são versionados no Git.**
 
-## Estrutura
-
-- `raw/` - Dados brutos (IoT, satélite, meteorológicos)
-- `interim/` - Dados intermediários após pré-processamento
-- `processed/` - Dados finais prontos para modelagem
-- `external/` - Dados de fontes externas (shapefiles, etc.)
+- `external/pivos_ana/` — pivôs centrais do levantamento ANA/Embrapa (GeoJSON baixado por `scripts/select_pivots.py`)
+- `interim/<estudo>/<pivô>/` — cache das extrações do GEE (NDVI, ERA5-Land, geeSEBAL, metadados); `interim/selecao/<estudo>/` guarda a triagem dos pivôs
+- `processed/<estudo>/` — balanço hídrico diário (`<pivô>_balanco.csv`) e regas (`<pivô>_regas.csv`) por pivô
