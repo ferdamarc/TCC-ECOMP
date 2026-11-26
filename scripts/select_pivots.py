@@ -1,4 +1,4 @@
-"""Seleção dos pivôs de estudo (Fase 1).
+"""Seleção dos pivôs de estudo.
 
 1. Baixa do SNIRH os pivôs do levantamento ANA & Embrapa (2019) dentro de `pivots.bbox`.
 2. Para uma amostra de candidatos, extrai no GEE a série de NDVI (Sentinel-2) da janela do
