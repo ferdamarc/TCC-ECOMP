@@ -20,6 +20,3 @@ paho-mqtt>=2.0
 
 # Testes
 pytest>=7.4
-
-# Notebooks (opcional)
-jupyter>=1.0
