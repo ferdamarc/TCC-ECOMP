@@ -100,7 +100,7 @@ TCC-UNIFESP/
 ### Instalação
 
 ```bash
-git clone https://github.com/fernando-daniel98/TCC-UNIFESP.git
+git clone https://github.com/ferdamarc/TCC-UNIFESP.git
 cd TCC-UNIFESP
 python -m venv .venv
 .venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
@@ -155,7 +155,7 @@ latexmk -pdf monografia_EC.tex
 
 **Fernando Daniel Marcelino**  
 LinkedIn:  [fernando-daniel](https://www.linkedin.com/in/fernando-daniel/)
-GitHub: [@fernando-daniel98](https://github.com/fernando-daniel98)
+GitHub: [@ferdamarc](https://github.com/ferdamarc)
 
 **Orientadora**  
 Profa. Dra. Fernanda Quelho Rossi  
