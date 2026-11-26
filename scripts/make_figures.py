@@ -1,4 +1,4 @@
-"""Figuras da monografia a partir do cache e dos resultados (sem GEE) -> results/figures/.
+"""Figuras da monografia a partir do cache e dos resultados (sem GEE) -> results/figures/<estudo>/.
 
   ndvi_<pivô>.png       NDVI observado (válido/descartado), série diária interpolada e estágios
   kc_<pivô>.png         Kc estimado pelo NDVI ao longo do ciclo
@@ -9,7 +9,7 @@ Paleta categórica fixa e validada (skill dataviz); identidade nunca só por cor
 (legenda e rótulos diretos).
 
 Exemplo:
-    python scripts/make_figures.py
+    python scripts/make_figures.py --config config/estudos/cristalina_2024.yaml
 """
 from __future__ import annotations
 
@@ -130,7 +130,7 @@ def main() -> None:
     p.add_argument("--config", default=None)
     args = p.parse_args()
     cfg = settings.load_config(args.config)
-    out = ROOT / "results" / "figures"
+    out = ROOT / "results" / "figures" / cfg["study"]["name"]
     out.mkdir(parents=True, exist_ok=True)
 
     ids = [str(i) for i in cfg["pivots"]["ids"]] or None

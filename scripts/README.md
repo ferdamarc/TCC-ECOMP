@@ -6,7 +6,7 @@ Pontos de entrada do experimento, na ordem de uso. Os scripts do cálculo da lâ
 |---|---|---|
 | `select_pivots.py` | sim | baixa os pivôs ANA/Embrapa do recorte e tria candidatos (ciclo nítido no NDVI, passagens Landsat limpas) |
 | `run_study.py` | só com `--extract` | extrai o cache, calcula o balanço hídrico e as lâminas por pivô; métricas ETc × ETa geeSEBAL |
-| `make_figures.py` | não | figuras em `results/figures/` |
+| `make_figures.py` | não | figuras de cada estudo em `results/figures/<estudo>/` |
 | `run_replay.py` | não | envia à bancada, por MQTT, uma rega (`--event K`) ou todas as regas de um pivô e grava os registros brutos |
 | `evaluate_bench.py` | não | tabelas da avaliação da bancada em `results/metrics/` |
 | `gee/escolher_area.js` | sim (Code Editor) | escolha visual da área de um novo estudo: ao clicar em um pivô, mostra a textura do solo e a curva de NDVI das passagens limpas da janela |
