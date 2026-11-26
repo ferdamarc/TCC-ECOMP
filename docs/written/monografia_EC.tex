@@ -22,6 +22,7 @@
 \usepackage{indentfirst}			% Indenta o primeiro parágrafo de cada seção.
 \usepackage{color}				% Controle das cores
 \usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{amsmath}			% Equações matemáticas
 % ---
 
 % ---
@@ -64,10 +65,10 @@
 % ---
 % Informações de dados para CAPA e FOLHA DE ROSTO
 % ---
-\titulo{Sistema de Agricultura de Precisão para o Manejo Sustentável de Recursos Hídricos baseado na Fusão de Dados de Sensores IoT e Imagens de Satélite}
+\titulo{Sistema de Agricultura de Precisão para o Manejo Sustentável de Recursos Hídricos baseado em Imagens de Satélite}
 \autor{Fernando Daniel Marcelino}
 \local{São José dos Campos, SP}
-\data{Dezembro de 2025}
+\data{Abril de 2026}
 \orientador{Profa. Dra. Fernanda Quelho Rossi}
 %\coorientador{Profa. Dra. Nome da Coorientadora}
 \instituicao{%
@@ -238,46 +239,21 @@ Por fim, agradeço a todos que, de alguma forma, contribuíram para a realizaç�
 % RESUMOS
 % ---
 \begin{resumo}
-A escassez e a distribuição desigual dos recursos hídricos colocam a agricultura sob forte pressão para produzir 
-mais, com menor desperdício de água e menor impacto ambiental. Diante desse cenário, e em consonância com os Objetivos de 
-Desenvolvimento Sustentável (ODS 2, 6 e 12), esta monografia descreve o projeto de um sistema de agricultura de precisão 
-para o manejo sustentável de recursos hídricos, fundamentado na integração de duas fontes principais de informação: medições de redes 
-de sensores em campo e dados de sensoriamento remoto orbitais. O trabalho aborda, inicialmente, os fundamentos teóricos de Internet 
-das Coisas (IoT), sensoriamento remoto e fusão de dados, com ênfase em sensores de umidade do solo, índices espectrais derivados de imagens 
-multiespectrais e produtos de missões espaciais como Sentinel e Landsat. Em seguida, é proposta uma arquitetura em camadas 
-que abrange aquisição, transmissão, armazenamento e tratamento de dados, incluindo rotinas de pré-processamento e sincronização 
-temporal. A partir desse fluxo, são definidos conjuntos de atributos que combinam variáveis de solo, clima e informações espectrais para 
-alimentar modelos de aprendizado de máquina voltados à estimativa de indicadores de estado hídrico e à geração de mapas de recomendação 
-de irrigação em nível de talhão. Complementarmente, delineia-se a implementação de um protótipo de interface visual para apoio à decisão, 
-capaz de apresentar mapas, séries temporais e alertas de forma intuitiva. Como contribuição, o trabalho organiza boas práticas de projeto 
-de dados, documenta uma metodologia de fusão IoT–satélite e oferece uma base estruturada para desenvolvimentos futuros em irrigação inteligente 
-e agricultura de precisão sustentável.
- 
+% pendente
+
 \vspace{\onelineskip}
 \noindent
-\textbf{Palavras-chave}: agricultura de precisão; recursos hídricos; irrigação inteligente; Internet das Coisas; sensoriamento remoto.
+\textbf{Palavras-chave}: % pendente
 \end{resumo}
 
 
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-Water scarcity and the uneven distribution of water resources place agriculture under strong pressure to 
-increase production while reducing water waste and environmental impacts. In this context, and in accordance 
-with the Sustainable Development Goals (SDGs 2, 6 and 12), this monograph describes the design of a precision agriculture 
-system for sustainable water resources management, grounded in the integration of two main sources of 
-information: measurements from in-field IoT sensor networks and orbital remote sensing data. The work first discusses the theoretical 
-foundations of the Internet of Things, remote sensing and data fusion, with textitasis on soil moisture sensors, spectral 
-indices derived from multispectral imagery and products from space missions such as Sentinel and Landsat. Next, a layered 
-architecture is proposed, covering data acquisition, transmission, storage and processing, including preprocessing routines 
-and temporal synchronization. Based on this flow, feature sets are defined that combine soil, climate and spectral variables to feed 
-machine learning models aimed at estimating indicators of crop water status and generating irrigation recommendation maps at field level. 
-Additionally, the implementation of a visual decision-support prototype is outlined, capable of presenting maps, time series and alerts in an 
-intuitive way. As its main contributions, this work organizes data-project best practices, documents a methodology for IoT–satellite 
-data fusion and provides a structured basis for future developments in smart irrigation and sustainable precision agriculture.
- 
+% pendente
+
 \vspace{\onelineskip}
-\noindent 
-\textbf{Key-words}: precision agriculture; water resources; smart irrigation; Internet of Things; remote sensing.
+\noindent
+\textbf{Key-words}: % pendente
 \end{otherlanguage*}
 \end{resumo}
 
@@ -300,99 +276,56 @@ data fusion and provides a structured basis for future developments in smart irr
 
 % ---
 % inserir lista de abreviaturas e siglas
+% REVISAR AO FINAL DA MONOGRAFIA
 % ---
 \begin{siglas}
-  \item[ABNT] Associação Brasileira de Normas Técnicas
-  \item[ADC] Conversor Analógico--Digital (\textit{Analog-to-Digital Converter})
-  \item[ALOS] \textit{Advanced Land Observing Satellite}
+  \item[ANA] Agência Nacional de Águas e Saneamento Básico
   \item[API] Interface de Programação de Aplicações (\textit{Application Programming Interface})
-  \item[ASTER] \textit{Advanced Spaceborne Thermal Emission and Reflection Radiometer}
-  \item[CLI] Interface de Linha de Comando (\textit{Command-Line Interface})
-  \item[COG] \textit{Cloud Optimized GeoTIFF} (GeoTIFF otimizado para acesso em nuvem)
-  \item[CPU] Unidade Central de Processamento (\textit{Central Processing Unit})
-  \item[CRS] Sistema de Referência de Coordenadas (\textit{Coordinate Reference System})
-  \item[CSS] \textit{Chirp Spread Spectrum} (Espalhamento espectral por chirp)
-  \item[CSV] Valores Separados por Vírgula (\textit{Comma-Separated Values})
-  \item[DOY] Dia do Ano (\textit{Day of Year})
-  \item[DVC] \textit{Data Version Control} (controle de versão de dados)
-  \item[EM38-MK2] Sensor de indução eletromagnética Geonics EM38-MK2
-  \item[ESP] Família de microcontroladores da Espressif
-  \item[ESP32] Microcontrolador/SoC da Espressif (família ESP)
-  \item[ET] Evapotranspiração
-  \item[F1] Medida-F1 (\textit{F1-score})
-  \item[GDAL] \textit{Geospatial Data Abstraction Library}
-  \item[GeoTIFF] \textit{Geographic Tagged Image File Format}
-  \item[GPIO] Entradas/Saídas de Propósito Geral (\textit{General Purpose Input/Output})
-  \item[GPS] Sistema de Posicionamento Global (\textit{Global Positioning System})
-  \item[Git] Sistema de controle de versão distribuído (\textit{Git})
-  \item[GitHub] Plataforma de hospedagem e colaboração de repositórios Git
-  \item[HLS] \textit{Harmonized Landsat and Sentinel-2}
-  \item[HTTP] \textit{Hypertext Transfer Protocol}
-  \item[I2C] \textit{Inter-Integrated Circuit}
-  \item[IDE] \textit{Integrated Development Environment} (Ambiente de Desenvolvimento Integrado)
-  \item[INMET] Instituto Nacional de Meteorologia
+  \item[CIMEC] Calibração por Modelagem Inversa em Condições Extremas (\textit{Calibration using Inverse Modeling at Extreme Conditions})
+  \item[ECMWF] Centro Europeu de Previsões Meteorológicas a Médio Prazo (\textit{European Centre for Medium-Range Weather Forecasts})
+  \item[EF] Fração Evaporativa (\textit{Evaporative Fraction})
+  \item[Embrapa] Empresa Brasileira de Pesquisa Agropecuária
+  \item[ERA5-Land] Reanálise climática do ECMWF para superfícies continentais
+  \item[ETa] Evapotranspiração Real (\textit{Actual Evapotranspiration})
+  \item[ETc] Evapotranspiração da Cultura
+  \item[ETf] Fração de Evapotranspiração (ETa/ETo)
+  \item[ETo] Evapotranspiração de Referência
+  \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization})
+  \item[GEE] \textit{Google Earth Engine}
+  \item[GPIO] Entrada e Saída de Uso Geral (\textit{General Purpose Input/Output})
+  \item[GPRS] Serviço Geral de Rádio por Pacotes (\textit{General Packet Radio Service})
+  \item[HYBRAS] Banco de Dados Hidrofísicos de Solos Brasileiros (\textit{Hydrophysical Database for Brazilian Soils})
   \item[IoT] Internet das Coisas (\textit{Internet of Things})
-  \item[IoU] Interseção sobre União (\textit{Intersection over Union})
-  \item[LPWAN] \textit{Low-Power Wide-Area Network}
-  \item[LoRa] \textit{Long Range}
-  \item[LoRaWAN] \textit{LoRa Wide Area Network}
-  \item[LST] Temperatura da Superfície Terrestre (\textit{Land Surface Temperature})
-  \item[LX6] Núcleo Xtensa LX6 (microarquitetura usada no ESP32)
+  \item[JSON] Notação de Objetos JavaScript (\textit{JavaScript Object Notation})
+  \item[Kc] Coeficiente de Cultura
+  \item[Ks] Coeficiente de Estresse Hídrico
+  \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
-  \item[MCU] Unidade de Microcontrolador (\textit{Microcontroller Unit})
-  \item[ML] Aprendizado de Máquina (\textit{Machine Learning})
-  \item[MNDWI] \textit{Modified Normalized Difference Water Index}
-  \item[MQTT] \textit{Message Queuing Telemetry Transport}
-  \item[MSI] \textit{MultiSpectral Instrument} (Sentinel-2)
-  \item[MySQL] Sistema Gerenciador de Banco de Dados relacional MySQL
-  \item[NDMI] \textit{Normalized Difference Moisture Index}
-  \item[NDVI] \textit{Normalized Difference Vegetation Index}
-  \item[NDWI] \textit{Normalized Difference Water Index}
+  \item[MATOPIBA] Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
+  \item[MBE] Erro Médio de Viés (\textit{Mean Bias Error})
+  \item[MQTT] Transporte de Telemetria por Enfileiramento de Mensagens (\textit{Message Queuing Telemetry Transport})
+  \item[MSI] Instrumento Multiespectral (\textit{MultiSpectral Instrument})
+  \item[NDVI] Índice de Vegetação por Diferença Normalizada (\textit{Normalized Difference Vegetation Index})
   \item[NIR] Infravermelho Próximo (\textit{Near-Infrared})
-  \item[ODS] Objetivos de Desenvolvimento Sustentável
-  \item[OLI/TIRS] \textit{Operational Land Imager}/\textit{Thermal Infrared Sensor} (Landsat 8/9)
-  \item[ONU] Organização das Nações Unidas
-  \item[PALSAR] \textit{Phased Array type L-band Synthetic Aperture Radar}
-  \item[PCA] Análise de Componentes Principais (\textit{Principal Component Analysis})
-  \item[QA/QC] Garantia/Controle de Qualidade (\textit{Quality Assurance/Quality Control})
-  \item[QGIS] \textit{Quantum GIS} (software SIG de código aberto)
-  \item[RF] Rádio Frequência
+  \item[OLI] Imageador Terrestre Operacional (\textit{Operational Land Imager})
+  \item[PBIAS] Viés Percentual (\textit{Percent Bias})
+  \item[PWM] Modulação por Largura de Pulso (\textit{Pulse Width Modulation})
+  \item[RAW] Água Facilmente Disponível (\textit{Readily Available Water})
   \item[RMSE] Raiz do Erro Quadrático Médio (\textit{Root Mean Square Error})
-  \item[RTC] Relógio de Tempo Real (\textit{Real-Time Clock})
-  \item[S1] Sentinel-1
-  \item[S2] Sentinel-2
-  \item[SAR] Radar de Abertura Sintética (\textit{Synthetic Aperture Radar})
-  \item[SDA/SCL] Linhas de dados/clock do barramento I2C (\textit{Serial Data}/\textit{Serial Clock})
-  \item[SIMEPAR] Sistema de Tecnologia e Monitoramento Ambiental do Paraná
-  \item[SMA] Sistema Multiagente
-  \item[SNAP] \textit{Sentinel Application Platform}
-  \item[SoC] Sistema em Chip (\textit{System-on-Chip})
-  \item[SPI] \textit{Serial Peripheral Interface}
+  \item[SEBAL] Algoritmo de Balanço de Energia da Superfície Terrestre (\textit{Surface Energy Balance Algorithm for Land})
+  \item[SETMI] Interface de Modelagem Espacial da Evapotranspiração (\textit{Spatial EvapoTranspiration Modeling Interface})
+  \item[SIMETAW] \textit{Simulation of Evapo-Transpiration of Applied Water}
   \item[SR] Sensoriamento Remoto
-  \item[SRAM] Memória RAM Estática (\textit{Static Random-Access Memory})
-  \item[SWIR] Infravermelho de Ondas Curtas (\textit{Shortwave Infrared})
-  \item[TCC] Trabalho de Conclusão de Curso
-  \item[TTN] \textit{The Things Network}
-  \item[UART] \textit{Universal Asynchronous Receiver-Transmitter}
-  \item[ULA] Unidade Lógica e Aritmética
-  \item[UNIFESP] Universidade Federal de São Paulo
+  \item[SWAMP] \textit{Smart Water Management Platform}
+  \item[TAW] Água Total Disponível (\textit{Total Available Water})
+  \item[TCP/IP] Protocolo de Controle de Transmissão/Protocolo de Internet (\textit{Transmission Control Protocol/Internet Protocol})
+  \item[TIRS] Sensor Infravermelho Termal (\textit{Thermal Infrared Sensor})
   \item[UR] Umidade Relativa
-  \item[UTM] \textit{Universal Transverse Mercator}
-  \item[Wi-Fi] Rede local sem fio (\textit{Wireless Fidelity})
-  \item[ZigBee] Protocolo de comunicação sem fio de baixo consumo (\textit{ZigBee})
+  \item[USDA] Departamento de Agricultura dos Estados Unidos (\textit{United States Department of Agriculture})
+  \item[VRI] Irrigação a Taxa Variável (\textit{Variable Rate Irrigation})
+  \item[webGIS] Sistemas de Informação Geográfica na Web (\textit{web-based Geographic Information Systems})
 \end{siglas}
 % ---
-
-% ---
-% inserir lista de símbolos
-% % ---
-% \begin{simbolos}
-%   \item[$ m $] Massa do veículo
-%   \item[$ x $] Posição do veículo
-%   \item[$ \theta $] Ângulo de ataque do veículo
-%   \item[$ \Omega $] Ohm
-% \end{simbolos}
-% % ---
 
 % ---
 % inserir o sumario
@@ -413,652 +346,558 @@ data fusion and provides a structured basis for future developments in smart irr
 \chapter{Introdução}
 \label{cap_Intro}
 
-Nas últimas décadas, o aumento da demanda global por alimentos e a intensificação da
-agricultura têm elevado a pressão sobre os recursos naturais, especialmente a água. Esse recurso,
-essencial para a manutenção da vida e para a produção agrícola, vem sofrendo escassez em diversas
-regiões, o que tem intensificado a busca por soluções que promovam o uso racional e sustentável da
-água \cite{fao2022sofa}. Essa preocupação está diretamente alinhada aos Objetivos de Desenvolvimento
-Sustentável (ODS), estabelecidos pela Agenda 2030 da Organização das Nações Unidas (ONU), em
-especial os ODS de números 2, 6 e 12, que visam assegurar a segurança alimentar, melhorar o
-manejo hídrico e promover práticas agrícolas sustentáveis. Nesse contexto, a gestão eficaz e
-sustentável da água na agricultura não é apenas uma necessidade técnica, mas uma demanda
-decisiva para garantir a estabilidade ambiental e social \cite{rocha2024exploracao}.
+A agricultura é o maior usuário de água do mundo e responde por mais de 70\% das retiradas globais de água doce \cite{fao2020sofa}. No Brasil, a irrigação corresponde a aproximadamente metade de toda a água retirada, e na Bahia e em Minas Gerais destaca-se a demanda dos pivôs centrais \cite{ana2024conjuntura}. Diante do aumento da demanda, da irregularidade das chuvas e da competição pelo recurso, a decisão de irrigar não pode se limitar a calendários fixos ou à percepção visual do produtor. É preciso estimar, com dados acessíveis e método reprodutível, quanta água a cultura consome e repor apenas essa quantidade. O Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura (FAO, do inglês \textit{Food and Agriculture Organization of the United Nations}), conhecido como FAO-56, organiza esse cálculo a partir da evapotranspiração de referência, dos coeficientes de cultura e do balanço hídrico do solo, e permanece a base mais consolidada para o manejo da irrigação \cite{allen1998fao56}.
 
-Ao mesmo tempo, o avanço das tecnologias digitais aplicadas à agricultura, como o
-sensoriamento remoto e a IoT, tem possibilitado a coleta massiva de dados
-ambientais e produtivos, abrindo novas oportunidades para o aprimoramento do manejo hídrico e o
-aumento da eficiência no uso da água. Entretanto, observa-se que a adoção dessas tecnologias ainda
-ocorre de forma fragmentada, impedindo uma visão integrada e em tempo quase real da dinâmica
-hídrica nas lavouras. Segundo \citeonline{wang2024integration}, apesar do progresso obtido pela combinação de
-sensores de solo, dados de satélite e técnicas de aprendizado de máquina, persistem desafios
-relacionados à qualidade, à padronização e à interoperabilidade das informações — fatores que
-comprometem a construção de modelos generalizáveis para a agricultura de precisão. Essa falta de
-integração entre diferentes fontes de dados limita a geração de produtos aplicáveis, como mapas de
-irrigação e relatórios de recomendação, que são essenciais para orientar práticas agrícolas mais
-eficientes e ambientalmente responsáveis.
+A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares: estimar a necessidade de água da cultura e executar essa decisão no campo, aplicando a lâmina recomendada.
 
-Diante desse cenário, o presente estudo propõe o desenvolvimento de uma metodologia de
-fusão de dados que combine informações provenientes de sensores IoT e de imagens de satélite,
-utilizando técnicas de aprendizado de máquina para gerar recomendações precisas e dinâmicas de
-irrigação. Essa abordagem busca superar as lacunas existentes na integração e automação de dados
-agrícolas, promovendo uma visão mais completa e multiescalar do comportamento hídrico das áreas
-cultivadas. Ao conectar o desafio global da sustentabilidade hídrica às oportunidades
-proporcionadas pela inovação tecnológica, esta pesquisa se apresenta como uma contribuição
-concreta à agricultura de precisão sustentável, fortalecendo o compromisso com o uso racional dos
-recursos naturais e com os objetivos propostos pela Agenda 2030.
+Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal do Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
 
-% ---
-% Seção Trabalhos Correlatos
-% ---
+Neste trabalho, a lâmina de irrigação é estimada apenas com dados orbitais e de reanálise climática gratuitos, sem sensores de campo na entrada do cálculo. Essa escolha dispensa a instalação, a calibração e a manutenção de equipamentos na lavoura, permite estudar safras passadas e possibilita avaliar a estimativa de forma independente, comparando a demanda calculada pelo Kc derivado do NDVI com a ETa do geeSEBAL, obtida por um princípio físico diferente.
+
+A segunda capacidade, a execução da decisão, é tratada por um sistema embarcado. Um microcontrolador recebe pela rede a prescrição de irrigação calculada e aciona a aplicação da água, controlando o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real com o atuador emulado: quatro diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}), cada um associado a um nível do volume prescrito, variam de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
+
 \section{Trabalhos Correlatos}
-\label{sec:trabalhos_correlatos}
+\label{sec:trab_corr}
 
-Após a contextualização apresentada, que evidencia a pressão crescente sobre os recursos
-hídricos e o alinhamento do tema aos Objetivos de Desenvolvimento Sustentável (ODS 2, 6 e
-12), e de toda fundamentação teórica, que definiu os conceitos de IoT e
-sensoriamento remoto aplicados ao manejo hídrico, esta seção discute trabalhos que
-efetivamente aplicam essas tecnologias em contextos agrícolas.
+Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na web (webGIS, do inglês \textit{web-based Geographic Information Systems}). \citeonline{vuolo2015advisory} descrevem serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
 
-Os estudos selecionados foram organizados em três eixos: (i) IoT na agricultura, desde revisões
-gerais até aplicações em campo; (ii) sensoriamento remoto e gestão hídrica; e (iii) fusão de
-sensores próximos e remotos. Em conjunto, esses trabalhos ajudam a explicitar a lacuna que
-esta monografia busca abordar: a integração sistemática entre dados de redes de sensores IoT
-e produtos de sensoriamento remoto para apoiar decisões de irrigação em agricultura de
-precisão.
+Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. \citeonline{french2023yuma} processaram no GEE séries de NDVI do Sentinel-2, derivaram delas os estágios de crescimento no formato da FAO-56 e estimaram, com coeficientes de cultura tabelados, a evapotranspiração diária da cultura (ETc) de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. \citeonline{rouault2025simetaw} substituíram o Kc fixo por cultura do modelo de balanço hídrico SIMETAW (do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Os dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
 
-\subsection{IoT na agricultura: de revisões gerais a aplicações em campo}
+Para avaliar estimativas desse tipo sem medições de campo, \citeonline{goncalves2022geesebal} aplicaram o geeSEBAL, com Landsat e ERA5-Land, em cana-de-açúcar irrigada no Brasil. Contra torres de covariância turbulenta, a ETa diária apresentou raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}) de 0,46~mm/dia e coeficiente de determinação ($R^2$) de 0,97. Os autores também usaram essa ETa em um balanço hídrico para identificar períodos de estresse hídrico na safra. Esse resultado sustenta o uso do geeSEBAL como referência independente neste trabalho.
 
-Em consonância com a discussão sobre o papel da IoT na agricultura 4.0,
-\citeonline{kumar2024smart} apresentam uma revisão extensa sobre o uso de tecnologias de IoT
-na agricultura inteligente e sustentável. Os autores descrevem arquiteturas em camadas
-(sensoriamento, comunicação e aplicação), tipos de sensores (solo, clima, planta), protocolos de
-comunicação (Wi-Fi, LoRa, ZigBee, entre outros) e plataformas em nuvem para armazenamento
-e análise de dados. O survey também destaca aplicações como irrigação inteligente,
-monitoramento de condições ambientais, rastreabilidade e automação de operações agrícolas,
-associando-as a ganhos em eficiência de uso de insumos, produtividade e sustentabilidade. Ao
-mesmo tempo, aponta desafios recorrentes, como limitações de conectividade em áreas rurais,
-interoperabilidade entre dispositivos heterogêneos, segurança, privacidade e modelos de
-negócio para adoção em larga escala.
+Indo além da estimativa, \citeonline{barker2018vri} levaram a prescrição obtida por satélite até a aplicação da água. Um modelo de evapotranspiração e balanço hídrico alimentado por imagens Landsat, implementado na interface de modelagem espacial da evapotranspiração (SETMI, do inglês \textit{Spatial EvapoTranspiration Modeling Interface}), gerou prescrições de irrigação a taxa variável (VRI, do inglês \textit{Variable Rate Irrigation}) para pivôs centrais com milho e soja em Nebraska, nos Estados Unidos. O tratamento guiado pelo modelo foi o que mais aplicou água em todos os casos, sem produtividade superior à dos demais tratamentos. Os autores atribuíram o excesso ao acúmulo de erros no balanço hídrico, provavelmente pela superestimativa da evaporação do solo, e recomendaram imagens sem nuvens mais frequentes e o uso de medições de umidade do solo. O estudo indica que, quando a prescrição é executada automaticamente, os erros da estimativa chegam diretamente ao campo, o que reforça a necessidade de avaliá-la de forma independente.
 
-Focando especificamente em sistemas pecuários, mas com pertinência técnica ao contexto agrícola
-em geral, \citeonline{farooq2022survey} realizam um survey sobre o papel da IoT na
-implementação de ambientes de pecuária inteligente. O trabalho discute de forma detalhada a
-infraestrutura de redes IoT, arquiteturas em camadas, topologias e protocolos de
-comunicação, bem como desafios de escalabilidade, consumo energético, robustez da
-comunicação sem fio e padronização. São apresentados casos de uso envolvendo sensores
-vestíveis, coleiras inteligentes e nós distribuídos para monitoramento de saúde, bem-estar e
-produtividade dos animais. Embora o foco seja a produção animal, os pontos críticos
-levantados -- sobretudo no que se refere à confiabilidade da rede e à gestão de grandes
-volumes de dados -- são análogos aos enfrentados por redes de sensores de solo e clima,
-reforçando aspectos sobre os limites e potencialidades da IoT em ambientes rurais.
+Na execução automática, os sistemas descritos a seguir partem de sensores instalados na lavoura. \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. \citeonline{kamienski2019swamp} apresentaram a plataforma SWAMP (do inglês \textit{Smart Water Management Platform}), de internet das coisas (IoT, do inglês \textit{Internet of Things}), avaliada em quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia), em um pivô central com irrigação a taxa variável que alterna soja e algodão. As leituras dos sensores chegam à plataforma por um intermediário (\textit{broker}) do protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}), e a análise de desempenho, feita com dados sintéticos de um simulador de sensores, mostrou que a plataforma atende os pilotos, mas exige configurações específicas para operar em maior escala. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
 
-No contexto da agricultura familiar brasileira, \citeonline{gomes2023iot} propõem uma solução
-de baixo custo baseada em IoT para monitoramento agroclimático e suporte à irrigação
-sustentável, aproximando os conceitos discutidos na revisão de \citeonline{kumar2024smart} de
-uma realidade de pequena escala, fundamental para o presente estudo. O sistema integra
-sensores de umidade e temperatura do ar e do solo, sensores de vazão e atuadores de irrigação
-a um software supervisório de código aberto (ScadaBR), com armazenamento dos dados em
-banco MySQL. Implantada em horta experimental no Sul/Sudoeste de Minas Gerais, a solução
-apresenta boa concordância entre os dados coletados e informações meteorológicas oficiais do
-INMET, evidenciando potencial para apoiar decisões de irrigação e reduzir desperdícios de
-água em propriedades com restrições de capital. Este estudo reforça, de
-forma prática, a viabilidade de arquiteturas acessíveis e abertas para o contexto de agricultura
-familiar e para estudo em pequeno porte.
-
-\citeonline{trinta2021gerenciamento} avançam na direção da automatização da irrigação, ao
-apresentar um sistema autônomo de gerenciamento baseado em uma arquitetura com Sistema
-Multiagente (SMA) e IoT. Na solução proposta, um Raspberry Pi executa os agentes
-responsáveis por tomar decisões a partir de dados coletados por microcontroladores, que leem
-sensores de solo e clima e acionam atuadores de irrigação. A comunicação ocorre via
-\textit{middleware} ContextNet, e uma aplicação web permite ao usuário acompanhar o estado do
-cultivo e intervir quando necessário. Os resultados do estudo de caso indicam que a abordagem
-com SMA aumenta a autonomia do sistema, possibilitando decisões de irrigação mesmo na
-ausência de intervenção humana direta e reduzindo a dependência de monitoramento manual. Ao trazer a inteligência para a borda da rede, o trabalho se
-aproxima da proposta desta monografia de utilizar dados de sensores de campo como insumo
-para decisões automatizadas de manejo hídrico, porém ainda sem integrar explicitamente
-informações orbitais.
-
-\subsection{Sensoriamento remoto e gestão hídrica na agricultura}
-
-Do ponto de vista da gestão hídrica em escala de sistema produtivo,
-\citeonline{rocha2024exploracao} realizam uma revisão sobre técnicas de irrigação e
-tecnologias voltadas à minimização do desperdício de água na agricultura, retomando a
-problemática de escassez de recursos. O artigo examina alguns métodos de irrigação (como
-gotejamento, aspersão e sistemas localizados), além de tecnologias de monitoramento que
-incluem desde sensores de solo, estações meteorológicas até ferramentas de apoio às decisões.
-Os autores discutem ganhos em economia de água, energia e fertilizantes, mas ressaltam
-barreiras relacionadas a custos de implantação, necessidade de capacitação técnica e
-desigualdade de acesso entre os produtores. Ao defenderem uma abordagem integrada que
-considere simultaneamente dimensões técnicas, econômicas, sociais e ambientais, reforçam a
-importância de arranjos tecnológicos como o proposto nesta monografia, que articula IoT e
-sensoriamento remoto.
-
-\citeonline{muturi2025review} acrescentam a perspectiva do sensoriamento remoto, ao
-revisarem o uso de técnicas orbitais para estimar o uso de água na irrigação. O estudo mapeia
-abordagens baseadas em evapotranspiração, umidade do solo, balanço hídrico e fusão de dados
-de múltiplos sensores, contemplando diferentes escalas espaciais. São discutidos o papel de
-sensores ópticos, térmicos e de micro-ondas, bem como a importância de séries temporais e de
-dados de campo para calibração e validação. Entre as lacunas apontadas estão a subexploração
-de sensores de micro-ondas, a escassez de séries longas e de estudos comparativos, além da
-necessidade de quantificar incertezas quando essas estimativas subsidiam políticas de alocação
-de água. Essas observações reforçam a relevância de integrar
-medições locais, como as fornecidas por redes IoT, às estimativas derivadas de imagens de
-satélite.
-
-\citeonline{wang2024integration} ampliam esse panorama ao discutir a integração entre
-sensoriamento remoto e algoritmos de aprendizado de máquina na agricultura de precisão,
-retomando a ênfase no uso de técnicas de inteligência computacional. Os autores sistematizam
-aplicações que combinam imagens de satélite, sensores hiperespectrais, plataformas aéreas não
-tripuladas e sensores de proximidade com modelos como máquinas de vetor de
-suporte, florestas aleatórias e redes neurais profundas. São apresentados exemplos em
-estimativa de produtividade, detecção de estresse hídrico, mapeamento de atributos de solo e
-delimitação de zonas de manejo. Ao mesmo tempo, o estudo enfatiza desafios de qualidade e
-padronização dos dados, interpretabilidade dos modelos e transferência entre regiões com
-diferentes condições de solo e de clima. Esses pontos se alinham
-com as limitações de generalização e importância do contexto local, reforçando a necessidade
-de abordagens de fusão que aproveitem dados orbitais e de campo de forma complementar.
-
-\subsection{Fusão de sensores próximos e remotos no manejo da irrigação}
-
-\citeonline{rodrigues2024digitaltwins} aproximam-se de forma direta da proposta desta
-monografia ao explorar a fusão de dados de sensores proximais e remotos para apoio ao
-zoneamento de manejo de irrigação, articulada ao conceito de ``gêmeos digitais''. Em um pivô
-central de 72 ha no estado de São Paulo, os autores coletam dados de condutividade elétrica
-aparente do solo com sensor proximal EM38-MK2 em alta densidade e, em seguida, simulam
-um cenário de amostragem esparsa com menos linhas de coleta, representando uma situação de
-menor custo operacional. Esses dados são combinados com covariáveis derivadas de modelos
-digitais de elevação e de imagens dos satélites \textit{Advanced Land Observing Satellite} (ALOS) PALSAR, \textit{Advanced Spaceborne Thermal Emission and Reflection Radiometer} (ASTER), Sentinel-2 e Landsat
-8. Comparando diferentes métodos geoestatísticos e de regressão espacial, o estudo evidencia
-que a krigagem com deriva externa, alimentada pelas covariáveis de sensoriamento remoto,
-permite aproximar a acurácia do mapa de referência obtido com amostragem densa, tornando
-possível definir zonas de manejo de irrigação com menor esforço de campo.
-
-Ainda que não utilizem explicitamente redes IoT, os trabalhos de \citeonline{muturi2025review},
-\citeonline{wang2024integration} e \citeonline{rodrigues2024digitaltwins} convergem com a
-Fundamentação Teórica ao demonstrar que o sensoriamento remoto, combinado a medições
-locais, é capaz de gerar produtos espaciais -- como mapas de uso de água, zonas de manejo e
-indicadores de estresse hídrico -- altamente relevantes para decisões de irrigação. O ponto de
-tensão que emerge desses estudos, e que se conecta diretamente à lacuna identificada na
-literatura, é a ausência de arquiteturas bem descritas que integrem de ponta a ponta séries
-temporais de sensores e informações orbitais em fluxos operacionais de apoio à decisão.
-
-\subsection{Síntese crítica e relação com o trabalho proposto}
-
-Os trabalhos analisados confirmam o panorama delineado: soluções baseadas em IoT evoluíram
-significativamente rumo ao monitoramento em tempo quase real e à automação da irrigação em
-nível de propriedade, seja por meio de arquiteturas de baixo custo voltadas à agricultura
-familiar \cite{gomes2023iot}, seja via sistemas com inteligência distribuída, como os baseados
-em sistemas multiagentes \cite{trinta2021gerenciamento}. Em paralelo, a literatura em
-sensoriamento remoto e aprendizado de máquina consolidou métodos para estimar
-evapotranspiração, umidade do solo e uso de água na irrigação, além de delinear zonas de
-manejo com base em dados orbitais e proximais
-\cite{rocha2024exploracao,muturi2025review,wang2024integration,rodrigues2024digitaltwins}.
-
-No entanto, a maior parte desses estudos permanece concentrada em um desses eixos de forma
-isolada: ora enfatizam a infraestrutura de IoT e a lógica de decisão local, ora exploram o
-potencial do sensoriamento remoto e de modelos preditivos, sem detalhar metodologias de
-fusão que conciliem a alta frequência temporal dos sensores de campo com a cobertura espacial
-e multiespectral das imagens de satélite. Assim, embora haja indicações claras do benefício de
-combinar essas fontes de dados -- tanto nas revisões quanto nos estudos aplicados -- ainda são
-relativamente raras as propostas que implementam, validam e documentam arquiteturas
-completas de integração entre IoT e sensoriamento remoto para apoio operacional à gestão
-hídrica em escala de talhão.
-
-Diante desse panorama, reafirma-se o espaço de contribuição desta monografia: desenvolver e
-avaliar um método de fusão de dados entre redes de sensores IoT e produtos de sensoriamento
-remoto, apoiado em técnicas de aprendizado de máquina, voltado à otimização da gestão
-hídrica na agricultura de precisão. Ao articular os elementos discutidos na Introdução, na
-Fundamentação Teórica e nos Trabalhos Correlatos, o estudo busca oferecer uma abordagem
-integrada que contribua para o uso mais eficiente e sustentável da água, em apoio às diretrizes
-dos ODS e aos desafios práticos enfrentados em sistemas agrícolas reais.
-
-% ---
-% Seção Definição do Problema
-% ---
-\section{Definição do Problema}
-
-A agricultura é um dos setores que mais demandam água e, ao mesmo tempo, um dos mais
-sensíveis à sua disponibilidade e à variabilidade espacial e temporal no campo. Na prática, ainda é
-comum que decisões de irrigação sejam tomadas com base em cronogramas fixos, observação
-empírica ou medições pontuais, o que pode levar tanto ao desperdício de água quanto ao estresse
-hídrico das culturas. Em um cenário de crescente pressão sobre os recursos naturais, essa lacuna
-dificulta a adoção de estratégias de manejo mais racionais e sustentáveis, alinhadas às demandas de
-eficiência e aos ODS relacionados a produção agrícola e gestão hídrica.
-
-Embora tecnologias como sensores IoT e imagens de satélite permitam observar o sistema agrícola
-em diferentes escalas, sua adoção frequentemente ocorre de forma fragmentada, com dados
-heterogêneos, diferentes resoluções e dificuldades de interoperabilidade e sincronização temporal.
-Como consequência, torna-se desafiador transformar medições em campo e produtos de
-sensoriamento remoto em informações integradas e acionáveis, como mapas e recomendações
-dinâmicas para o manejo hídrico. Assim, o problema central abordado neste trabalho é a ausência
-de uma metodologia e de uma arquitetura integradas que permitam fundir, padronizar e explorar
-essas fontes de dados de maneira consistente, viabilizando produtos aplicáveis para a agricultura de
-precisão.
+Em síntese, os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. Este trabalho une as duas abordagens: estima a lâmina apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume aplicado.
 
 
-% ---
-% Seção Objetivos
-% ---
 \section{Objetivos}
-Esta seção apresenta os objetivos que orientam o desenvolvimento do trabalho. O objetivo geral
-sintetiza a principal contribuição esperada com a proposta, enquanto os objetivos específicos
-detalham as etapas e entregáveis necessários para alcançá-la, incluindo a definição de requisitos,
-a arquitetura do sistema, o tratamento e a fusão das fontes de dados e a avaliação dos produtos
-gerados.
+\label{sec:objetivos}
 
 \subsection{Objetivo Geral}
-O objetivo geral deste trabalho é propor e desenvolver um sistema de agricultura de precisão
-focado no manejo hídrico sustentável, baseado na fusão de dados de sensores IoT e imagens
-de satélite, visando gerar mapas de recomendação de irrigação mais precisos e
-eficientes.
+\label{subsec:objetivo_geral}
+
+Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmina de irrigação de áreas agrícolas a partir de imagens de satélite e de dados climáticos e que execute automaticamente a aplicação dessa lâmina por meio de um sistema embarcado, contribuindo para o manejo sustentável dos recursos hídricos.
 
 \subsection{Objetivos Específicos}
-Para atingir o objetivo geral proposto, estabelecem-se os seguintes objetivos específicos:
+\label{subsec:objetivos_especificos}
 
 \begin{itemize}
-    \item Revisar a literatura e o estado da arte sobre as tecnologias de IoT, sensoriamento remoto
-    e técnicas de fusão de dados aplicadas à agricultura de precisão;
-
-    \item Definir a arquitetura do sistema, especificando os componentes de hardware para a
-    coleta de dados e a plataforma de software para ingestão e armazenamento dos dados;
-
-    \item Definir e estabelecer a metodologia para a aquisição e o processamento de imagens de
-    satélite para a área de estudo;
-
-    \item Desenvolver um modelo de \textit{machine learning} para realizar a fusão dos dados,
-    correlacionando as medições pontuais e de alta frequência dos sensores IoT com os dados
-    espaciais de baixa frequência das imagens de satélite;
-
-    \item Implementar um protótipo do sistema que utilize o modelo de fusão para gerar mapas,
-    relatórios ou \textit{dashboards} de recomendação e alerta sobre a irrigação, indicando a
-    variabilidade da necessidade de irrigamento;
-
-    \item Analisar a eficácia potencial do sistema proposto na redução do desperdício de água e
-    no aumento da eficiência produtiva, validando a metodologia adotada.
-\end{itemize}
-
-% ---
-% Seção Estrutura do Texto
-% ---
-\section{Estrutura do Texto}
-
-Este trabalho está organizado em cinco capítulos, de modo a conduzir o leitor desde a contextualização do 
-problema até a proposição da solução e a análise dos resultados. No Capítulo~\ref{cap_Intro}, apresentam-se a motivação e o 
-contexto relacionados ao manejo sustentável de recursos hídricos na agricultura, bem como a definição do problema, os 
-objetivos do estudo e a síntese de trabalhos correlatos que fundamentam a proposta.
-
-Os capítulos subsequentes são estruturados da seguinte forma:
-\begin{itemize}
-    \item O Capítulo~\ref{cap_fundTeo} reúne os principais conceitos necessários para o desenvolvimento do trabalho, abrangendo 
-    Internet das Coisas e protocolos de comunicação aplicados ao monitoramento em campo, aspectos de \textit{hardware} e 
-    sistemas embarcados, fundamentos de sensoriamento remoto e índices espectrais, além de noções de aprendizado de máquina e 
-    estratégias de integração/fusão de dados.
-    \item O Capítulo~\ref{cap_desenv} descreve os materiais e métodos empregados, contemplando as fontes de dados (uso de \textit{datasets} e 
-    coleta em campo com rede baseada em LoRaWAN), a arquitetura proposta do sistema e o fluxo de aquisição, transmissão, 
-    armazenamento e pré-processamento, incluindo procedimentos de sincronização temporal e definição de atributos para análise.
-    \item O Capítulo~\ref{cap_results} apresenta os resultados obtidos e a respectiva discussão, analisando o comportamento do sistema 
-    e do pipeline de dados, bem como suas limitações e implicações para o manejo hídrico em agricultura de precisão.
-    \item Por fim, o Capítulo~\ref{cap_conclusao} consolida as conclusões do estudo, relacionando-as aos objetivos propostos, e indica 
-    perspectivas de trabalhos futuros, como a ampliação da validação em campo, a incorporação de novos sensores/produtos orbitais e o 
-    aprimoramento das estratégias de fusão de dados.
+    \item revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
+    \item selecionar pivôs centrais e uma safra de inverno irrigada no oeste baiano a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
+    \item obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
+    \item calcular a evapotranspiração de referência (ETo) a partir do ERA5-Land;
+    \item detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
+    \item calcular a ETc, o balanço hídrico da zona radicular, as lâminas líquida e bruta e o volume de irrigação;
+    \item adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
+    \item definir um protocolo de comunicação baseado no MQTT, com mensagens em notação de objetos JavaScript (JSON, do inglês \textit{JavaScript Object Notation}), para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
+    \item desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada e uma interface que permita substituí-la por um sensor de vazão real;
+    \item montar uma bancada em escala que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega em uma barra de quatro LEDs, cada um correspondente a 25\% do volume prescrito;
+    \item integrar os dois sistemas e executar na bancada, sob demanda, uma rega calculada para um dos pivôs estudados;
+    \item avaliar o sistema embarcado pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
 
-  
-% ---
-% Capitulo de revisão de literatura
-% ---
+% --------------------------------------------------
+% Capítulo de Fundamentação Teórica
+% --------------------------------------------------
 \chapter{Fundamentação Teórica}
-\label{cap_fundTeo}
+\label{cap_fund_teorica}
 
-Este capítulo estabelece os pilares técnicos do projeto, detalhando a infraestrutura de comunicação e \textit{hardware} (IoT), os princípios físicos do sensoriamento remoto e os métodos computacionais de aprendizado de máquina utilizados para a fusão de dados.
+\section{Irrigação por pivô central e manejo da irrigação}
+\label{sec:irrigacao}
 
-% ---------------------------------------------------------
-% SEÇÃO 2.1 - INTERNET DAS COISAS (IoT)
-% ---------------------------------------------------------
-\section{Internet das Coisas e Protocolos de Comunicação}
-\label{sec:iot}
+A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada \cite{ana2019pivos}. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares \cite{ana2019pivos}. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade \cite{ana2019pivos}.
 
-A IoT é uma subárea da computação que se dedica à interconexão de dispositivos físicos à Internet, permitindo a coleta e troca de dados em tempo real. Seu funcionamento é pautado na integração de sensores, protocolos de comunicação e plataformas de processamento, e os produtos gerados dessa interação são fundamentais para a diversas áreas modernas, como cidades inteligentes, saúde conectada e agricultura de precisão \cite{maschietto2021arquitetura}.
-
-Quanto à agricultura de precisão, IoT transcende a simples conectividade de dispositivos, exigindo uma compreensão detalhada de arquiteturas distribuídas e restrições de energia. Segundo \citeonline{kumar2024smart}, uma solução de IoT robusta deve ser estruturada em camadas funcionais bem definidas: percepção (sensores), rede (transporte) e aplicação (processamento). Um esquemático de uma rede IoT em alto nível é apresentado na Figura \ref{fig:iot_architecture}.
-
-\begin{figure}[ht]
-    \centering
-    \caption{Arquitetura de alto nível para rede IoT.}
-    \includegraphics[width=0.7\textwidth]{figures/High-level-IoT-architecture.jpg}
-    \legend{Fonte: \cite{hakiri2015iot}.}
-    \label{fig:iot_architecture}
-\end{figure}
-
-A Figura \ref{fig:iot_architecture} ilustra a estrutura típica de uma rede IoT, composta por três camadas principais: camada de domínio do dispositivo (sensores e atuadores), camada de rede (transporte de dados) e camada de aplicação (processamento e análise). Cada camada desempenha um papel crucial na coleta, transmissão e utilização dos dados, e a escolha dos componentes e protocolos adequados é fundamental para o sucesso do sistema \cite{hakiri2015iot}.
-
-\subsection{Redes LPWAN e Protocolo LoRaWAN}
-Para o transporte de dados em cenários agrícolas, onde a infraestrutura celular é frequentemente precária, utilizam-se redes LPWAN (\textit{Low-Power Wide-Area Networks}). Diferente de redes locais (Wi-Fi, ZigBee), as LPWAN priorizam o alcance estendido (quilômetros) e a eficiência energética em detrimento da alta taxa de transferência.
-
-Neste trabalho, adota-se a tecnologia \textbf{LoRa} (\textit{Long Range}) na camada física. A robustez do LoRa advém de sua modulação baseada em \textit{Chirp Spread Spectrum} (CSS), que permite a decodificação de sinais mesmo abaixo do nível de ruído \cite{farooq2021iotagriculture}. Sobre ela, opera o protocolo LoRaWAN (camada MAC), que define uma topologia em estrela onde os nós sensores comunicam-se diretamente com \textit{gateways} centrais, otimizando o ciclo de vida das baterias.
-
-% ---------------------------------------------------------
-% SEÇÃO 2.2 - HARDWARE E SISTEMAS EMBARCADOS
-% ---------------------------------------------------------
-\section{Hardware e Sistemas Embarcados}
-\label{sec:hardware_embedded}
-
-A implementação de nós sensores em campo exige a compreensão da arquitetura de sistemas embarcados, que difere da computação de propósito geral por restrições severas de energia, memória e tempo de resposta.
-
-\subsection{Microcontroladores (MCUs) e o SoC ESP32}
-Diferente dos microprocessadores convencionais, que dependem de barramentos externos para acessar memória e periféricos, os microcontroladores (\textit{Microcontroller Units} - MCUs) são dispositivos altamente integrados (\textit{System on Chip} - SoC). Um MCU típico encapsula em uma única pastilha de silício a Unidade Central de Processamento (CPU), memória não-volátil (Flash) para armazenamento do \textit{firmware}, memória volátil (SRAM) para dados e interfaces de Entrada/Saída (GPIO) \cite{maschietto2021arquitetura}.
-
-No contexto deste trabalho, a escolha de arquiteturas de 32 bits, especificamente o ESP32, justifica-se pela necessidade de processamento concorrente: o dispositivo deve gerenciar a leitura de sensores via interrupções de hardware enquanto mantém ativa a pilha de protocolos de comunicação. Ademais, a capacidade de operar o protocolo LoRa fez com que a plataforma ESP32 se destacasse frente a MCUs tradicionais de 8 bits (como Arduino).
-
-A arquitetura interna do ESP32 é apresentada na Figura \ref{fig:esp32_block}. O diagrama evidencia a integração de dois núcleos de processamento (Dual-Core Xtensa LX6 32-bit), módulos de rádio (Wi-Fi/Bluetooth) e periféricos críticos como o RTC (\textit{Real-Time Clock}), que permite o gerenciamento avançado de energia (\textit{Deep Sleep}). 
-
-\begin{figure}[ht]
-    \centering
-    \caption{Diagrama de blocos funcional do SoC ESP32.}
-    \includegraphics[width=0.7\textwidth]{figures/block_diagram_esp32.png}
-    \legend{Fonte: Espressif Systems (Datasheet oficial).}
-    \label{fig:esp32_block}
-\end{figure}
-
-A interface com o mundo físico ocorre através do encapsulamento e distribuição de pinos (Figura \ref{fig:esp32_pinout}). A maioria dos pinos possui função multiplexada, podendo ser configurados via \textit{software} como entradas digitais, canais de conversão ADC ou linhas de comunicação serial. Essa flexibilidade é um outro fator que torna o ESP32 adequado para aplicações IoT, onde a diversidade de sensores e atuadores exige múltiplas interfaces.
-
-\begin{figure}[ht]
-    \centering
-    \caption{Layout de pinos do encapsulamento do ESP32.}
-    \includegraphics[width=0.7\textwidth]{figures/pin_layout_esp32.png}
-    \legend{Fonte: Espressif Systems (Datasheet oficial).}
-    \label{fig:esp32_pinout}
-\end{figure}
-
-\subsection{Princípios de Transdução e Sensores}
-Sensores são dispositivos transdutores que convertem grandezas físicas em sinais elétricos mensuráveis. No contexto agrícola, sensores de umidade do solo são cruciais para monitorar a disponibilidade hídrica às plantas. Esses sensores podem ser classificados em duas categorias principais:
-
-\begin{itemize}
-    \item \textbf{Sensores Analógicos:} Retornam uma tensão variável ($0$ a $3.3V$) que deve ser discretizada pelo Conversor Analógico-Digital (ADC) do microcontrolador, presente no diagrama de blocos do ESP32 (Figura \ref{fig:esp32_block}).
-    \item \textbf{Sensores Digitais:} Possuem circuitos integrados que realizam a conversão internamente e transmitem o dado via barramento serial.
-\end{itemize}
-
-\subsection{Interfaces de Comunicação Periférica}
-A comunicação interna no nó sensor (entre o MCU e seus sensores ou transceptores de rádio) ocorre através de protocolos seriais:
-
-\begin{itemize}
-    \item \textbf{UART (\textit{Universal Asynchronous Receiver-Transmitter}):} Protocolo assíncrono ponto-a-ponto, fundamental para depuração e comunicação com módulos GPS.
-    \item \textbf{I2C (\textit{Inter-Integrated Circuit}):} Barramento síncrono de dois fios (SDA/SCL), utilizado para conectar múltiplos sensores digitais.
-    \item \textbf{SPI (\textit{Serial Peripheral Interface}):} Protocolo síncrono de alta velocidade (\textit{full-duplex}), essencial para a comunicação com o transceptor LoRa, que exige alta vazão de dados e determinismo temporal.
-\end{itemize}
-
-% ---------------------------------------------------------
-% SEÇÃO 2.3 - SENSORIAMENTO REMOTO
-% ---------------------------------------------------------
-\section{Sensoriamento Remoto (SR)}
-\label{sec:sr_basico}
-
-O SR baseia-se na interação da radiação eletromagnética com a superfície terrestre. Para compreender a extração de informações das imagens, é necessário analisar o processo físico de aquisição. Com isso, SR se trata de uma área da geociência, engenharia e ciências ambientais, que estuda a obtenção de informações sobre objetos ou áreas à distância, geralmente por meio de satélites ou aeronaves equipadas com sensores especializados.
-
-\subsection{Processo Físico de Formação da Imagem}
-A geração de uma imagem de satélite passivo óptico (como Sentinel-2) segue um fluxo físico complexo:
-
-\begin{enumerate}
-    \item \textbf{Fonte e Interação:} O Sol emite radiação que atravessa a atmosfera e incide sobre o alvo. Parte dessa energia é absorvida, transmitida ou refletida em direção ao sensor.
-    \item \textbf{Radiância no Topo da Atmosfera (TOA):} O sensor mede a radiância total ($L$), que inclui a luz refletida pelo alvo e a dispersão atmosférica.
-    \item \textbf{Conversão Radiométrica e Atmosférica:} Para análise temporal, aplica-se a \textbf{Correção Atmosférica}, convertendo os dados brutos em \textbf{Refletância de Superfície (BOA - \textit{Bottom of Atmosphere})}, removendo efeitos de aerossóis e vapor d'água \cite{claverie2018hls}.
-\end{enumerate}
-
-% Adicionando uma figura que mostra o funcionamento da formação da imagem por SR por radiância do sol
-\begin{figure}[ht]
-    \centering
-    \caption{Processo físico de formação da imagem de sensoriamento remoto pela fonte solar.}
-    \includegraphics[width=0.7\textwidth]{figures/passive_SR_instruments.png}
-    \legend{Fonte: \cite{nasa2023spectral}.}
-    \label{fig:sr_image_formation}
-\end{figure}
-
-A Figura \ref{fig:sr_image_formation} ilustra o processo de formação da imagem em sensores passivos, destacando a interação da radiação solar com a atmosfera e a superfície terrestre. Os sensores são calibrados para medir a radiância refletida em diferentes bandas espectrais, permitindo a análise detalhada das características do alvo. No entando, esse processo é suscetível a interferências atmosféricas, o que reforça a importância da correção atmosférica para garantir a precisão dos dados obtidos \cite{nasa2023spectral}.
-
-\subsection{Índices Espectrais de Vegetação e Água}
-Os índices espectrais são operações algébricas entre bandas, projetadas para realçar características de interesse \cite{tran2022reviewspectral}.
-
-\subsubsection{NDVI (\textit{Normalized Difference Vegetation Index})}
-Indicador consolidado para vigor vegetativo, baseado no contraste entre a absorção de clorofila no Vermelho ($R$) e a reflectância da estrutura celular no Infravermelho Próximo ($NIR$). Seu valor é calculado pela equação:
+O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa \cite{allen1998fao56}. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
 \begin{equation}
-    NDVI = \frac{\rho_{NIR} - \rho_{R}}{\rho_{NIR} + \rho_{R}}
+L_{bruta} = \frac{L_{liq}}{E_a}, \qquad V = \frac{L_{bruta} \cdot A}{1000}
+\label{eq:lamina}
 \end{equation}
 
-A variação do NDVI ao longo do tempo permite monitorar o crescimento das culturas e identificar áreas de estresse hídrico. Portanto, é um índice fundamental para a agricultura de precisão e para o manejo hídrico eficiente.
+\noindent em que $E_a$ é uma fração entre 0 e 1 e $V$ é o volume (m$^3$) correspondente à lâmina bruta (mm) aplicada sobre a área $A$ (m$^2$). Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo, tratadas nas Seções~\ref{sec:et_kc} e \ref{sec:balanco}.
 
-\subsubsection{NDWI (\textit{Normalized Difference Water Index})}
-Visa delinear corpos hídricos ou estresse na vegetação, utilizando os valores das bandas verde e o infravermelho, conforme a fórmula:
+\section{Evapotranspiração e coeficiente de cultura}
+\label{sec:et_kc}
+
+A evapotranspiração de referência (ETo) representa a demanda atmosférica sobre uma superfície hipotética de grama bem suprida de água. A FAO-56 a define pela equação de Penman-Monteith diária \cite{allen1998fao56}:
 
 \begin{equation}
-    NDWI = \frac{\rho_{Green} - \rho_{NIR}}{\rho_{Green} + \rho_{NIR}}
+ETo = \frac{0{,}408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T + 273}\,u_2\,(e_s - e_a)}{\Delta + \gamma\,(1 + 0{,}34\,u_2)}
+\label{eq:eto}
 \end{equation}
 
-Valores positivos indicam presença de água ou alta umidade, enquanto valores negativos sugerem solo seco ou vegetação estressada. Variações como o MNDWI substituem o NIR pelo SWIR para maior precisão em certas condições. No entanto, esse índice é sensível a interferências atmosféricas, o que reforça a importância da correção atmosférica para garantir a precisão dos dados obtidos.
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura sem restrição hídrica é obtida por
 
-% ---------------------------------------------------------
-% SEÇÃO 2.4 - MACHINE LEARNING
-% ---------------------------------------------------------
-\section{Aprendizado de Máquina (\textit{Machine Learning})}
-\label{sec:ml}
+\begin{equation}
+ETc = K_c \cdot ETo .
+\label{eq:etc}
+\end{equation}
 
-O Aprendizado de Máquina (ML) é o subcampo da Inteligência Artificial que tem como objetivo o desenvolvimento de algoritmos capazes de aprender padrões a partir de dados, sem a necessidade de programação explícita para cada tarefa específica. Esses algoritmos são treinados em conjuntos de dados para identificar relações complexas e fazer previsões ou classificações com base em novas entradas.
+Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. Os valores tabelados de $K_{c,mid}$ (e de $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por
 
-\subsection{Tipos de Aprendizado}
-\begin{itemize}
-    \item \textbf{Aprendizado Supervisionado:} O algoritmo é treinado com dados rotulados (entrada e saída conhecida) para aprender uma função de mapeamento $y = f(x)$.
-    \item \textbf{Aprendizado Semi-Supervisionado:} Combina dados rotulados e não rotulados para melhorar o desempenho do modelo quando a rotulagem é cara ou limitada.
-    \item \textbf{Aprendizado Não-Supervisionado:} O algoritmo busca estruturas ocultas em dados não rotulados, como o agrupamento (\textit{clustering}) de áreas similares.
-    \item \textbf{Aprendizado por Reforço:} O agente aprende a tomar decisões sequenciais através de recompensas ou penalidades, útil para otimização de estratégias ao longo do tempo.
-\end{itemize}
+\begin{equation}
+K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\right]\left(\frac{h}{3}\right)^{0{,}3}
+\label{eq:kcmid}
+\end{equation}
 
-\subsection{Tarefas e Fusão de Dados}
-No tangente à fusão de dados de IoT e sensoriamento remoto, as tarefas de ML mais relevantes incluem:
+\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho e da temperatura máxima \cite{allen1998fao56}.
 
-\begin{itemize}
-    \item \textbf{Regressão:} Modelagem de variáveis contínuas, a partir de características extraídas dos dados. No contexto deste trabalho, a regressão pode ser utilizada para estimar a umidade do solo com base em índices espectrais e dados de sensores IoT.
-    \item \textbf{Classificação:} Identificação de estados discretos, para conseguir classificar um dado. Na tentativa de inserir classificação ao escopo deste trabalho, descata-se na aplicação dos níveis de estresse hídrico (baixo, médio, alto) com base nas múltiplas fontes de dados.
-    \item \textbf{Redução de Dimensionalidade:} Técnicas como PCA (\textit{Principal Component Analysis}) para extrair as características mais relevantes e reduzir o ruído nos dados.
-\end{itemize}
+\section{Balanço hídrico da zona radicular}
+\label{sec:balanco}
 
-A abordagem de ML permite integrar efetivamente as diferentes resoluções espaço-temporais e características dos dados de IoT e sensoriamento remoto, gerando modelos preditivos robustos para o manejo hídrico.
+A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) e a água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) são dadas por \cite{allen1998fao56}
 
-% ---
-% Capitulo de Desenvolvimento
-% ---
+\begin{equation}
+TAW = 1000\,(\theta_{CC} - \theta_{PMP})\,Z_r, \qquad RAW = p \cdot TAW
+\label{eq:taw}
+\end{equation}
+
+\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8. A depleção da zona radicular ao fim do dia $i$ é
+
+\begin{equation}
+D_{r,i} = D_{r,i-1} - (P - RO)_i - I_i + ETc_{adj,i} + DP_i
+\label{eq:depl}
+\end{equation}
+
+\noindent em que $P$ é a precipitação, $RO$ o escoamento superficial, $I$ a irrigação líquida, $DP$ a percolação abaixo da zona radicular e $ETc_{adj} = K_s \cdot ETc$. Quando $D_r$ excede RAW, a transpiração é reduzida pelo coeficiente de estresse
+
+\begin{equation}
+K_s = \frac{TAW - D_r}{(1 - p)\,TAW} .
+\label{eq:ks}
+\end{equation}
+
+Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}.
+
+\section{Fundamentos de sensoriamento remoto}
+\label{sec:fund_sr}
+
+O sensoriamento remoto obtém informações sobre a superfície terrestre sem contato físico com ela, a partir do registro da radiação eletromagnética que a superfície reflete ou emite \cite{jensen2007remote}. Os sensores ópticos a bordo de satélites medem a radiação solar refletida em faixas do espectro chamadas bandas. A grandeza usada nas análises é a reflectância, razão entre a radiação refletida e a incidente, que após a correção dos efeitos da atmosfera é chamada reflectância de superfície. Os sensores termais registram a radiação emitida pela própria superfície, da qual se obtém a sua temperatura \cite{jensen2007remote}.
+
+Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o tamanho da área representada por cada pixel; a espectral, dada pelo número e pela largura das bandas; a temporal, que é o intervalo entre duas passagens sobre o mesmo local; e a radiométrica, que é a capacidade de distinguir níveis de intensidade da radiação \cite{jensen2007remote}. No acompanhamento de uma lavoura, a resolução espacial define se o talhão é observado por inteiro, e a temporal, com que frequência o crescimento da cultura é registrado.
+
+A vegetação verde tem uma resposta espectral característica. As folhas absorvem a maior parte da radiação na faixa do vermelho, usada na fotossíntese, e refletem fortemente no infravermelho próximo (NIR, do inglês \textit{Near-Infrared}), ao passo que o solo exposto reflete de forma semelhante nas duas faixas. A diferença entre as duas bandas aumenta com a quantidade de vegetação verde \cite{tucker1979red}, e esse contraste é a base dos índices de vegetação tratados na Seção~\ref{sec:sr_vegetacao}.
+
+Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia (Seção~\ref{sec:sebal}).
+
+\section{Índices de vegetação e coeficiente de cultura}
+\label{sec:sr_vegetacao}
+
+Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O NDVI \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+
+\begin{equation}
+N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}}, \qquad f_c \approx N^{*2},
+\label{eq:nstar}
+\end{equation}
+
+\noindent com os extremos obtidos da própria imagem ou série \cite{carlson1997ndvi,gutman1998fvc}. Como transpiração e coeficiente de cultura acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{bausch1987kc,pocas2020kcbvi}. Neste trabalho, o Kc escalonado é
+
+\begin{equation}
+K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
+\label{eq:kcsr}
+\end{equation}
+
+\noindent que reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
+
+Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, este trabalho usa o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
+
+Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\ref{sec:et_kc}), as datas dos estágios podem ser obtidas da série diária de $f_c$. Neste trabalho, o estágio inicial termina no dia em que $f_c$ ultrapassa 0,10 no ramo ascendente da curva, e o estágio intermediário começa no dia em que $f_c$ atinge a cobertura efetiva. O estágio final começa quando $f_c$ volta a ficar abaixo da cobertura efetiva no ramo descendente, e o ciclo termina quando $f_c$ cai abaixo de 0,10. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data é estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
+
+\section{Evapotranspiração real por balanço de energia}
+\label{sec:sebal}
+
+O SEBAL obtém o fluxo de calor latente ($LE$) como resíduo do balanço de energia da superfície \cite{bastiaanssen1998sebal}:
+
+\begin{equation}
+LE = R_n - G - H .
+\label{eq:be}
+\end{equation}
+
+O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa $EF = LE/(R_n - G)$, suposta constante ao longo do dia:
+
+\begin{equation}
+ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
+\label{eq:et24}
+\end{equation}
+
+\noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$). O geeSEBAL automatiza a seleção dos pixels-âncora com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) e usa o ERA5-Land como entrada meteorológica \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
+
+\section{Google Earth Engine e produtos de dados}
+\label{sec:fontes_dados}
+
+O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens. Neste trabalho, as imagens do Sentinel-2 e do Landsat e os dados climáticos e de solo são acessados e processados no GEE.
+
+Uma reanálise climática combina observações históricas com um modelo numérico de previsão do tempo, por meio de assimilação de dados, e produz um registro contínuo e consistente das condições da atmosfera e da superfície \cite{hersbach2020era5}. O ERA5-Land é o componente de superfície terrestre da quinta geração de reanálises do Centro Europeu de Previsões Meteorológicas a Médio Prazo (ECMWF, do inglês \textit{European Centre for Medium-Range Weather Forecasts}). Ele fornece dados horários desde 1950, com cerca de 9~km de resolução espacial \cite{munozsabater2021era5land}, e substitui neste trabalho as medições de uma estação meteorológica no cálculo da ETo.
+
+O SoilGrids 2.0 mapeia globalmente a textura do solo até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. A classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}) \cite{usda2017soilsurvey} permite usar as faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$ da FAO-56. Para as classes que a FAO-56 não tabela, usam-se as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}. O levantamento da ANA e da Embrapa delimita os pivôs centrais do país \cite{ana2019pivos}.
+
+\section{Métricas de avaliação}
+\label{sec:avaliacao}
+
+A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). O RMSE, o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \cite{willmott1981validation}
+
+\begin{equation}
+RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2}, \qquad
+MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right|, \qquad
+MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) .
+\label{eq:erros}
+\end{equation}
+
+O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência,
+
+\begin{equation}
+PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} ,
+\label{eq:pbias}
+\end{equation}
+
+\noindent aqui com o mesmo sinal do MBE. \citeonline{moriasi2007guidelines} usam a convenção oposta, em que valores positivos indicam subestimativa. O índice de concordância de \citeonline{willmott1981validation} é
+
+\begin{equation}
+d = 1 - \frac{\sum_{i=1}^{n}(P_i - O_i)^2}{\sum_{i=1}^{n}\left(\left|P_i - \bar{O}\right| + \left|O_i - \bar{O}\right|\right)^2} ,
+\label{eq:willmott}
+\end{equation}
+
+\noindent em que $\bar{O}$ é a média dos valores de referência. O índice varia de 0 a 1, e 1 indica concordância perfeita. O $R^2$, quadrado do coeficiente de correlação entre $P$ e $O$, complementa essas medidas, mas não deve ser usado sozinho, porque medidas baseadas em correlação são insensíveis a diferenças aditivas e proporcionais entre a estimativa e a referência \cite{legates1999gof}.
+
+\section{Sistemas embarcados}
+\label{sec:embarcados}
+
+Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica, em geral sujeito a restrições de custo, energia e tempo de resposta \cite{marwedel2021embedded}. Seu núcleo costuma ser um microcontrolador, que reúne em um único circuito integrado processador, memória e periféricos de entrada e saída, e que interage com o ambiente por meio de sensores e atuadores \cite{marwedel2021embedded}.
+
+Os sistemas embarcados têm características comuns que os distinguem dos computadores de uso geral. Eles são dedicados a uma aplicação, precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, lendo grandezas físicas por meio de sensores e agindo sobre ele por meio de atuadores, no ritmo que o ambiente determina \cite{marwedel2021embedded}. Neste trabalho, o sistema embarcado é baseado no microcontrolador ESP8266, que reúne em um único chip um processador de 32 bits, a conexão Wi-Fi e os periféricos de entrada e saída, com o programa gravado em uma memória flash externa ao chip \cite{espressif2025esp8266}.
+
+\section{Internet das coisas e o protocolo MQTT}
+\label{sec:mqtt}
+
+A internet das coisas (IoT) designa a presença de objetos, como sensores, atuadores e dispositivos embarcados, capazes de interagir e cooperar entre si pela rede para atingir objetivos comuns \cite{atzori2010iot}. Seu princípio é que esses dispositivos troquem dados e atuem diretamente, sem intervenção humana, o que exige protocolos de comunicação adequados a equipamentos com pouca memória, capacidade de processamento e energia \cite{alfuqaha2015iot}.
+
+No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtores de informação publicam mensagens associadas a um assunto, os consumidores declaram os assuntos de seu interesse, e um intermediário (\textit{broker}) entrega a cada assinante as mensagens correspondentes. As partes ficam desacopladas no espaço, porque não precisam conhecer umas às outras; no tempo, porque não precisam estar ativas ao mesmo tempo; e na sincronização, porque o publicador não fica bloqueado à espera do consumidor \cite{eugster2003pubsub}.
+
+O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda \cite{oasis2014mqtt}. Por isso, é um dos protocolos de aplicação mais usados na IoT \cite{alfuqaha2015iot}. As mensagens são publicadas em tópicos, cadeias hierárquicas separadas por barras, como \texttt{irrigacao/bancada/ordem}, e os assinantes podem usar caracteres curinga para receber grupos de tópicos \cite{oasis2014mqtt}.
+
+
+% --------------------------------------------------
+% Capítulo de Desenvolvimento
+% --------------------------------------------------
 \chapter{Desenvolvimento}
-\label{cap_desenv}
+\label{cap_desenvolvimento}
 
-Esta seção descreve os materiais e os métodos a serem empregados no estudo, considerando dois caminhos complementares de obtenção de dados: (A) uso de \textit{datasets} existentes e (B) coleta em campo com rede própria baseada em LoRaWAN. Ao final, apresenta-se o cronograma das atividades planejadas.
+% A escrever após a implementação do projeto.
 
-% -------------------------
-% MATERIAIS
-% -------------------------
-\section{Materiais}
-\label{subsec:materiais}
-Pensando nos materiais utilizados para o desenvolvimento, devido à incerteza na extração dos dados utilizados para o estudo, pensou-se em utilizar duas temáticas: dados e \textit{hardware}.
+\section{Sistema embarcado}
+\label{sec:dev_embarcado}
 
-\subsection{Dados}
-\label{subsubsec:dados}
-A utilização dos dados nesse estudo é fundamental. Ter um bom conjunto de dados para fazer a sua separação para treinar e testar o modelo desenvolvido, terá relação direta no impacto deste projeto. No entanto, devido ao impedimento de ir a campo para coletar as amostras, pensou-se em dois caminhos.
+\subsection{Arquitetura}
+\label{subsec:dev_arquitetura}
 
-\noindent\textbf{Caminho A — \textit{Dataset} existente}
-\begin{itemize}
-    \item Séries históricas e/ou \textit{datasets} acadêmicos contendo variáveis de solo/umidade e apoio meteorológico;
-    \item Meteorologia (INMET/SIMEPAR ou estação local);
-    \item Sensoriamento remoto: Sentinel-2 (MSI), Landsat-8/9 (OLI/TIRS) e Sentinel-1 (SAR);
-    \item Dados vetoriais: limites de talhão, rede de drenagem, solos e corpos d’água.
-\end{itemize}
+O sistema embarcado executa, em uma bancada em escala, a lâmina calculada pelo sistema de estimativa. Ele tem três componentes, mostrados na Figura~\ref{fig:arquitetura}: o computador, que guarda as regas calculadas e envia a prescrição; o intermediário (\textit{broker}) MQTT, que entrega as mensagens; e a placa com o microcontrolador, que controla a aplicação da água e indica o andamento da rega.
 
-\noindent\textbf{Caminho B — Coleta em campo (rede própria)}
-\begin{itemize}
-    \item Amostra piloto em 1--2 talhões, com medições de umidade do solo e temperatura/umidade do ar;
-    \item Registros de validação manual (checklist de campo; amostras pontuais).
-\end{itemize}
+O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega, que contém a data e as lâminas líquida e bruta. No computador, um programa de envio escrito em Python lê desse arquivo a lâmina bruta da rega escolhida e a publica como prescrição. O envio é feito sob demanda: o operador aciona o programa e indica qual rega do arquivo deve ser executada, e a lâmina enviada é sempre a calculada. O mesmo programa recebe a confirmação e o relatório da placa e registra cada evento da comunicação com o instante em que ocorreu, registro que serve de base para a avaliação do sistema.
 
-\subsection{\textit{Hardware} e comunicação (Caminho B)}
-\label{subsubsec:hardware}
+O intermediário é o Mosquitto, uma implementação de código aberto do MQTT \cite{light2017mosquitto}, executado como serviço no próprio computador. O programa de envio e a placa não se comunicam diretamente: cada um publica e assina tópicos no intermediário, no modelo de publicação e assinatura do MQTT.
 
-\begin{itemize}
-    \item Microcontrolador \textbf{ESP32} com suporte a \textbf{LoRa};
-    \item \textbf{\textit{Gateway} LoRaWAN} (TTN/ChirpStack) ou concentrador disponível;
-    \item Sensores: umidade do solo (capacitivo/tensiométrico), temperatur e umidade relativa do ar;
-    \item Antenas, caixa com proteção de entrada, cabeamento, fonte/bateria.
-\end{itemize}
+A placa é uma NodeMCU baseada no microcontrolador ESP8266 e se conecta por Wi-Fi à mesma rede local do computador, na faixa de 2,4~GHz em que o ESP8266 opera \cite{espressif2025esp8266}. Ela recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em uma barra de quatro LEDs.
 
-\subsection{\textit{Software} e serviços}
-\label{subsubsec:software}
+Cada rega segue a mesma sequência de mensagens. O programa de envio publica a prescrição; a placa responde com uma confirmação de recebimento, executa a rega e, ao atingir o volume prescrito, publica um relatório com o volume aplicado e a duração da aplicação. O conteúdo das mensagens e o tratamento de perdas e duplicatas são definidos pelo protocolo de comunicação, apresentado a seguir.
 
-\begin{itemize}
-    \item Ambiente Python (venv/conda); bibliotecas: GDAL/rasterio, SNAP/Sen2Cor, ou ainda Google Earth Engine;
-    \item Telemetria (Caminho B): The Things Stack/TTN, MQTT/HTTP, \textit{scripts} de ingestão;
-    \item Ciência de dados e visualização: \texttt{numpy}, \texttt{pandas}, \texttt{scikit-learn}, QGIS, \texttt{dash} ou \texttt{streamlit}.
-\end{itemize}
+\begin{figure}[htb]
+  \centering
+  \caption{Arquitetura do sistema embarcado}
+  \label{fig:arquitetura}
+  \includegraphics[width=\textwidth]{figures/arquitetura_sistema_embarcado.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
 
-\subsection{Organização e gestão de dados}
-\label{subsubsec:organizacao}
+\subsection{Protocolo de comunicação}
+\label{subsec:dev_protocolo}
 
-\begin{itemize}
-    \item Estrutura de pastas: \texttt{raw/}, \texttt{interim/}, \texttt{processed/}, \texttt{models/}, \texttt{reports/};
-    \item Metadados (CSV/Parquet): \textit{sensor}, \textit{lat}, \textit{lon}, data/hora local, DOY, \texttt{QA flags}, \texttt{CRS};
-    \item Controle de versão: Git/GitHub e possivelmente \textit{Data Version Control} (DVC) para grandes volumes de dados.
-\end{itemize}
+O protocolo usa três tópicos MQTT, um para cada mensagem, apresentados na Tabela~\ref{tab:topicos}. Nenhuma mensagem é retida pelo intermediário: uma mensagem retida é entregue a cada nova assinatura \cite{oasis2014mqtt}, e a placa receberia de novo a última prescrição a cada reconexão.
 
-
-% -------------------------
-% MÉTODOS
-% -------------------------
-\section{Métodos}
-\label{subsec:metodos}
-
-\subsection{\textit{Gate} de decisão (Mês 1--2)}
-\label{subsubsec:gate}
-
-\begin{enumerate}
-    \item Verificar disponibilidade e suficiência de \textit{datasets} existentes (variáveis, período, frequência);
-    \item Se suficiente: adotar \textbf{Caminho A} para acelerar a modelagem; caso contrário, ativar \textbf{Caminho B} para coleta em campo com LoRaWAN.
-\end{enumerate}
-
-\subsection{Delineamento experimental}
-\label{subsubsec:delineamento}
-
-\begin{itemize}
-    \item Área de estudo (município/UTM/bioma) e talhões;
-    \item Período de análise (safra/estação);
-    \item Variáveis mínimas: umidade do solo, T/UR do ar;
-    \item Unidades de análise: pixel (10--30~m), ponto de sensor e talhão.
-\end{itemize}
-
-\subsection{Aquisição de dados}
-\label{subsubsec:aquisicao}
-
-\noindent\textbf{Caminho A — Dataset existente}
-\begin{itemize}
-    \item Curadoria: fonte, licença, cobertura temporal/espacial, variáveis e qualidade;
-    \item Harmonização: fuso/horário local, DOY e unidades;
-    \item Integração de meteorologia e vetoriais do talhão.
-\end{itemize}
-
-\noindent\textbf{Caminho B — Coleta em campo (ESP32 + LoRaWAN)}
-\begin{itemize}
-    \item Topologia: nós ESP+LoRa $\rightarrow$ gateway LoRaWAN $\rightarrow$ servidor (TTN/ChirpStack);
-    \item \textit{Payload}: \texttt{id\_no}, \texttt{timestamp} local, umidade\_solo, T/UR, (opcional) pressão/vazão, bateria;
-    \item Amostragem: leitura a cada 5~min; agregações a cada 15--60~min para modelagem;
-    \item Calibração: teste de bancada e checagens periódicas (curva de umidade; sensores de referência);
-    \item Ingestão: \textit{uplink} $\rightarrow$ webhook/MQTT $\rightarrow$ banco ou CSV (com logs de perda/retransmissão).
-\end{itemize}
-
-\subsection{Sensoriamento remoto (comum aos caminhos A e B)}
-\label{subsubsec:sr}
-
-\begin{itemize}
-    \item Critérios: nuvem $< X\%$, coleção L2A (S2)/C2 (L8/9), janelas de revisita;
-    \item Óptico: correção atmosférica (Sen2Cor), máscara nuvem/sombra, recorte ao talhão;
-    \item SAR: calibração radiométrica, correção de terreno, co-registro S1$\leftrightarrow$S2;
-    \item Derivação: NDWI/MNDWI (água), NDVI/NDMI (vigor/umidade) e, quando aplicável, LST/ET;
-    \item Harmonização: HLS para densificar séries; reprojeção para \texttt{EPSG} do projeto.
-\end{itemize}
-
-\subsection{Fusão espaço-temporal}
-\label{subsubsec:fusao}
-
-\begin{itemize}
-    \item Alinhamento temporal/espacial: grade comum (10--30~m), DOY/hora local; \textit{gap-filling} via composições/HLS;
-    \item Níveis de fusão:
-        \begin{itemize}
-            \item \textit{Sensor-level}: reamostragem/registro S1--S2--L8/9 $\leftrightarrow$ pontos/talhões;
-            \item \textit{Feature-level}: \textit{feature set} com índices SR + agregados IoT + clima (defasagens/janelas);
-        \end{itemize}
-    \item QA/QC integrado: \texttt{QA} de nuvem/sombra, \textit{outliers} IoT, sincronização de relógio, auditoria de processamento.
-\end{itemize}
-
-\subsection{Modelagem e produtos}
-\label{subsubsec:modelagem}
-
-\begin{itemize}
-    \item \textit{Baselines}: regressão (umidade/ET) e classificação (água/estresse);
-    \item Pós-processamento: suavização temporal, morfologia espacial, máscaras operacionais;
-    \item Produtos: GeoTIFF/COG por período, camadas temáticas e \textit{mapa de recomendação de irrigação}.
-\end{itemize}
-
-\subsection{Validação}
-\label{subsubsec:validacao}
-
-\begin{itemize}
-    \item Esquema espaço-temporal: treino/validação/teste por talhão/tempo;
-    \item Métricas: RMSE/MAE (contínuo), F1/IoU (segmentação água/estresse) e \textit{gain} operacional (economia de água);
-    \item Validação de campo (se Caminho B): pontos independentes + registros operacionais de irrigação.
-\end{itemize}
-
-\subsection{Reprodutibilidade e ética}
-\label{subsubsec:reprodutibilidade}
-
-\begin{itemize}
-    \item \textit{Pipelines} automatizados (Make/CLI), reprodutibilidade (semente fixa) e arquivo de dependências;
-    \item Anonimização/localização aproximada quando necessário; limites de uso dos dados.
-\end{itemize}
-
-
-
-% -------------------------
-% CRONOGRAMA
-% -------------------------
-\section{Cronograma de atividades}
-\label{subsec:cronograma}
-
-O Tabela~\ref{tab:cronograma} apresenta o planejamento em meses corridos, incluindo o \textit{gate} de decisão (Caminho A vs.\ B).
-
-\begin{table}[ht]
-    \centering
-    \caption{Cronograma das atividades do Trabalho de Conclusão de Curso (TCC).}
-    \label{tab:cronograma}
-    \begin{tabular}{c|c|c|c|c|c|c}
-        \hline Atividade & M1 & M2 & M3 & M4 & M5 & M6 \\
-        \hline Gate de decisão (A vs.\ B)                 & X & X &   &   &   &   \\
-        \hline Instalação/Calibração (se B)               &   & X & X &   &   &   \\
-        \hline Coleta IoT contínua (se B)                 &   &   & X & X & X & X \\
-        \hline Aquisição + pré-processamento SR (A e B)   &   & X & X & X &   &   \\
-        \hline Fusão (alinhamento + \textit{features})    &   &   & X & X &   &   \\
-        \hline Modelagem \textit{baseline}                &   &   &   & X & X &   \\
-        \hline Validação + ajustes                        &   &   &   &   & X & X \\
-        \hline Produtos + escrita do TCC                  &   &   &   &   & X & X \\
-        \hline
-    \end{tabular}
-    \legend{Fonte: Autoria Própria}
+\begin{table}[htb]
+  \centering
+  \caption{Tópicos MQTT do sistema embarcado}
+  \label{tab:topicos}
+  \begin{tabular}{lll}
+    \hline
+    Tópico & Sentido & Mensagem \\
+    \hline
+    \texttt{irrigacao/bancada/ordem} & computador $\rightarrow$ placa & prescrição \\
+    \texttt{irrigacao/bancada/confirmacao} & placa $\rightarrow$ computador & confirmação \\
+    \texttt{irrigacao/bancada/relatorio} & placa $\rightarrow$ computador & relatório \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: elaborada pelo autor.}
 \end{table}
 
-\noindent\textbf{Marcos (milestones).} M2: decisão tomada (A ou B) com plano fechado de dados; M4: \textit{dataset} de fusão pronto e primeiros mapas; M6: validação concluída e materiais do TCC consolidados.
+As mensagens são objetos JSON \cite{bray2017json}, com os campos da Tabela~\ref{tab:mensagens}. A prescrição leva a lâmina bruta, e não o volume, porque a conversão em volume é feita pela placa, com a área da bancada. O número da repetição e a posição da rega na safra formam a chave da rega, que associa a confirmação e o relatório à prescrição e permite reconhecer mensagens repetidas. A confirmação indica se a prescrição foi aceita ou rejeitada e, na rejeição, o motivo: JSON inválido, campo fora das regras ou placa ocupada com outra rega. O relatório traz a área da bancada, os volumes prescrito e aplicado e a duração da aplicação.
 
+\begin{table}[htb]
+  \centering
+  \caption{Campos das mensagens do sistema embarcado}
+  \label{tab:mensagens}
+  \begin{tabular}{lllll}
+    \hline
+    Mensagem & Campo & Tipo & Unidade & Conteúdo \\
+    \hline
+    Prescrição & \texttt{run} & inteiro & -- & número da repetição \\
+     & \texttt{event} & inteiro & -- & posição da rega na safra \\
+     & \texttt{gross\_depth\_mm} & número & mm & lâmina bruta \\
+    \hline
+    Confirmação & \texttt{run}, \texttt{event} & inteiro & -- & chave da prescrição recebida \\
+     & \texttt{status} & texto & -- & \texttt{accepted} ou \texttt{rejected} \\
+     & \texttt{reason} & texto & -- & motivo da rejeição \\
+    \hline
+    Relatório & \texttt{run}, \texttt{event} & inteiro & -- & chave da rega executada \\
+     & \texttt{area\_m2} & número & m$^2$ & área da bancada \\
+     & \texttt{prescribed\_volume\_l} & número & L & volume prescrito \\
+     & \texttt{applied\_volume\_l} & número & L & volume aplicado \\
+     & \texttt{duration\_ms} & inteiro & ms & duração da aplicação \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: elaborada pelo autor.}
+\end{table}
+
+O MQTT pode confirmar a entrega de uma mensagem ao intermediário \cite{oasis2014mqtt}, mas essa confirmação não indica que a rega foi executada. Por isso, a confirmação da rega é feita pela aplicação, nas pontas da comunicação, como recomenda o argumento fim a fim de \citeonline{saltzer1984endtoend}. O programa de envio espera a confirmação por até 5~s e, depois dela, o relatório por um prazo maior que a duração esperada da rega. Se a resposta não chega, ele publica de novo a mesma prescrição, com a mesma chave, em até três tentativas. Os prazos e o número de tentativas não têm valor de referência na literatura e são parâmetros do programa.
+
+Como a mesma prescrição pode chegar mais de uma vez, a placa decide pela chave. Se a rega está em execução, ela reenvia a confirmação; se a rega já foi concluída, reenvia o relatório, sem executar a rega de novo; se a rega é nova e outra está em execução, rejeita a prescrição como ocupada; nos demais casos, confirma a prescrição e executa a rega. Para isso, a placa guarda apenas a chave da rega em execução e a da última rega concluída. Os dois lados se conectam com sessão limpa, de modo que o intermediário não guarda prescrições para a placa enquanto ela está desconectada \cite{oasis2014mqtt}. A retransmissão do programa de envio cobre essa situação e impede que uma prescrição antiga seja executada fora de hora.
+
+\subsection{Firmware}
+\label{subsec:dev_firmware}
+
+O firmware da placa foi escrito em C++ sobre o \textit{framework} Arduino para o ESP8266 e compilado com a plataforma PlatformIO, que fixa a versão de cada biblioteca usada: a PubSubClient, cliente MQTT, e a ArduinoJson, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas na Figura~\ref{fig:fw_setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e a barra de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Funções \texttt{setup} e \texttt{loop} do firmware}
+  \label{fig:fw_setup_loop}
+  \includegraphics[width=0.8\textwidth]{figures/firmware_setup_loop.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+Ao receber uma prescrição, a função \texttt{on\_order} (Figura~\ref{fig:fw_on_order}) verifica se ela é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation} (Figura~\ref{fig:fw_inicio_fim}) converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:lamina} dá o volume diretamente em litros:
+
+\begin{equation}
+V_p = L_{bruta} \cdot A_b
+\label{eq:volume_bancada}
+\end{equation}
+
+\noindent em que $V_p$ é o volume prescrito (L) e $A_b$ é a área da bancada (m$^2$).
+
+\begin{figure}[htb]
+  \centering
+  \caption{Tratamento da prescrição recebida (\texttt{on\_order})}
+  \label{fig:fw_on_order}
+  \includegraphics[width=0.8\textwidth]{figures/firmware_on_order.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \caption{Início e fim da rega (\texttt{start\_irrigation} e \texttt{finish\_irrigation})}
+  \label{fig:fw_inicio_fim}
+  \includegraphics[width=0.8\textwidth]{figures/firmware_inicio_fim_rega.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+A aplicação é controlada pelo volume acumulado, na função \texttt{control\_step} (Figura~\ref{fig:fw_controle}). A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
+
+\begin{equation}
+V_k = V_{k-1} + Q_k \cdot \Delta t_k
+\label{eq:volume_acumulado}
+\end{equation}
+
+A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Passo de controle por volume acumulado (\texttt{control\_step})}
+  \label{fig:fw_controle}
+  \includegraphics[width=0.8\textwidth]{figures/firmware_passo_controle.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+A vazão vem de uma fonte definida pela interface \texttt{FlowSource}, com uma única operação, que informa a vazão atual (Figura~\ref{fig:fw_fonte_vazao}). Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Interface da fonte de vazão e implementação emulada}
+  \label{fig:fw_fonte_vazao}
+  \includegraphics[width=0.8\textwidth]{figures/firmware_fonte_vazao.png}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+\subsection{Bancada}
+\label{subsec:dev_bancada}
+
+A bancada reproduz em escala a aplicação de água de um pivô central. Seus parâmetros são a área de 0,25~m$^2$ e a vazão nominal emulada de 4~L/min, o que permite acompanhar a aplicação e repetir os testes. Com essa vazão, uma rega de 10~min aplica 40~L, volume que, pela Equação~\ref{eq:volume_bancada}, corresponde a uma lâmina bruta de 160~mm. Com o passo de controle de 100~ms, cada passo aplica cerca de 6,7~mL, que é o maior excesso de volume esperado em uma rega.
+
+O andamento da rega é indicado por uma barra de quatro LEDs, cada um correspondente a 25\% do volume prescrito, nas cores vermelho, amarelo, amarelo e verde. O brilho de cada LED é controlado por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}), com 256 níveis, de modo que o LED da faixa em curso acende aos poucos e os anteriores ficam no brilho máximo. Ao fim da rega, todos se apagam, e a bancada fica pronta para uma nova rega. Como o envio é feito sob demanda, a nova rega pode começar logo em seguida, assim que o operador aciona o programa de envio. Na prática, com o sistema ligado continuamente, o intervalo entre as regas definido pelo cálculo da lâmina seria respeitado, e cada prescrição seria enviada na data planejada.
+
+Os LEDs são ligados a quatro portas de entrada e saída de uso geral (GPIO, do inglês \textit{General Purpose Input/Output}) do ESP8266, as GPIO5, GPIO4, GPIO14 e GPIO12, que correspondem aos pinos D1, D2, D5 e D6 da placa. Essas portas não participam da escolha do modo de inicialização, feita pelas GPIO0, GPIO2 e GPIO15 \cite{espressif2025esp8266}. Cada LED fica em série com um resistor de 220~$\Omega$, entre o pino e o terra. Com a saída em 3,3~V, a corrente é $(3{,}3 - V_{LED})/220$, em que $V_{LED}$ é a tensão direta do LED. A placa é encaixada em uma protoboard, e as ligações são feitas com fios de conexão. A Figura~\ref{fig:bancada} mostra a bancada montada, vista de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Bancada montada, vista de cima}
+  \label{fig:bancada}
+  \includegraphics[height=0.5\textheight]{figures/bancada_montada.jpeg}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \caption{Ligação das GPIO aos LEDs durante uma rega}
+  \label{fig:ligacao_leds}
+  \includegraphics[width=0.8\textwidth]{figures/ligacao_leds.jpeg}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+\subsection{Procedimento de teste}
+\label{subsec:dev_procedimento}
+
+Antes de ser gravado na placa, o firmware recebe, em um arquivo de configuração mantido fora do controle de versão, o nome e a senha da rede Wi-Fi e o endereço, nessa rede, do computador em que roda o intermediário. Para um teste, o computador é conectado à rede configurada na placa, com o intermediário em execução. A placa informa pela porta serial cada conexão ao intermediário, cada prescrição recebida e o fim de cada rega, o que permite acompanhar o teste também pelo lado da placa.
+
+Em cada repetição de um teste, o operador aciona o programa de envio indicando o arquivo de regas do pivô, o número da rega e o número da repetição. Como a repetição faz parte da chave, a placa trata cada repetição como uma rega nova, e não como uma duplicata.
+
+O registro de cada repetição fica em um arquivo próprio, com um objeto JSON por linha: a primeira guarda os parâmetros do teste, e as seguintes, cada prescrição enviada e cada mensagem recebida. Os instantes são medidos pelo contador de alta resolução do computador, e o programa não sobrescreve um registro existente. Um segundo programa lê os registros e calcula, para cada repetição, três métricas: o erro de volume, diferença entre os volumes aplicado e prescrito, em mililitros e em porcentagem do volume prescrito; a duração da aplicação; e a latência da confirmação, tempo de ida e volta entre o envio da prescrição e a chegada da confirmação. As repetições de cada rega são resumidas pela média, pelo desvio padrão amostral e pelo coeficiente de variação, razão entre o desvio padrão e a média, e pelas taxas de repetições confirmadas e concluídas, estas últimas com o relatório recebido.
+
+A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede Wi-Fi se perde, e precisa ser refeita sem intervenção do operador. Quando o sinal volta, o ESP8266 se reconecta sozinho à rede, e o firmware se reconecta ao intermediário e assina de novo o tópico de prescrições. Durante a desconexão, uma rega em execução continua, pois o controle é feito na própria placa. A queda da rede afeta apenas a conexão da placa, já que o programa de envio se conecta ao intermediário dentro do próprio computador. Para verificar a reconexão, com a placa conectada ao intermediário, a rede Wi-Fi é desligada por cerca de 30~s e religada, e a saída serial da placa é acompanhada até que ela se conecte de novo ao intermediário.
 
 
 % ---
 % Capitulo de Resultados
 % ---
-\chapter{Resultados e Discussão}
+\chapter{Resultados Esperados e Discussão}
 \label{cap_results}
 
-% Apresentar os resultados obtidos no projeto desenvolvido e as discussões relevantes sobre estes resultados.
+% A escrever após a implementação do projeto.
+
+\section{Sistema embarcado}
+\label{sec:res_embarcado}
+
+A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na Tabela~\ref{tab:regas_bancada}, em três repetições por rega. Nos pivôs 32439 e 93650, foi usada a maior rega da safra, para verificar o sistema em regas mais longas. A duração esperada é a razão entre o volume prescrito e a vazão nominal de 4~L/min.
+
+\begin{table}[htb]
+  \centering
+  \caption{Regas executadas na bancada}
+  \label{tab:regas_bancada}
+  \begin{tabular}{cccccc}
+    \hline
+    Pivô & Rega & Data & Lâmina bruta (mm) & $V_p$ (L) & Duração esperada (s) \\
+    \hline
+    32439 & 13 & 25/09/2024 & 66,90 & 16,7250 & 250,9 \\
+    93650 & 4 & 21/07/2024 & 122,08 & 30,5200 & 457,8 \\
+    79545 & 2 & 25/05/2025 & 69,61 & 17,4025 & 261,0 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: elaborada pelo autor.}
+\end{table}
+
+As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Saída do programa de envio nas três repetições da rega do pivô 93650 e resumo do programa de avaliação}
+  \label{fig:terminal_93650}
+  \includegraphics[width=\textwidth]{figures/terminal_rega_3_bench_93650.jpeg}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+Durante as regas, a barra de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, foi possível perceber o LED da faixa em curso acendendo aos poucos, efeito do controle de brilho por PWM que as figuras não registram bem. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Barra de LEDs durante a primeira repetição da rega do pivô 93650}
+  \label{fig:leds_rega}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/rega_1_1LED_93650.jpeg}\\
+    (a) um LED aceso
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/rega_1_2LED_93650.jpeg}\\
+    (b) dois LEDs acesos
+  \end{minipage}\\[1ex]
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[angle=90,width=\textwidth]{figures/rega_1_3LED_93650.jpeg}\\
+    (c) três LEDs acesos
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/rega_1_4LED_93650.jpeg}\\
+    (d) quatro LEDs acesos
+  \end{minipage}\\[1ex]
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/rega_1_final_93650.jpeg}\\
+    (e) LEDs apagados ao fim da rega
+  \end{minipage}
+  \legend{Fonte: elaborada pelo autor.}
+\end{figure}
+
+A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
+
+\begin{table}[htb]
+  \centering
+  \caption{Resultados por repetição na bancada}
+  \label{tab:repeticoes_bancada}
+  \begin{tabular}{ccccc}
+    \hline
+    Pivô & Repetição & Erro (\%) & Duração (s) & Latência (ms) \\
+    \hline
+    32439 & 1 & 0,0100 & 250,9 & 36 \\
+     & 2 & 0,0104 & 250,9 & 106 \\
+     & 3 & 0,0100 & 250,9 & 169 \\
+    \hline
+    93650 & 1 & 0,0002 & 457,8 & 39 \\
+     & 2 & 0,0000 & 457,8 & 74 \\
+     & 3 & 0,0000 & 457,8 & 92 \\
+    \hline
+    79545 & 1 & 0,0239 & 261,1 & 85 \\
+     & 2 & 0,0239 & 261,1 & 108 \\
+     & 3 & 0,0243 & 261,1 & 84 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: elaborada pelo autor.}
+\end{table}
+
+\begin{table}[htb]
+  \centering
+  \caption{Resumo das repetições por rega}
+  \label{tab:resumo_bancada}
+  \begin{tabular}{lcccc}
+    \hline
+    Métrica & Pivô & Média & Desvio padrão & Coef. de variação (\%) \\
+    \hline
+    Erro (\%) & 32439 & 0,0101 & 0,0002 & 2,3 \\
+     & 93650 & 0,0001 & 0,0001 & 173 \\
+     & 79545 & 0,0241 & 0,0002 & 0,9 \\
+    Duração (s) & 32439 & 250,9 & 0,0006 & 0,0002 \\
+     & 93650 & 457,8 & 0,0006 & 0,0001 \\
+     & 79545 & 261,1 & 0,0006 & 0,0002 \\
+    Latência (ms) & 32439 & 104 & 67 & 64 \\
+     & 93650 & 68 & 27 & 40 \\
+     & 79545 & 93 & 14 & 15 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: elaborada pelo autor.}
+\end{table}
+
+O volume prescrito informado pela placa foi exatamente o produto da lâmina calculada pela área da bancada, o que mostra que a lâmina chegou à placa sem alteração e foi convertida corretamente. Em todas as repetições, o volume aplicado foi igual ou maior que o prescrito, com erro máximo de cerca de 0,02\%. Esse excesso pode ser caracterizado pela discretização do controle: a rega termina no primeiro passo em que o volume acumulado alcança o prescrito, e cada passo aplica cerca de 6,7~mL. Na rega do pivô 32439, o volume prescrito é alcançado a três quartos de um passo, e a rega só termina no fim desse passo, o que explica o erro de cerca de 0,01\%. Na do pivô 79545, ele é alcançado a pouco mais de um terço de um passo, e o erro chega a cerca de 0,02\%, embora essa rega seja menor que a do pivô 93650, em que o volume coincide com o fim de um passo e o erro é praticamente nulo. O erro, portanto, não cresce com o tamanho da rega e fica entre zero e o volume de um passo. O coeficiente de variação do erro no pivô 93650 é alto apenas porque a média é próxima de zero.
+
+A duração foi praticamente constante entre as repetições, com diferenças de no máximo 1~ms, e coincidiu com a esperada, a menos do arredondamento ao passo de 100~ms.
+
+A latência da confirmação ficou entre cerca de 35 e 170~ms, muito abaixo do prazo de 5~s. Ela inclui a passagem da prescrição e da confirmação pela rede Wi-Fi e o tratamento da prescrição pela placa; como o programa de envio e o intermediário rodam no mesmo computador, a rede sem fio é o único trecho da comunicação fora dele. Mesmo o maior valor é desprezível diante da duração de uma rega, de alguns minutos.
+
+Na verificação da reconexão, a placa voltou a se conectar sozinha, sem reinício, nas duas vezes em que a rede foi desligada e religada. Na segunda, acompanhada pela saída serial, a placa ficou cerca de 50~s sem rede, voltou à rede antes do computador e passou a tentar a conexão com o intermediário a cada 5~s, refazendo-a poucos segundos depois de o computador voltar à rede.
+
+A primeira tentativa de teste no pivô 93650 falhou. A rede usada nos testes era criada por um celular, que foi religado antes do teste, e o computador recebeu nessa rede um endereço diferente do gravado no firmware. Sem encontrar o intermediário, a placa não recebeu as prescrições, e o programa de envio, depois das três tentativas, registrou as três repetições como não confirmadas, sem que nenhuma rega fosse executada. Com o novo endereço gravado na placa, o teste foi refeito e concluído. A falha mostra que o endereço gravado no firmware é o ponto frágil da configuração: em uso contínuo, o endereço do computador precisaria ser fixado na rede, ou o intermediário precisaria ser localizado pelo nome.
+
+Os resultados têm limitações. A vazão é emulada e constante, de modo que o erro de volume reflete apenas a discretização do controle; com um sensor de vazão real, a variação da vazão e o erro do sensor se somariam a ele. Cada pivô foi testado com uma única rega, o que demonstra o funcionamento da cadeia completa, mas não cobre todas as regas da safra. Por fim, os testes usaram a rede Wi-Fi de um celular, e a latência e a reconexão podem ser diferentes em uma rede de uso contínuo.
+
 
 % ---
 % Conclusão
@@ -1066,12 +905,9 @@ O Tabela~\ref{tab:cronograma} apresenta o planejamento em meses corridos, inclui
 \chapter{Conclusão}
 \label{cap_conclusao}
 
-% Neste capítulo, apresentar a conclusão do trabalho e possíveis trabalhos futuros. Importante iniciar este capítulo apresentando uma síntese do que foi proposto no presente trabalho.
+% A escrever após a implementação do projeto.
 
 
-% ---
-% Finaliza a parte no bookmark do PDF, para que se inicie o bookmark na raiz
-% ---
 \bookmarksetup{startatroot}% 
 % ---
 
