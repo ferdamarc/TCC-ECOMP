@@ -81,7 +81,5 @@ soil:
   initial_depletion_fraction: 0.0
 
 irrigation:
-  # Eficiência de aplicação de pivô central. SEM VALOR CANÔNICO: valor declarado dentro da faixa
-  # de pivô central de Howell (2003): 75–90% em alta pressão e 75–95% em baixa pressão. Faixa
-  # conferida na tabela que reproduz Howell no Alberta Agdex 563-1 (2011); falta conferir no original.
+  # Eficiência de aplicação do pivô central, dentro das faixas de Howell (2003, Tab. 1).
   efficiency: 0.85
