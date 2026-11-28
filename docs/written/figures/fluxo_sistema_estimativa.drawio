@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Fluxo do sistema de estimativa da lâmina" id="fluxo_estimativa">
+    <mxGraphModel dx="1379" dy="768" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pivo" parent="1" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffffff;strokeColor=#666666;" value="Polígono do pivô&lt;br&gt;(levantamento ANA/Embrapa)" vertex="1">
+          <mxGeometry height="60" width="230" x="470" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="gee" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="Google Earth Engine" vertex="1">
+          <mxGeometry height="130" width="1090" x="40" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Sentinel-2 com máscara&lt;br&gt;Cloud Score+" vertex="1">
+          <mxGeometry height="60" width="220" x="55" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="era5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="ERA5-Land&lt;br&gt;(dados climáticos diários)" vertex="1">
+          <mxGeometry height="60" width="220" x="310" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="soilgrids" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="SoilGrids&lt;br&gt;(textura do solo)" vertex="1">
+          <mxGeometry height="60" width="220" x="565" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="sebal" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Landsat 8/9 e geeSEBAL" vertex="1">
+          <mxGeometry height="60" width="220" x="880" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="cache" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontStyle=2;whiteSpace=wrap;" value="extração para arquivos locais, um conjunto por pivô" vertex="1">
+          <mxGeometry height="30" width="210" x="450" y="260" as="geometry" />
+        </mxCell>
+        <mxCell id="pc" parent="1" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;verticalAlign=top;fontStyle=1;fontSize=14;fillColor=#f5f5f5;strokeColor=#666666;dashed=1;" value="Computador (Python)" vertex="1">
+          <mxGeometry height="400" width="1090" x="40" y="327" as="geometry" />
+        </mxCell>
+        <mxCell id="kc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Série diária de NDVI,&lt;br&gt;estágios fenológicos e Kc" vertex="1">
+          <mxGeometry height="60" width="220" x="55" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="eto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="ETo&lt;br&gt;(FAO-56 Penman-Monteith)" vertex="1">
+          <mxGeometry height="60" width="220" x="310" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="theta" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="θCC e θPMP&lt;br&gt;(classe textural)" vertex="1">
+          <mxGeometry height="60" width="220" x="565" y="377" as="geometry" />
+        </mxCell>
+        <mxCell id="etc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="ETc = Kc · ETo" vertex="1">
+          <mxGeometry height="60" width="220" x="182" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="balanco" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" value="Balanço hídrico&lt;br&gt;da zona radicular" vertex="1">
+          <mxGeometry height="60" width="220" x="565" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="validacao" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="Validação&lt;br&gt;(ETc × ETa)" vertex="1">
+          <mxGeometry height="60" width="220" x="880" y="487" as="geometry" />
+        </mxCell>
+        <mxCell id="regas" parent="1" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#ffffff;strokeColor=#666666;" value="Arquivo de regas&lt;br&gt;(&amp;lt;pivô&amp;gt;_regas.csv)" vertex="1">
+          <mxGeometry height="70" width="220" x="565" y="617" as="geometry" />
+        </mxCell>
+        <mxCell id="embarcado" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=2;" value="para o sistema embarcado" vertex="1">
+          <mxGeometry height="30" width="220" x="565" y="757" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pivo" edge="1" parent="1" source="pivo" style="html=1;endArrow=classic;labelBackgroundColor=#ffffff;" target="gee" value="área de extração">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_s2" edge="1" parent="1" source="s2" style="html=1;endArrow=classic;labelBackgroundColor=#ffffff;" target="kc" value="NDVI">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_era5" edge="1" parent="1" source="era5" style="html=1;endArrow=classic;labelBackgroundColor=#ffffff;" target="eto" value="clima diário">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_soil" edge="1" parent="1" source="soilgrids" style="html=1;endArrow=classic;labelBackgroundColor=#ffffff;" target="theta" value="areia, silte e argila">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_eta" edge="1" parent="1" source="sebal" style="html=1;endArrow=classic;labelBackgroundColor=#ffffff;" target="validacao" value="ETa">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kc" edge="1" parent="1" source="kc" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.25;entryY=0;labelBackgroundColor=#f5f5f5;" target="etc" value="Kc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_eto" edge="1" parent="1" source="eto" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=classic;exitX=0.5;exitY=1;entryX=0.75;entryY=0;labelBackgroundColor=#f5f5f5;" target="etc" value="ETo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_etc" edge="1" parent="1" source="etc" style="html=1;endArrow=classic;labelBackgroundColor=#f5f5f5;" target="balanco" value="ETc">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_theta" edge="1" parent="1" source="theta" style="html=1;endArrow=classic;labelBackgroundColor=#f5f5f5;" target="balanco" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_valid" edge="1" parent="1" source="balanco" style="html=1;endArrow=classic;labelBackgroundColor=#f5f5f5;" target="validacao" value="ETc diária">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_regas" edge="1" parent="1" source="balanco" style="html=1;endArrow=classic;labelBackgroundColor=#f5f5f5;" target="regas" value="grava">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_embarcado" edge="1" parent="1" source="regas" style="html=1;endArrow=classic;dashed=1;" target="embarcado" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

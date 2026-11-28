@@ -385,7 +385,7 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 
 \begin{itemize}
     \item revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
-    \item selecionar pivôs centrais e uma safra de inverno irrigada no oeste baiano a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
+    \item selecionar pivôs centrais irrigados a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
     \item obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
     \item calcular a evapotranspiração de referência (ETo) a partir do ERA5-Land;
     \item detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
@@ -586,6 +586,248 @@ O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilh
 
 % A escrever após a implementação do projeto.
 
+\section{Sistema de estimativa da lâmina}
+\label{sec:dev_estimativa}
+
+\subsection{Arquitetura}
+\label{subsec:dev_est_arquitetura}
+
+O sistema de estimativa calcula, para um pivô central, a data e a lâmina de cada rega ao longo do ciclo da cultura, usando apenas dados orbitais e de reanálise climática. O processamento é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Fluxo do sistema de estimativa da lâmina}
+  \label{fig:fluxo_estimativa}
+  \includegraphics[width=\textwidth]{figures/fluxo_sistema_estimativa.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Na extração, o polígono do pivô, obtido do levantamento da ANA e da Embrapa, delimita a área sobre a qual o GEE calcula o NDVI de cada passagem do Sentinel-2, a ETa do geeSEBAL em cada passagem do Landsat 8 e 9, a textura do solo do SoilGrids e as variáveis climáticas diárias do ERA5-Land. Esses valores são gravados em arquivos locais, um conjunto por pivô, e a modelagem passa a ser executada sem novas consultas ao GEE.
+
+A modelagem segue o procedimento da FAO-56 \cite{allen1998fao56}. A série de NDVI fornece os estágios fenológicos e o Kc, que, multiplicado pela ETo calculada com os dados do ERA5-Land, resulta na ETc. O balanço hídrico da zona radicular, com a água disponível obtida da textura do solo, determina a data e a lâmina de cada rega, gravadas em um arquivo por pivô que é a entrada do sistema embarcado. Por fim, a ETc diária do balanço é comparada com a ETa do geeSEBAL para validar a estimativa.
+
+As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A extração acessa o GEE pela sua interface para Python, a biblioteca earthengine-api, na versão 1.7, e a modelagem usa as bibliotecas NumPy e pandas para os cálculos e as séries diárias.
+
+\subsection{Seleção dos pivôs}
+\label{subsec:dev_est_selecao}
+
+Os pivôs são escolhidos em uma ferramenta desenvolvida em JavaScript no editor de código do GEE, mostrada na Figura~\ref{fig:escolha_pivo}. Para a janela de estudo informada, a ferramenta exibe o mosaico da mediana das passagens do Sentinel-2, no qual os pivôs aparecem como círculos. Ao clicar dentro de um pivô, ela mostra as coordenadas do ponto, a textura do solo do SoilGrids e a série de NDVI das passagens do Sentinel-2 sem nuvens na janela.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Ferramenta de escolha dos pivôs no editor de código do GEE}
+  \label{fig:escolha_pivo}
+  \includegraphics[width=\textwidth]{figures/estimativa_escolha_pivo.png}\\
+  (a) Mosaico do Sentinel-2 na janela de estudo\\[0.5em]
+  \includegraphics[width=\textwidth]{figures/estimativa_escolha_pivo_resultado.png}\\
+  (b) Coordenadas, textura do solo e série de NDVI após o clique em um pivô
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Dois critérios orientam a escolha. O primeiro é que a janela contenha um único ciclo da cultura, que comece e termine com o solo exposto, porque os estágios fenológicos são detectados no maior pico de NDVI da janela. O segundo é que haja passagens do Landsat sem nuvens ao longo do ciclo, necessárias para a validação com o geeSEBAL.
+
+O polígono do pivô escolhido vem do levantamento da ANA e da Embrapa, que mapeou os pivôs centrais do país \cite{ana2019pivos}. Ele é baixado, com a biblioteca Requests do Python, do serviço público de dados geográficos do Sistema Nacional de Informações sobre Recursos Hídricos, mantido pela ANA, que devolve em formato GeoJSON os polígonos dos pivôs que intersectam um retângulo definido em volta da área escolhida. Cada pivô é identificado pelo número do seu polígono no levantamento.
+
+A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura \cite{allen1998fao56}. A avaliação do sistema usa três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, a FAO-56 indica ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}.
+
+\begin{table}[htb]
+  \centering
+  \caption{Pivôs usados na avaliação do sistema de estimativa}
+  \label{tab:pivos_estudo}
+  \begin{tabular}{cccc}
+    \hline
+    Pivô & Município (UF) & Área (ha) & Janela de estudo \\
+    \hline
+    32439 & Luís Eduardo Magalhães (BA) & 100 & 01/04/2024 a 31/10/2024 \\
+    93650 & Cristalina (GO) & 119 & 01/03/2024 a 30/11/2024 \\
+    79545 & Lagoa Grande (MG) & 99 & 15/03/2025 a 30/09/2025 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+\begin{table}[htb]
+  \centering
+  \caption{Duração das fases do milho (grão) indicada pela FAO-56, em dias}
+  \label{tab:fases_milho}
+  \begin{tabular}{cccccc}
+    \hline
+    Inicial & Desenvolvimento & Intermediária & Final & Total & Região \\
+    \hline
+    30 & 50 & 60 & 40 & 180 & África Oriental (altitude) \\
+    25 & 40 & 45 & 30 & 140 & Clima árido \\
+    20 & 35 & 40 & 30 & 125 & Nigéria (úmido) \\
+    20 & 35 & 40 & 30 & 125 & Índia (seco, frio) \\
+    30 & 40 & 50 & 30 & 150 & Espanha e Califórnia \\
+    30 & 40 & 50 & 50 & 170 & Idaho (Estados Unidos) \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: adaptada de \citeonline{allen1998fao56}.}
+\end{table}
+
+\subsection{Dados e extração}
+\label{subsec:dev_est_dados}
+
+A extração é feita no GEE para cada pivô, com o seu polígono como área de consulta, a partir das coleções listadas na Tabela~\ref{tab:colecoes_gee}. O GEE calcula também a área do polígono, usada para converter a lâmina bruta em volume pela Equação~\ref{eq:lamina}.
+
+\begin{table}[htb]
+  \centering
+  \caption{Coleções do GEE usadas na extração}
+  \label{tab:colecoes_gee}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{6.2cm} >{\raggedright\arraybackslash}p{5.6cm}}
+    \hline
+    Produto & Identificador no GEE & Dados usados \\
+    \hline
+    Sentinel-2 & \texttt{COPERNICUS/\allowbreak S2\_SR\_HARMONIZED} & bandas do vermelho (B4) e do infravermelho próximo (B8) \\
+    Cloud Score+ & \texttt{GOOGLE/\allowbreak CLOUD\_SCORE\_PLUS/\allowbreak V1/\allowbreak S2\_HARMONIZED} & índice de limpeza de cada pixel (\texttt{cs\_cdf}) \\
+    ERA5-Land & \texttt{ECMWF/\allowbreak ERA5\_LAND/\allowbreak DAILY\_AGGR} & temperaturas, vento, radiação solar e precipitação diários \\
+    SoilGrids 2.0 & \texttt{projects/\allowbreak soilgrids-isric/\allowbreak sand\_mean}, \texttt{silt\_mean} e \texttt{clay\_mean} & teores de areia, silte e argila por camada \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ \cite{pasquarella2023csplus} atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens (Figura~\ref{fig:mascara_nuvens}) e a série de NDVI mantém passagens suficientes para o método. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Máscara de nuvens em uma passagem do Sentinel-2, com o contorno do pivô em amarelo}
+  \label{fig:mascara_nuvens}
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/mascara_sem.png}\\
+    (a) Sem a máscara
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/mascara_com.png}\\
+    (b) Com a máscara, com os pixels removidos em preto
+  \end{minipage}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+\begin{figure}[htb]
+  \centering
+  \caption{Máscara de nuvens e cálculo do NDVI no Sentinel-2}
+  \label{fig:cod_s2}
+  \includegraphics[width=0.8\textwidth]{figures/extracao_sentinel2.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Para cada passagem, o GEE devolve a média do NDVI dos pixels válidos dentro do polígono e a fração de pixels válidos, que é a média da máscara no polígono (Figura~\ref{fig:cod_ndvi}). Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de pixels válidos.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Média do NDVI e fração de pixels válidos por passagem}
+  \label{fig:cod_ndvi}
+  \includegraphics[width=0.8\textwidth]{figures/extracao_ndvi_passagem.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. O ERA5-Land fornece as temperaturas em kelvin, a radiação diária em J\,m$^{-2}$ e a precipitação em metros, e a extração as converte para graus Celsius, MJ\,m$^{-2}$ e milímetros, unidades usadas pela FAO-56 (Figura~\ref{fig:cod_era5}). A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Extração e conversão das variáveis diárias do ERA5-Land}
+  \label{fig:cod_era5}
+  \includegraphics[width=0.8\textwidth]{figures/extracao_era5.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Do SoilGrids são extraídos os teores médios de areia, silte e argila no polígono, em cada camada de profundidade do produto. Os teores do pivô são a média das camadas, ponderada pela espessura, até a profundidade máxima das raízes da cultura, de 1,2~m para o milho \cite{allen1998fao56}, conforme a Figura~\ref{fig:cod_solo}.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Teores de areia, silte e argila ponderados pela espessura das camadas do SoilGrids}
+  \label{fig:cod_solo}
+  \includegraphics[width=0.8\textwidth]{figures/extracao_soilgrids.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Com esses teores, o solo é enquadrado em uma classe textural do USDA \cite{usda2017soilsurvey}. Os valores de $\theta_{CC}$ e $\theta_{PMP}$ da classe são o ponto médio das faixas da FAO-56 ou, nas classes que ela não tabela, as médias do HYBRAS \cite{allen1998fao56,ottoni2018hybras}.
+
+\subsection{Fenologia e coeficiente de cultura}
+\label{subsec:dev_est_fenologia}
+
+A modelagem começa pela série diária de NDVI de cada pivô, obtida pela interpolação linear das passagens mantidas na extração. Para um dia $t$ entre duas passagens consecutivas, feitas nos dias $t_1$ e $t_2$, o NDVI é
+
+\begin{equation}
+NDVI(t) = NDVI(t_1) + \left[NDVI(t_2) - NDVI(t_1)\right]\frac{t - t_1}{t_2 - t_1} ,
+\label{eq:interp}
+\end{equation}
+
+\noindent ou seja, o valor varia em linha reta entre as duas passagens, o que dá um NDVI para cada dia da janela de estudo. Antes da primeira passagem e depois da última, é repetido o valor da passagem mais próxima.
+
+Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária dos pivôs do estudo, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
+
+Os estágios são detectados na série diária de $f_c$ a partir do maior pico da janela, que separa o ramo ascendente do descendente (Figura~\ref{fig:cod_estagios}). Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56 \cite{allen1998fao56}. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Detecção das datas dos estágios na série diária de $f_c$}
+  \label{fig:cod_estagios}
+  \includegraphics[width=0.8\textwidth]{figures/fenologia_estagios.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho, ambos da FAO-56 \cite{allen1998fao56}. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m \cite{allen1998fao56}. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado (Figura~\ref{fig:cod_kc}).
+
+\begin{figure}[htb]
+  \centering
+  \caption{Do NDVI diário ao Kc do ciclo}
+  \label{fig:cod_kc}
+  \includegraphics[width=0.8\textwidth]{figures/fenologia_kc.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+\subsection{Evapotranspiração e balanço hídrico}
+\label{subsec:dev_est_balanco}
+
+A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56 \cite{allen1998fao56}. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo perfil logarítmico do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor (Figura~\ref{fig:cod_eto}). A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Vento a 2~m, umidade relativa mínima e ETo diária a partir do ERA5-Land}
+  \label{fig:cod_eto}
+  \includegraphics[width=0.8\textwidth]{figures/balanco_eto.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$ é ajustado a cada dia pela ETc. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio \cite{allen1998fao56}. O escoamento superficial é desprezado, e as chuvas diárias menores que 0,2\,ETo são ignoradas.
+
+\begin{table}[htb]
+  \centering
+  \caption{Parâmetros do balanço hídrico do milho}
+  \label{tab:param_balanco}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{7.2cm} c >{\raggedright\arraybackslash}p{5.2cm}}
+    \hline
+    Parâmetro & Valor & Origem \\
+    \hline
+    Fração de depleção sem estresse tabelada ($p_{Tab}$) & 0,55 & FAO-56, Tab. 22 \\
+    Profundidade das raízes no plantio & 0,30~m & FAO-56, cap. 8 \\
+    Profundidade máxima das raízes & 1,2~m & FAO-56, Tab. 22 (1,0 a 1,7~m) \\
+    Depleção no plantio & 0~mm & FAO-56, cap. 8 \\
+    Chuva diária mínima considerada no balanço & 0,2\,ETo & FAO-56, cap. 8 \\
+    Eficiência de aplicação ($E_a$) & 0,85 & \citeonline{howell2003efficiency}, Tab. 1 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação (Figura~\ref{fig:cod_balanco}). Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Balanço hídrico diário da zona radicular com as regas}
+  \label{fig:cod_balanco}
+  \includegraphics[width=0.8\textwidth]{figures/balanco_diario.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e $E_a = 0{,}85$. Esse valor está dentro das faixas de eficiência de aplicação de pivôs centrais apresentadas por \citeonline{howell2003efficiency}, de 75 a 90\% com aspersores de impacto e canhão final e de 75 a 95\% com difusores sem canhão final. A data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô.
+
 \section{Sistema embarcado}
 \label{sec:dev_embarcado}
 
@@ -607,7 +849,7 @@ Cada rega segue a mesma sequência de mensagens. O programa de envio publica a p
   \caption{Arquitetura do sistema embarcado}
   \label{fig:arquitetura}
   \includegraphics[width=\textwidth]{figures/arquitetura_sistema_embarcado.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 \subsection{Protocolo de comunicação}
@@ -628,7 +870,7 @@ O protocolo usa três tópicos MQTT, um para cada mensagem, apresentados na Tabe
     \texttt{irrigacao/bancada/relatorio} & placa $\rightarrow$ computador & relatório \\
     \hline
   \end{tabular}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{table}
 
 As mensagens são objetos JSON \cite{bray2017json}, com os campos da Tabela~\ref{tab:mensagens}. A prescrição leva a lâmina bruta, e não o volume, porque a conversão em volume é feita pela placa, com a área da bancada. O número da repetição e a posição da rega na safra formam a chave da rega, que associa a confirmação e o relatório à prescrição e permite reconhecer mensagens repetidas. A confirmação indica se a prescrição foi aceita ou rejeitada e, na rejeição, o motivo: JSON inválido, campo fora das regras ou placa ocupada com outra rega. O relatório traz a área da bancada, os volumes prescrito e aplicado e a duração da aplicação.
@@ -656,7 +898,7 @@ As mensagens são objetos JSON \cite{bray2017json}, com os campos da Tabela~\ref
      & \texttt{duration\_ms} & inteiro & ms & duração da aplicação \\
     \hline
   \end{tabular}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{table}
 
 O MQTT pode confirmar a entrega de uma mensagem ao intermediário \cite{oasis2014mqtt}, mas essa confirmação não indica que a rega foi executada. Por isso, a confirmação da rega é feita pela aplicação, nas pontas da comunicação, como recomenda o argumento fim a fim de \citeonline{saltzer1984endtoend}. O programa de envio espera a confirmação por até 5~s e, depois dela, o relatório por um prazo maior que a duração esperada da rega. Se a resposta não chega, ele publica de novo a mesma prescrição, com a mesma chave, em até três tentativas. Os prazos e o número de tentativas não têm valor de referência na literatura e são parâmetros do programa.
@@ -673,7 +915,7 @@ O firmware da placa foi escrito em C++ sobre o \textit{framework} Arduino para o
   \caption{Funções \texttt{setup} e \texttt{loop} do firmware}
   \label{fig:fw_setup_loop}
   \includegraphics[width=0.8\textwidth]{figures/firmware_setup_loop.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 Ao receber uma prescrição, a função \texttt{on\_order} (Figura~\ref{fig:fw_on_order}) verifica se ela é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation} (Figura~\ref{fig:fw_inicio_fim}) converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:lamina} dá o volume diretamente em litros:
@@ -690,7 +932,7 @@ V_p = L_{bruta} \cdot A_b
   \caption{Tratamento da prescrição recebida (\texttt{on\_order})}
   \label{fig:fw_on_order}
   \includegraphics[width=0.8\textwidth]{figures/firmware_on_order.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 \begin{figure}[htb]
@@ -698,7 +940,7 @@ V_p = L_{bruta} \cdot A_b
   \caption{Início e fim da rega (\texttt{start\_irrigation} e \texttt{finish\_irrigation})}
   \label{fig:fw_inicio_fim}
   \includegraphics[width=0.8\textwidth]{figures/firmware_inicio_fim_rega.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 A aplicação é controlada pelo volume acumulado, na função \texttt{control\_step} (Figura~\ref{fig:fw_controle}). A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
@@ -715,7 +957,7 @@ A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a funç�
   \caption{Passo de controle por volume acumulado (\texttt{control\_step})}
   \label{fig:fw_controle}
   \includegraphics[width=0.8\textwidth]{figures/firmware_passo_controle.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 A vazão vem de uma fonte definida pela interface \texttt{FlowSource}, com uma única operação, que informa a vazão atual (Figura~\ref{fig:fw_fonte_vazao}). Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
@@ -725,7 +967,7 @@ A vazão vem de uma fonte definida pela interface \texttt{FlowSource}, com uma �
   \caption{Interface da fonte de vazão e implementação emulada}
   \label{fig:fw_fonte_vazao}
   \includegraphics[width=0.8\textwidth]{figures/firmware_fonte_vazao.png}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 \subsection{Bancada}
@@ -742,7 +984,7 @@ Os LEDs são ligados a quatro portas de entrada e saída de uso geral (GPIO, do 
   \caption{Bancada montada, vista de cima}
   \label{fig:bancada}
   \includegraphics[height=0.5\textheight]{figures/bancada_montada.jpeg}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 \begin{figure}[htb]
@@ -750,7 +992,7 @@ Os LEDs são ligados a quatro portas de entrada e saída de uso geral (GPIO, do 
   \caption{Ligação das GPIO aos LEDs durante uma rega}
   \label{fig:ligacao_leds}
   \includegraphics[width=0.8\textwidth]{figures/ligacao_leds.jpeg}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 \subsection{Procedimento de teste}
@@ -791,7 +1033,7 @@ A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na 
     79545 & 2 & 25/05/2025 & 69,61 & 17,4025 & 261,0 \\
     \hline
   \end{tabular}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{table}
 
 As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas.
@@ -801,7 +1043,7 @@ As três repetições de cada rega foram acionadas em sequência por um único c
   \caption{Saída do programa de envio nas três repetições da rega do pivô 93650 e resumo do programa de avaliação}
   \label{fig:terminal_93650}
   \includegraphics[width=\textwidth]{figures/terminal_rega_3_bench_93650.jpeg}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 Durante as regas, a barra de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, foi possível perceber o LED da faixa em curso acendendo aos poucos, efeito do controle de brilho por PWM que as figuras não registram bem. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
@@ -835,7 +1077,7 @@ Durante as regas, a barra de LEDs acompanhou o volume aplicado, como mostra a Fi
     \includegraphics[width=\textwidth]{figures/rega_1_final_93650.jpeg}\\
     (e) LEDs apagados ao fim da rega
   \end{minipage}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{figure}
 
 A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
@@ -861,7 +1103,7 @@ A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e 
      & 3 & 0,0243 & 261,1 & 84 \\
     \hline
   \end{tabular}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{table}
 
 \begin{table}[htb]
@@ -883,7 +1125,7 @@ A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e 
      & 79545 & 93 & 14 & 15 \\
     \hline
   \end{tabular}
-  \legend{Fonte: elaborada pelo autor.}
+  \legend{Fonte: autoria própria.}
 \end{table}
 
 O volume prescrito informado pela placa foi exatamente o produto da lâmina calculada pela área da bancada, o que mostra que a lâmina chegou à placa sem alteração e foi convertida corretamente. Em todas as repetições, o volume aplicado foi igual ou maior que o prescrito, com erro máximo de cerca de 0,02\%. Esse excesso pode ser caracterizado pela discretização do controle: a rega termina no primeiro passo em que o volume acumulado alcança o prescrito, e cada passo aplica cerca de 6,7~mL. Na rega do pivô 32439, o volume prescrito é alcançado a três quartos de um passo, e a rega só termina no fim desse passo, o que explica o erro de cerca de 0,01\%. Na do pivô 79545, ele é alcançado a pouco mais de um terço de um passo, e o erro chega a cerca de 0,02\%, embora essa rega seja menor que a do pivô 93650, em que o volume coincide com o fim de um passo e o erro é praticamente nulo. O erro, portanto, não cresce com o tamanho da rega e fica entre zero e o volume de um passo. O coeficiente de variação do erro no pivô 93650 é alto apenas porque a média é próxima de zero.
