@@ -8,10 +8,7 @@ import pandas as pd
 
 
 def ndvi_scaled(ndvi, ndvi_soil: float, ndvi_veg: float):
-    """NDVI escalonado N* = (NDVI − NDVI_solo)/(NDVI_veg − NDVI_solo) em [0, 1].
-
-    Carlson & Ripley (1997); Gutman & Ignatov (1998).
-    """
+    """NDVI escalonado N* = (NDVI − NDVI_solo)/(NDVI_veg − NDVI_solo), limitado a [0, 1]."""
     if ndvi_veg <= ndvi_soil:
         raise ValueError("ndvi_veg deve ser maior que ndvi_soil")
     n = (np.asarray(ndvi, dtype=float) - ndvi_soil) / (ndvi_veg - ndvi_soil)
@@ -19,16 +16,14 @@ def ndvi_scaled(ndvi, ndvi_soil: float, ndvi_veg: float):
 
 
 def kc_scaled(ndvi, ndvi_soil: float, ndvi_veg: float, kc_ini: float, kc_mid: float):
-    """Kc = Kc_ini + (Kc_mid − Kc_ini)·N* — relação linear VI–Kc (Bausch & Neale, 1987;
-    revisão de Pôças et al., 2020), com extremos da FAO-56 Tab. 12."""
+    """Kc = Kc_ini + (Kc_mid − Kc_ini)·N*."""
     return kc_ini + (kc_mid - kc_ini) * ndvi_scaled(ndvi, ndvi_soil, ndvi_veg)
 
 
 def adjust_kc_for_climate(kc_tab: float, u2: float, rh_min: float, height_m: float) -> float:
-    """FAO-56 Eq. 62 — ajusta o Kc_mid tabelado para u2 ≠ 2 m/s e RHmin ≠ 45%.
+    """Ajusta o Kc_mid tabelado ao vento a 2 m e à UR mínima do local.
 
-    Os limites de validade da equação (1 ≤ u2 ≤ 6 m/s; 20 ≤ RHmin ≤ 80%; 0,1 < h < 10 m)
-    são impostos antes do cálculo.
+    u2, RHmin e h são limitados à faixa de validade da equação antes do cálculo.
     """
     u2 = float(np.clip(u2, 1.0, 6.0))
     rh_min = float(np.clip(rh_min, 20.0, 80.0))
@@ -51,7 +46,7 @@ def interpolate_daily(obs: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
 # --------------------------------------------------------------------------- GEE
 
 def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> ee.ImageCollection:
-    """Sentinel-2 SR com máscara Cloud Score+ (Pasquarella et al., 2023) e banda NDVI. `end` é exclusivo."""
+    """Sentinel-2 SR com máscara Cloud Score+ e banda NDVI. """
     s2cfg = cfg["sentinel2"]
     cs_plus = ee.ImageCollection(s2cfg["cloud_score_collection"])
     band = s2cfg["cloud_score_band"]
@@ -74,8 +69,7 @@ def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict)
 def ndvi_time_series(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> pd.DataFrame:
     """NDVI médio na AOI e fração de pixels válidos por data de passagem.
 
-    Colunas: ndvi, valid_frac. Não filtra por `valid_frac`; o filtro é aplicado na modelagem
-    local (ver `filter_valid`).
+    Colunas: ndvi, valid_frac.
     """
     scale = cfg["sentinel2"]["scale_m"]
     col = sentinel2_ndvi_collection(aoi, start, end, cfg)

@@ -5,9 +5,6 @@
   balanco_<pivô>.png    depleção × RAW (painel superior); chuva e irrigação (inferior)
   etc_eta.png           ETc × ETa geeSEBAL nas datas Landsat (linha 1:1)
 
-Paleta categórica fixa e validada (skill dataviz); identidade nunca só por cor
-(legenda e rótulos diretos).
-
 Exemplo:
     python scripts/make_figures.py --config config/estudos/cristalina_2024.yaml
 """

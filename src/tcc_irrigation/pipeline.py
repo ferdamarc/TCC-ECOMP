@@ -40,15 +40,13 @@ def load_study(cache: Path, ids: list[str] | None = None) -> dict[str, PivotData
 
 
 def daily_ndvi(p: PivotData, min_valid_fraction: float) -> pd.Series:
-    """NDVI diário: só as passagens limpas (fração de pixels válidos após a máscara Cloud Score+
-    ≥ mínimo), interpoladas linearmente entre as datas de passagem."""
+    """NDVI diário: passagens limpas interpoladas linearmente entre as datas de passagem."""
     obs = kc_ndvi.filter_valid(p.ndvi_obs, min_valid_fraction)["ndvi"]
     return kc_ndvi.interpolate_daily(obs, p.met.index)
 
 
 def ndvi_bounds(study: dict[str, PivotData], cfg: dict) -> tuple[float, float]:
-    """NDVI_solo/NDVI_veg: valores do config ou extremos da série diária de NDVI de todos os
-    pivôs (Carlson & Ripley, 1997 — extremos da própria cena/série)."""
+    """NDVI_solo e NDVI_veg do config ou, se ausentes, extremos da série diária dos pivôs."""
     sc = cfg["ndvi_scaling"]
     if sc["ndvi_soil"] is not None and sc["ndvi_veg"] is not None:
         return float(sc["ndvi_soil"]), float(sc["ndvi_veg"])
@@ -60,7 +58,7 @@ def ndvi_bounds(study: dict[str, PivotData], cfg: dict) -> tuple[float, float]:
 
 
 def soil_params(p: PivotData, cfg: dict) -> dict:
-    """θCC/θPMP do config, ou da classe textural do pivô (FAO-56 Tab. 19; HYBRAS Tab. 3 nas ausentes)."""
+    """θCC e θPMP do config ou da classe textural do pivô."""
     s = cfg["soil"]
     if s["theta_fc"] is not None and s["theta_wp"] is not None:
         return {"theta_fc": s["theta_fc"], "theta_wp": s["theta_wp"]}
@@ -76,7 +74,7 @@ def sebal_obs(p: PivotData, min_valid_fraction: float) -> pd.Series:
 
 
 def run_pivot(p: PivotData, cfg: dict, bounds: tuple[float, float]) -> pd.DataFrame:
-    """Balanço hídrico diário de um pivô no ciclo detectado. attrs: estágios, Kc_mid ajustado."""
+    """Balanço hídrico diário de um pivô no ciclo detectado."""
     crop = cfg["crops"][cfg["study"]["crop"]]
     mvf = cfg["sentinel2"]["min_valid_fraction"]
     ndvi = daily_ndvi(p, mvf)
@@ -105,8 +103,7 @@ def run_pivot(p: PivotData, cfg: dict, bounds: tuple[float, float]) -> pd.DataFr
 
 
 def sebal_comparison(p: PivotData, cfg: dict, daily: pd.DataFrame) -> tuple[pd.DataFrame, float]:
-    """ETc × ETa geeSEBAL no ciclo: pares nas datas de passagem Landsat e ETa total do ciclo
-    (soma da ETa diária obtida pela interpolação de ETa/ETo, ver `sebal.daily_eta`)."""
+    """ETc × ETa do geeSEBAL no ciclo: pares nas datas de passagem e ETa total do ciclo."""
     obs = sebal_obs(p, cfg["sentinel2"]["min_valid_fraction"])
     eta_cycle = sebal.daily_eta(obs, p.met["eto"])[daily.index]
     obs = obs[(obs.index >= daily.index[0]) & (obs.index <= daily.index[-1])]

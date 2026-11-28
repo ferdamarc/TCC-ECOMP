@@ -1,11 +1,10 @@
 """Seleção dos pivôs de estudo.
 
-1. Baixa do SNIRH os pivôs do levantamento ANA & Embrapa (2019) dentro de `pivots.bbox`.
+1. Baixa os pivôs do levantamento da ANA e da Embrapa dentro de `pivots.bbox`.
 2. Para uma amostra de candidatos, extrai no GEE a série de NDVI (Sentinel-2) da janela do
    estudo e conta as passagens Landsat 8/9 com céu limpo sobre cada pivô.
-3. Grava uma tabela de triagem e as curvas de NDVI em data/interim/selecao/<estudo>/ para a escolha
-   dos 3–5 pivôs (ciclo de inverno nítido, >= 6 passagens Landsat limpas). A escolha final é
-   manual e vai para `pivots.ids` no config.yaml.
+3. Grava uma tabela de triagem e as curvas de NDVI em data/interim/selecao/<estudo>/. A escolha
+   final é manual e vai para `pivots.ids` no config.yaml.
 
 A carga no GEE cresce com o número de candidatos; restringir o município não reduz o número
 de imagens quando os pivôs caem nas mesmas cenas.

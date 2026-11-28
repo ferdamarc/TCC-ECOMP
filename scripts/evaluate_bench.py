@@ -1,4 +1,4 @@
-"""Avaliação da bancada a partir dos registros brutos do envio (sistema embarcado, etapa E6).
+"""Avaliação da bancada a partir dos registros brutos do envio.
 
 Lê os run_<NN>.jsonl de uma pasta de registros e grava em <out-dir> duas tabelas:
 bancada_repeticoes_<rótulo>.csv (uma linha por rega) e bancada_resumo_<rótulo>.csv (métricas),

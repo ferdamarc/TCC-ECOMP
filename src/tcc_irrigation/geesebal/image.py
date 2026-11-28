@@ -1,17 +1,14 @@
 # Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE) para Landsat Collection 2.
 # https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/image.py
-"""geeSEBAL (Laipelt et al., 2021) para uma cena Landsat 8/9 Collection 2 Level 2.
+"""geeSEBAL para uma cena Landsat 8/9 Collection 2 Level 2.
 
-Somente a preparação da entrada foi alterada; a sequência de cálculo do balanço de energia
-(índices, LST, pixels-âncora, Rn, G, H iterativo, ET diária) é a do original:
-  - reflectância: SR_B1–SR_B7 · 2,75e-5 − 0,2 (fator da C2), reescalada ×10 000 para manter a
-    convenção inteira da C1 esperada pelas funções originais (que dividem por 10 000);
-  - temperatura de brilho: banda B10 da cena C2 TOA correspondente (K), ×10 como a banda
-    `BRT` da C1 SR. O original também parte da temperatura de brilho e aplica a emissividade
-    via LAI (não usa a ST_B10 da C2, para preservar o método validado);
-  - máscara: QA_PIXEL (ver masks.py);
-  - elevação solar: propriedade SUN_ELEVATION (a C1 SR fornecia SOLAR_ZENITH_ANGLE);
-  - Landsat 5/7 não são suportados (os estudos usam Landsat 8/9).
+Só a preparação da entrada difere do original; o balanço de energia segue igual:
+  - reflectância de superfície da C2 convertida para a escala inteira da C1, esperada pelas
+    funções originais;
+  - temperatura de brilho da banda B10 da cena C2 TOA correspondente, na escala da banda
+    `BRT` da C1;
+  - máscara de nuvens pela QA_PIXEL (ver masks.py);
+  - elevação solar pela propriedade SUN_ELEVATION.
 """
 import ee
 

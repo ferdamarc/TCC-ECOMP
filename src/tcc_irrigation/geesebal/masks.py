@@ -2,11 +2,8 @@
 # https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/masks.py
 """Máscara de nuvens e albedo para Landsat 8/9 Collection 2 Level 2.
 
-Original (Collection 1, `pixel_qa`): aceitava apenas os valores 322 (claro, baixa confiança
-de nuvem), 324 (água, baixa confiança de nuvem) e 1346 (terreno claro). Equivalente na
-Collection 2 (`QA_PIXEL`; Crawford et al., 2023): bits 0–5 (preenchimento, nuvem dilatada,
-cirro, nuvem, sombra, neve) zerados; bit 6 (claro) ou 7 (água) ligado; confiança de nuvem
-(bits 8–9) e de cirro (bits 14–15) no máximo "baixa" (01).
+A máscara reproduz na QA_PIXEL da Collection 2 a do original na `pixel_qa` da Collection 1:
+só pixels claros ou de água, sem nuvem, sombra ou neve e com baixa confiança de nuvem e de cirro.
 """
 import ee
 

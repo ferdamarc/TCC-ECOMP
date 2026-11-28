@@ -37,7 +37,7 @@ def mean_elevation(aoi: ee.Geometry) -> float:
 
 
 def era5_daily(aoi: ee.Geometry, start: str, end: str) -> pd.DataFrame:
-    """Meteorologia diária no centroide da AOI (pixel ERA5-Land de ~11 km). `end` é exclusivo.
+    """Meteorologia diária no centroide da AOI (pixel ERA5-Land de ~11 km).
 
     Colunas: tmax, tmin (°C), td (°C), u10, v10 (m/s), rs (MJ m-2 dia-1), precip (mm).
     """
@@ -67,12 +67,12 @@ def era5_daily(aoi: ee.Geometry, start: str, end: str) -> pd.DataFrame:
 
 
 def wind_2m(met: pd.DataFrame) -> pd.Series:
-    """Velocidade do vento a 2 m (m/s) a partir das componentes u/v a 10 m (Eq. 47)."""
+    """Velocidade do vento a 2 m a partir das componentes u/v a 10 m."""
     return pd.Series(eto.wind_10m_to_2m(np.hypot(met["u10"], met["v10"])), index=met.index, name="u2")
 
 
 def rh_min(met: pd.DataFrame) -> pd.Series:
-    """UR mínima diária (%) pela Eq. 63 (Tdew média e Tmáx)."""
+    """UR mínima diária (%)."""
     return pd.Series(eto.rh_min_from_dewpoint(met["td"], met["tmax"]), index=met.index, name="rh_min")
 
 

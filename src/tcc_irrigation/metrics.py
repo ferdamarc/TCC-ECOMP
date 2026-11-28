@@ -1,8 +1,4 @@
-"""Métricas de concordância modelo × referência.
-
-RMSE, MAE e MBE (Willmott, 1981; Legates & McCabe, 1999), R² de Pearson, PBIAS
-(Moriasi et al., 2007) e índice de concordância d de Willmott (1981).
-"""
+"""Métricas de concordância modelo × referência: RMSE, MAE, MBE, R², PBIAS e d de Willmott."""
 from __future__ import annotations
 
 import numpy as np
@@ -41,16 +37,13 @@ def r2(pred, obs) -> float:
 
 
 def pbias(pred, obs) -> float:
-    """Viés percentual, 100·Σ(pred − obs)/Σobs: positivo = superestimativa.
-
-    Moriasi et al. (2007) usam o sinal oposto (obs − pred); aqui segue-se o sinal do MBE.
-    """
+    """Viés percentual, 100·Σ(pred − obs)/Σobs, com o sinal do MBE: positivo = superestimativa."""
     p, o = _pair(pred, obs)
     return float(100 * np.sum(p - o) / np.sum(o))
 
 
 def willmott_d(pred, obs) -> float:
-    """Índice de concordância d (Willmott, 1981), em [0, 1]; NaN com menos de 2 pares."""
+    """Índice de concordância d de Willmott, em [0, 1]; NaN com menos de 2 pares."""
     p, o = _pair(pred, obs)
     if p.size < 2:
         return float("nan")

@@ -1,4 +1,4 @@
-"""Balanço hídrico diário da zona radicular (FAO-56, cap. 8) → lâmina líquida e bruta."""
+"""Balanço hídrico diário da zona radicular e lâminas líquida e bruta."""
 from __future__ import annotations
 
 import numpy as np
@@ -10,30 +10,25 @@ POLICIES = ("optimal", "none")
 
 
 def effective_precipitation(precip_mm, eto_mm, ignore_ratio: float = 0.2):
-    """Chuva que entra no balanço: P − RO, com RO = 0 e chuva < 0,2·ETo ignorada
-    (evaporada) — FAO-56 cap. 7 e 8."""
+    """Chuva que entra no balanço: sem escoamento superficial, ignorando a chuva < ignore_ratio·ETo."""
     p = np.asarray(precip_mm, dtype=float)
     return np.where(p >= ignore_ratio * np.asarray(eto_mm, dtype=float), p, 0.0)
 
 
 def depletion_fraction(p_tab: float, etc_mm):
-    """p ajustado à ETc (nota da Tab. 22): p = p_tab + 0,04(5 − ETc), limitado a [0,1; 0,8]."""
+    """p tabelado ajustado à ETc do dia."""
     return np.clip(p_tab + 0.04 * (5 - np.asarray(etc_mm, dtype=float)), 0.1, 0.8)
 
 
 def total_available_water(theta_fc: float, theta_wp: float, zr_m):
-    """Eq. 82 — TAW = 1000(θCC − θPMP)·Zr (mm)."""
+    """TAW = 1000(θCC − θPMP)·Zr (mm)."""
     if theta_fc <= theta_wp:
         raise ValueError("theta_fc deve ser maior que theta_wp")
     return 1000 * (theta_fc - theta_wp) * np.asarray(zr_m, dtype=float)
 
 
 def root_depth(index: pd.DatetimeIndex, stages: Stages, zr_ini: float, zr_max: float) -> pd.Series:
-    """Zr crescendo linearmente do plantio até a cobertura efetiva e constante depois.
-
-    Crescimento linear como no Ex. 38 da FAO-56, que assume o subsolo na capacidade de campo
-    (a depleção não muda quando Zr aumenta).
-    """
+    """Zr crescendo linearmente do plantio até a cobertura efetiva e constante depois."""
     x = (index - stages.planting).days.to_numpy(dtype=float)
     x_full = max((stages.mid_start - stages.planting).days, 1)
     return pd.Series(np.interp(x, [0, x_full], [zr_ini, zr_max]), index=index, name="zr")
@@ -54,16 +49,13 @@ def to_volume_m3(depth_mm, area_m2: float):
 def soil_water_balance(df: pd.DataFrame, soil: dict, crop: dict, irrigation: dict,
                        policy: str = "optimal", initial_depletion_fraction: float = 0.0,
                        adjust_p: bool = True) -> pd.DataFrame:
-    """Balanço diário da zona radicular (Eqs. 82–88) ao longo do ciclo da cultura.
+    """Balanço diário da zona radicular do plantio à colheita.
 
-    `df` deve cobrir apenas o ciclo (plantio → colheita), com colunas eto, kc, etc, precip
-    e zr (mm/dia; m). Chuva e irrigação ocorrem no início do dia (Ex. 38 da FAO-56):
-      D' = D_{i-1} − P_ef,i − I_i;  Ks pela Eq. 84 com D';  D_i = D' + Ks·ETc_i;
-      se D_i < 0, o excesso vira percolação profunda (Eq. 88) e D_i = 0.
+    `df` cobre só o ciclo, com as colunas eto, kc, etc, precip (mm/dia) e zr (m). A chuva e a
+    irrigação entram no início do dia, e o excesso acima da capacidade de campo vira percolação.
 
-    policy="optimal": irriga quando D' ≥ RAW, repondo até a capacidade de campo (Ex. 38).
-    policy="none" (sem irrigação) e adjust_p=False (p tabelado, sem o ajuste pela ETc) existem
-    só para reproduzir os Ex. 36–37 da FAO-56 nos testes.
+    policy="optimal" irriga quando a depleção atinge a RAW, repondo até a capacidade de campo.
+    policy="none" (sem irrigação) e adjust_p=False (p tabelado) são usados nos testes.
     """
     if policy not in POLICIES:
         raise ValueError(f"policy deve ser uma de {POLICIES}")

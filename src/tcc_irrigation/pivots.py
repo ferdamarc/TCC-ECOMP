@@ -1,4 +1,4 @@
-"""Pivôs centrais do levantamento ANA/Embrapa (2019) — serviço público do SNIRH."""
+"""Pivôs centrais do levantamento da ANA e da Embrapa, baixados do serviço público do SNIRH."""
 from __future__ import annotations
 
 import json

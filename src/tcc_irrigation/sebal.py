@@ -1,8 +1,6 @@
-"""ETa por geeSEBAL (Landsat 8/9 C2) nos pivôs e interpolação diária pela fração ETa/ETo.
+"""ETa do geeSEBAL nos pivôs e ETa diária pela interpolação da fração ETa/ETo.
 
-Entre passagens, a fração de evapotranspiração (ETa/ETo) é interpolada linearmente e
-multiplicada pela ETo diária — procedimento de integração temporal do METRIC
-(Allen et al., 2007), também usado pelo geeSEBAL (Laipelt et al., 2021).
+Entre as passagens, a fração ETa/ETo é interpolada linearmente e multiplicada pela ETo diária.
 """
 from __future__ import annotations
 
@@ -23,7 +21,7 @@ LANDSAT_C2_L2 = ["LANDSAT/LC08/C02/T1_L2", "LANDSAT/LC09/C02/T1_L2"]
 
 
 def landsat_scenes(aoi: ee.Geometry, start: str, end: str, max_cloud_cover: float) -> list[str]:
-    """IDs das cenas Landsat 8/9 C2 L2 sobre a AOI, ordenadas no tempo. `end` é exclusivo."""
+    """IDs das cenas Landsat 8/9 C2 L2 sobre a AOI, em ordem cronológica."""
     col = ee.ImageCollection(LANDSAT_C2_L2[0]).merge(ee.ImageCollection(LANDSAT_C2_L2[1]))
     col = (col.filterBounds(aoi).filterDate(start, end)
            .filter(ee.Filter.lt("CLOUD_COVER", max_cloud_cover))
@@ -32,8 +30,8 @@ def landsat_scenes(aoi: ee.Geometry, start: str, end: str, max_cloud_cover: floa
 
 
 def closest_scene_per_date(image_ids: list[str], distances: list[float]) -> list[str]:
-    """Uma cena por data de passagem: a de centro mais próximo da AOI. Cenas de linhas WRS vizinhas
-    se sobrepõem e têm a mesma data; o modelo custa minutos por cena e seleciona pixels-âncora nela."""
+    """Uma cena por data de passagem, a de centro mais próximo da AOI; cenas de linhas WRS
+    vizinhas se sobrepõem e têm a mesma data."""
     best: dict[str, tuple[float, str]] = {}
     for image_id, dist in zip(image_ids, distances):
         date = image_id.rsplit("_", 1)[-1]
@@ -78,9 +76,11 @@ def eta_for_scene(image_id: str, pivots: dict[str, ee.Geometry], scale: int = 30
 def eta_time_series(pivots: dict[str, ee.Geometry], start: str, end: str, max_cloud_cover: float,
                     min_clear_fraction: float, done: set[str] = frozenset(),
                     on_scene: Callable[[list[dict]], None] | None = None) -> pd.DataFrame:
-    """Roda o geeSEBAL em uma cena por data, pulando as já feitas (`done`) e aquelas sem céu limpo
-    em nenhum pivô. Cenas em que o modelo falha (ex.: sem pixels-âncora válidos) são registradas
-    no log e ignoradas. `on_scene` recebe as linhas de cada cena, para gravação incremental."""
+    """Roda o geeSEBAL em uma cena por data, pulando as já feitas e as sem céu limpo nos pivôs.
+
+    Cenas em que o modelo falha são registradas no log e ignoradas. `on_scene` recebe as
+    linhas de cada cena, para gravação incremental.
+    """
     fc = ee.FeatureCollection([ee.Feature(g, {"pivot_id": pid}) for pid, g in pivots.items()])
     scenes = scene_per_date(fc.geometry(), start, end, max_cloud_cover)
     todo = [s for s in scenes if s not in done]

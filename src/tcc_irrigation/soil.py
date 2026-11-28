@@ -1,9 +1,9 @@
-"""Propriedades hídricas do solo: textura (SoilGrids 2.0) → classe USDA → FAO-56 Tab. 19."""
+"""Propriedades hídricas do solo: textura do SoilGrids, classe textural USDA e θCC/θPMP."""
 from __future__ import annotations
 
 import ee
 
-# FAO-56 Tab. 19: (θCC mín, θCC máx), (θPMP mín, θPMP máx) em m³/m³.
+# FAO-56: (θCC mín, θCC máx), (θPMP mín, θPMP máx) em m³/m³.
 # A tabela não cobre franco-argilo-arenoso, franco-argiloso e argilo-arenoso (ver HYBRAS_TABLE3).
 FAO56_TABLE19 = {
     "sand":            ((0.07, 0.17), (0.02, 0.07)),
@@ -17,9 +17,7 @@ FAO56_TABLE19 = {
     "clay":            ((0.32, 0.40), (0.20, 0.24)),
 }
 
-# Ottoni et al. (2018, HYBRAS), Tab. 3: médias medidas em solos brasileiros de (θ a 330 cm, θ a
-# 15 000 cm) em m³/m³, sucções que os autores adotam como capacidade de campo e ponto de murcha.
-# Só para as classes ausentes da FAO-56 Tab. 19.
+# HYBRAS: (θCC, θPMP) médios de solos brasileiros em m³/m³, para as classes ausentes da FAO-56.
 HYBRAS_TABLE3 = {
     "sandy clay loam": (0.22, 0.16),
     "clay loam":       (0.35, 0.27),
@@ -31,7 +29,7 @@ SOILGRIDS_LAYERS = [(0, 5), (5, 15), (15, 30), (30, 60), (60, 100), (100, 200)]
 
 
 def usda_texture_class(sand: float, silt: float, clay: float) -> str:
-    """Classe textural do triângulo USDA (Soil Science Division Staff, 2017); frações em %."""
+    """Classe textural do triângulo USDA; frações em %."""
     total = sand + silt + clay
     if abs(total - 100) > 1.0:
         raise ValueError(f"areia + silte + argila = {total:.1f}% (esperado 100%)")
@@ -61,7 +59,7 @@ def usda_texture_class(sand: float, silt: float, clay: float) -> str:
 
 
 def fao56_soil_water(texture: str) -> dict:
-    """θCC e θPMP no ponto médio das faixas da Tab. 19."""
+    """θCC e θPMP no ponto médio das faixas da FAO-56."""
     if texture not in FAO56_TABLE19:
         raise KeyError(
             f"a FAO-56 Tab. 19 não cobre a classe '{texture}': informe theta_fc/theta_wp no "
@@ -75,7 +73,7 @@ def fao56_soil_water(texture: str) -> dict:
 
 
 def soil_water_for_texture(texture: str) -> dict:
-    """θCC e θPMP da classe: FAO-56 Tab. 19 e, para as classes que ela não cobre, HYBRAS Tab. 3."""
+    """θCC e θPMP da classe textural, pela FAO-56 ou, nas classes que ela não cobre, pelo HYBRAS."""
     if texture in HYBRAS_TABLE3:
         theta_fc, theta_wp = HYBRAS_TABLE3[texture]
         return {"texture": texture, "theta_fc": theta_fc, "theta_wp": theta_wp}
@@ -84,7 +82,7 @@ def soil_water_for_texture(texture: str) -> dict:
 
 def soilgrids_texture(aoi: ee.Geometry, max_depth_cm: float) -> dict:
     """Areia, silte e argila (%) médios na AOI, ponderados pela espessura das camadas do
-    SoilGrids 2.0 (Poggio et al., 2021) até `max_depth_cm` (ex.: Zr máximo)."""
+    SoilGrids 2.0 até max_depth_cm."""
     weights = {}
     for top, bottom in SOILGRIDS_LAYERS:
         thick = min(bottom, max_depth_cm) - top
