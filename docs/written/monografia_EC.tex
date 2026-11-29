@@ -1039,6 +1039,136 @@ A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede 
 \chapter{Resultados e Discussão}
 \label{cap_results}
 
+\section{Sistema de estimativa da lâmina}
+\label{sec:res_estimativa}
+
+A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. As figuras desta seção foram geradas com a biblioteca Matplotlib, na versão 3.11, a partir dos arquivos gravados pela modelagem. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho (Tabela~\ref{tab:fases_milho}), o que confere com a cultura adotada como premissa nos três pivôs.
+
+\begin{table}[htb]
+  \centering
+  \caption{Datas, duração das fases, em dias, e $K_{c,mid}$ ajustado nos pivôs}
+  \label{tab:res_fases}
+  \small
+  \begin{tabular}{ccccccccc}
+    \hline
+    Pivô & Plantio & Colheita & Inicial & Desenv. & Interm. & Final & Total & $K_{c,mid}$ \\
+    \hline
+    32439 & 09/05/2024 & 28/09/2024 & 25 & 14 & 77 & 26 & 142 & 1,25 \\
+    93650 & 12/03/2024 & 25/08/2024 & 25 & 51 & 43 & 47 & 166 & 1,21 \\
+    79545 & 27/03/2025 & 20/08/2025 & 25 & 15 & 83 & 23 & 146 & 1,20 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+A duração das fases, porém, variou entre os pivôs. No 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade \cite{allen1998fao56}. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou entre 1,20 e 1,25.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Séries de NDVI dos pivôs, com as datas das fases}
+  \label{fig:res_ndvi}
+  \includegraphics[width=0.7\textwidth]{figures/res_ndvi_32439.png}\\
+  (a) Pivô 32439\\[0.5em]
+  \includegraphics[width=0.7\textwidth]{figures/res_ndvi_93650.png}\\
+  (b) Pivô 93650\\[0.5em]
+  \includegraphics[width=0.7\textwidth]{figures/res_ndvi_79545.png}\\
+  (c) Pivô 79545
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo, e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm, e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm.
+
+\begin{table}[htb]
+  \centering
+  \caption{Balanço hídrico e regas do ciclo nos pivôs}
+  \label{tab:res_balanco}
+  \begin{tabular}{lccc}
+    \hline
+    Pivô & 32439 & 93650 & 79545 \\
+    \hline
+    Classe textural do solo & Franco-argilosa & Argila & Franco-argilosa \\
+    TAW máxima (mm) & 96 & 168 & 96 \\
+    ETo (mm) & 722 & 652 & 521 \\
+    ETc (mm) & 703 & 553 & 480 \\
+    Chuva (mm) & 2 & 180 & 82 \\
+    Chuva considerada no balanço (mm) & 0 & 173 & 76 \\
+    Percolação (mm) & 0 & 129 & 35 \\
+    Número de regas & 13 & 5 & 7 \\
+    Lâmina bruta por rega (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
+    Lâmina bruta total (mm) & 806 & 577 & 479 \\
+    Volume total (mil m$^3$) & 810 & 688 & 477 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva, e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água aplicado no ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Depleção da zona radicular, chuva e regas dos pivôs}
+  \label{fig:res_balanco}
+  \includegraphics[width=0.55\textwidth]{figures/res_balanco_32439.png}\\
+  (a) Pivô 32439\\[0.5em]
+  \includegraphics[width=0.55\textwidth]{figures/res_balanco_93650.png}\\
+  (b) Pivô 93650\\[0.5em]
+  \includegraphics[width=0.55\textwidth]{figures/res_balanco_79545.png}\\
+  (c) Pivô 79545
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, acima do erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL contra torres de covariância turbulenta, o que sugere que a diferença não se deve apenas ao erro da referência.
+
+\begin{table}[htb]
+  \centering
+  \caption{Concordância entre a ETc estimada e a ETa do geeSEBAL nos pivôs}
+  \label{tab:res_validacao}
+  \begin{tabular}{lccc}
+    \hline
+    Pivô & 32439 & 93650 & 79545 \\
+    \hline
+    Pares (passagens do Landsat) & 15 & 15 & 12 \\
+    RMSE (mm/dia) & 1,66 & 1,01 & 0,97 \\
+    MAE (mm/dia) & 1,45 & 0,88 & 0,64 \\
+    MBE (mm/dia) & 0,82 & 0,84 & 0,30 \\
+    PBIAS (\%) & 20,1 & 28,7 & 9,4 \\
+    $d$ & 0,69 & 0,37 & 0,15 \\
+    $R^2$ & 0,42 & 0,07 & 0,26 \\
+    ETc do ciclo (mm) & 703 & 553 & 480 \\
+    ETa do ciclo (mm) & 579 & 479 & 465 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: autoria própria.}
+\end{table}
+
+A maior parte da diferença ocorreu no estágio intermediário, em que a ETc ficou acima da ETa em quase todas as passagens, sobretudo no pivô 32439, que teve a maior ETo. A ETc estimada é a demanda da cultura em condições padrão, sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como foi manejada \cite{allen1998fao56}. Uma irrigação real menor que a demanda, por exemplo, deixaria a ETa abaixo da ETc. Com os dados disponíveis, porém, não é possível separar esse efeito de erros do Kc estimado ou do próprio geeSEBAL.
+
+\begin{figure}[htbp]
+  \centering
+  \caption{ETc estimada e ETa do geeSEBAL nas datas das passagens do Landsat}
+  \label{fig:res_etc_eta}
+  \begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/res_etc_eta_32439.png}\\
+    (a) Pivô 32439
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/res_etc_eta_93650.png}\\
+    (b) Pivô 93650
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/res_etc_eta_79545.png}\\
+    (c) Pivô 79545
+  \end{minipage}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+No início do ciclo, ao contrário, houve passagens com a ETa bem acima da ETc nos pivôs 32439 e 79545. Com pouca cobertura do solo, a evapotranspiração vem principalmente da evaporação do solo e depende da frequência com que a superfície é molhada \cite{allen1998fao56}. A superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece, e o $K_{c,ini}$ adotado, um valor fixo, não acompanha essa variação.
+
+O $R^2$ e o índice $d$ foram baixos, sobretudo nos pivôs 93650 e 79545. Nesses pivôs, a maior parte dos pares fica numa faixa estreita de valores, e poucos pontos afastados, como os do início do ciclo, pesam muito nessas medidas \cite{legates1999gof}. Por isso, a concordância é mais bem descrita pelos erros e pelo viés do que pelo $R^2$ e pelo $d$.
+
 \section{Sistema embarcado}
 \label{sec:res_embarcado}
 
