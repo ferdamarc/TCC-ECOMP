@@ -794,7 +794,7 @@ A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$ é ajustado a cada dia pela ETc. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio \cite{allen1998fao56}. O escoamento superficial é desprezado, e as chuvas diárias menores que 0,2\,ETo são ignoradas.
+O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$ é ajustado a cada dia pela ETc. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio \cite{allen1998fao56}. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
 
 \begin{table}[htb]
   \centering
@@ -806,9 +806,8 @@ O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colh
     Parâmetro & Valor & Origem \\
     \hline
     Fração de depleção sem estresse tabelada ($p_{Tab}$) & 0,55 & FAO-56, Tab. 22 \\
-    Profundidade das raízes no plantio & 0,30~m & FAO-56, cap. 8 \\
+    Profundidade das raízes no plantio & 0,30~m & FAO-56, Ex. 38 \\
     Profundidade máxima das raízes & 1,2~m & FAO-56, Tab. 22 (1,0 a 1,7~m) \\
-    Depleção no plantio & 0~mm & FAO-56, cap. 8 \\
     Chuva diária mínima considerada no balanço & 0,2\,ETo & FAO-56, cap. 8 \\
     Eficiência de aplicação ($E_a$) & 0,85 & \citeonline{howell2003efficiency}, Tab. 1 \\
     \hline
@@ -826,7 +825,7 @@ A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e $E_a = 0{,}85$. Esse valor está dentro das faixas de eficiência de aplicação de pivôs centrais apresentadas por \citeonline{howell2003efficiency}, de 75 a 90\% com aspersores de impacto e canhão final e de 75 a 95\% com difusores sem canhão final. A data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô.
+A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. A data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô.
 
 \section{Sistema embarcado}
 \label{sec:dev_embarcado}
