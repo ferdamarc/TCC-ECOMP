@@ -827,6 +827,35 @@ A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção
 
 A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. A data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô.
 
+\subsection{Validação com o geeSEBAL}
+\label{subsec:dev_est_validacao}
+
+A estimativa é validada pela comparação da ETc com a ETa calculada pelo geeSEBAL, na versão 0.1.1, de código aberto, desenvolvida para as imagens da coleção 1 do Landsat \cite{laipelt2021geesebal}. Neste trabalho, o código foi adaptado à coleção 2, que reúne as imagens do Landsat 8 e 9. Parte dos autores do geeSEBAL mantém uma versão para a coleção 2, mas ela usa dados meteorológicos que não cobrem o Brasil \cite{ruhoff2024openetgeesebal} e, por isso, não foi usada.
+
+Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou (Figura~\ref{fig:cod_geesebal}). A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção \cite{usgs2024c2l2}, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida \cite{usgs2024c2l2}, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada pixel. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 \cite{usgs2024c2l2} e mantém os mesmos pixels do original: claros ou de água, sem nuvem, sombra de nuvem ou neve.
+
+Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de algumas horas e tomava, na janela anterior, a imagem mais próxima da passagem, mas, na posterior, a mais distante. A adaptação passa a tomar também a imagem posterior mais próxima, para que a interpolação use as duas horas que cercam a passagem e represente melhor as condições nesse instante.
+
+\begin{figure}[htb]
+  \centering
+  \caption{Preparação de uma cena da coleção 2 para o geeSEBAL}
+  \label{fig:cod_geesebal}
+  \includegraphics[width=0.8\textwidth]{figures/validacao_geesebal.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
+
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros}, \ref{eq:pbias} e \ref{eq:willmott} e pelo $R^2$, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. Entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária (Figura~\ref{fig:cod_eta}).
+
+\begin{figure}[htb]
+  \centering
+  \caption{ETa diária pela interpolação da fração ETa/ETo}
+  \label{fig:cod_eta}
+  \includegraphics[width=0.8\textwidth]{figures/validacao_eta.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
 \section{Sistema embarcado}
 \label{sec:dev_embarcado}
 
