@@ -239,21 +239,21 @@ Por fim, agradeço a todos que, de alguma forma, contribuíram para a realizaç�
 % RESUMOS
 % ---
 \begin{resumo}
-% pendente
+A irrigação responde por cerca de metade da água retirada no Brasil, e decidir quanto irrigar exige estimar o consumo de água das culturas com dados acessíveis e método reprodutível. Este trabalho desenvolveu e avaliou um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que executa a aplicação dessa lâmina por meio de um sistema embarcado. A estimativa, processada no Google Earth Engine e em Python, segue o Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura: o coeficiente de cultura é obtido do índice de vegetação por diferença normalizada (NDVI) do Sentinel-2, a evapotranspiração de referência é calculada com os dados do ERA5-Land, e o balanço hídrico da zona radicular, com a água disponível obtida da textura do solo do SoilGrids, define a data e a lâmina de cada rega. Para avaliar a estimativa sem medições de campo, o algoritmo geeSEBAL foi adaptado à coleção 2 do Landsat, e a evapotranspiração real resultante foi comparada com a evapotranspiração da cultura estimada. A prescrição de cada rega é enviada pelo protocolo de mensagens MQTT a um microcontrolador ESP8266, que controla o volume aplicado em uma bancada em escala e indica o andamento da rega em uma barra de diodos emissores de luz (LEDs). Em três pivôs com milho, os ciclos detectados foram compatíveis com a cultura, e as regas responderam ao solo e à chuva de cada pivô. A evapotranspiração estimada ficou acima da obtida pelo geeSEBAL nos três pivôs, com viés de cerca de 9\% a 29\%, o que reforça a importância de verificar a estimativa de forma independente antes de aplicá-la no campo. Na bancada, todas as regas foram confirmadas e concluídas, com erro de volume de no máximo cerca de 0,02\% e confirmação em menos de 0,2~s. O trabalho mostra que a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada, pode ser realizada sem sensores na lavoura.
 
 \vspace{\onelineskip}
 \noindent
-\textbf{Palavras-chave}: % pendente
+\textbf{Palavras-chave}: irrigação de precisão; sensoriamento remoto; coeficiente de cultura; evapotranspiração; sistemas embarcados.
 \end{resumo}
 
 
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-% pendente
+Irrigation accounts for about half of the water withdrawn in Brazil, and deciding how much to irrigate requires estimating crop water use with accessible data and a reproducible method. This work developed and evaluated a precision agriculture system that estimates the irrigation depth of center pivots using only free satellite and climate reanalysis data and that applies this depth through an embedded system. The estimation, processed in Google Earth Engine and Python, follows the Irrigation and Drainage Paper No. 56 of the Food and Agriculture Organization of the United Nations: the crop coefficient is derived from the Sentinel-2 Normalized Difference Vegetation Index (NDVI), the reference evapotranspiration is computed from ERA5-Land data, and the root zone water balance, with the available water obtained from the SoilGrids soil texture, defines the date and depth of each irrigation. To evaluate the estimate without field measurements, the geeSEBAL algorithm was adapted to Landsat Collection 2, and the resulting actual evapotranspiration was compared with the estimated crop evapotranspiration. The prescription of each irrigation is sent through the MQTT messaging protocol to an ESP8266 microcontroller, which controls the volume applied on a scaled test bench and shows the irrigation progress on a bar of light-emitting diodes (LEDs). In three maize center pivots, the detected cycles were consistent with the crop, and the irrigations responded to the soil and rainfall of each pivot. The estimated evapotranspiration was higher than that obtained by geeSEBAL in all three pivots, with a bias of about 9\% to 29\%, which reinforces the importance of independently checking the estimate before applying it in the field. On the bench, all irrigations were acknowledged and completed, with a maximum volume error of about 0.02\% and acknowledgment in less than 0.2~s. The work shows that the complete precision irrigation chain, from the satellite image to the applied water, can be carried out without sensors in the field.
 
 \vspace{\onelineskip}
 \noindent
-\textbf{Key-words}: % pendente
+\textbf{Key-words}: precision irrigation; remote sensing; crop coefficient; evapotranspiration; embedded systems.
 \end{otherlanguage*}
 \end{resumo}
 
