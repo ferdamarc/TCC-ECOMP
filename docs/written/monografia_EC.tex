@@ -1048,7 +1048,7 @@ Este capítulo apresenta e discute os resultados dos dois sistemas. Para o siste
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
 
-A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. As figuras desta seção foram geradas com a biblioteca Matplotlib, na versão 3.11, a partir dos arquivos gravados pela modelagem. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho (Tabela~\ref{tab:fases_milho}), o que confere com a cultura adotada como premissa nos três pivôs.
+A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho (Tabela~\ref{tab:fases_milho}), o que confere com a cultura adotada como premissa nos três pivôs.
 
 \begin{table}[htb]
   \centering
@@ -1067,7 +1067,7 @@ A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Fi
   \legend{Fonte: autoria própria.}
 \end{table}
 
-A duração das fases, porém, variou entre os pivôs. No 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade \cite{allen1998fao56}. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou entre 1,20 e 1,25.
+A duração das fases, porém, variou entre os pivôs. No 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou em torno de 1,20.
 
 \begin{figure}[htbp]
   \centering
