@@ -405,6 +405,8 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 \chapter{Fundamentação Teórica}
 \label{cap_fund_teorica}
 
+Este capítulo apresenta os conceitos em que o trabalho se apoia. Ele começa pela irrigação por pivô central e pelo cálculo da demanda de água da cultura segundo a FAO-56, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular. Em seguida, trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas usadas na avaliação. Por fim, apresenta os sistemas embarcados e o protocolo MQTT, base do sistema que executa a irrigação.
+
 \section{Irrigação por pivô central e manejo da irrigação}
 \label{sec:irrigacao}
 
@@ -583,6 +585,8 @@ O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilh
 % --------------------------------------------------
 \chapter{Desenvolvimento}
 \label{cap_desenvolvimento}
+
+Este capítulo descreve como foram desenvolvidos os dois sistemas do trabalho. O sistema de estimativa calcula, a partir de dados orbitais e de reanálise climática, a data e a lâmina de cada rega de um pivô central e compara a estimativa com a ETa do geeSEBAL. O sistema embarcado recebe essa prescrição pela rede e executa a rega em uma bancada em escala, controlando o volume aplicado. Para cada sistema, são apresentadas a arquitetura e as etapas do processamento, com os materiais usados em cada uma, e, para o sistema embarcado, também o procedimento de teste.
 
 \section{Sistema de estimativa da lâmina}
 \label{sec:dev_estimativa}
@@ -1038,6 +1042,8 @@ A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede 
 % ---
 \chapter{Resultados e Discussão}
 \label{cap_results}
+
+Este capítulo apresenta e discute os resultados dos dois sistemas. Para o sistema de estimativa, são apresentados as fases da cultura detectadas, o balanço hídrico e as regas calculadas para os três pivôs e a comparação da ETc estimada com a ETa do geeSEBAL. Para o sistema embarcado, são apresentados os testes na bancada, com as regas executadas, o erro de volume, a duração das regas, a latência da confirmação e o comportamento da comunicação.
 
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
