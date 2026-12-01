@@ -554,14 +554,7 @@ PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} ,
 \label{eq:pbias}
 \end{equation}
 
-\noindent aqui com o mesmo sinal do MBE. \citeonline{moriasi2007guidelines} usam a convenção oposta, em que valores positivos indicam subestimativa. O índice de concordância de \citeonline{willmott1981validation} é
-
-\begin{equation}
-d = 1 - \frac{\sum_{i=1}^{n}(P_i - O_i)^2}{\sum_{i=1}^{n}\left(\left|P_i - \bar{O}\right| + \left|O_i - \bar{O}\right|\right)^2} ,
-\label{eq:willmott}
-\end{equation}
-
-\noindent em que $\bar{O}$ é a média dos valores de referência. O índice varia de 0 a 1, e 1 indica concordância perfeita. O $R^2$, quadrado do coeficiente de correlação entre $P$ e $O$, complementa essas medidas, mas não deve ser usado sozinho, porque medidas baseadas em correlação são insensíveis a diferenças aditivas e proporcionais entre a estimativa e a referência \cite{legates1999gof}.
+\noindent aqui com o mesmo sinal do MBE. \citeonline{moriasi2007guidelines} usam a convenção oposta, em que valores positivos indicam subestimativa.
 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
@@ -848,7 +841,7 @@ Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o
 
 São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
 
-A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros}, \ref{eq:pbias} e \ref{eq:willmott} e pelo $R^2$, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. Entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária (Figura~\ref{fig:cod_eta}).
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. Entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária (Figura~\ref{fig:cod_eta}).
 
 \begin{figure}[htb]
   \centering
