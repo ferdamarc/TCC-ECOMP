@@ -699,7 +699,7 @@ A extração é feita no GEE para cada pivô, com o seu polígono como área de 
   \legend{Fonte: autoria própria.}
 \end{table}
 
-Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens e a série de NDVI mantém passagens suficientes para o método. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
+Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
 
 \begin{figure}[htb]
   \centering
@@ -1131,7 +1131,7 @@ A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo, e a Figura~\
   \legend{Fonte: autoria própria.}
 \end{table}
 
-A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva, e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água aplicado no ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
+A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva, e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água calculado para o ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
 
 \begin{figure}[htbp]
   \centering
