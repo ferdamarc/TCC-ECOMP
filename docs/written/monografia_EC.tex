@@ -955,7 +955,7 @@ O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão Pl
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-Ao receber uma prescrição, a função \texttt{on\_order} (Figura~\ref{fig:fw_on_order}) verifica se ela é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation} (Figura~\ref{fig:fw_inicio_fim}) converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:lamina} dá o volume diretamente em litros:
+A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:lamina} dá o volume diretamente em litros:
 
 \begin{equation}
 V_p = L_{bruta} \cdot A_b
@@ -980,7 +980,7 @@ V_p = L_{bruta} \cdot A_b
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A aplicação é controlada pelo volume acumulado, na função \texttt{control\_step} (Figura~\ref{fig:fw_controle}). A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
+A aplicação é controlada pelo volume acumulado na função \texttt{control\_step}, mostrada na Figura~\ref{fig:fw_controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
 
 \begin{equation}
 V_k = V_{k-1} + Q_k \cdot \Delta t_k
@@ -997,7 +997,7 @@ A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a funç�
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A vazão vem de uma fonte definida pela interface \texttt{FlowSource}, com uma única operação, que informa a vazão atual (Figura~\ref{fig:fw_fonte_vazao}). Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
+A Figura~\ref{fig:fw_fonte_vazao} mostra a interface \texttt{FlowSource}, que define a fonte da vazão com uma única operação: informar a vazão atual. Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
 
 \begin{figure}[htb]
   \centering
@@ -1014,7 +1014,7 @@ A bancada reproduz em escala a aplicação de água de um pivô central. Seus pa
 
 O andamento da rega é indicado por uma barra de quatro LEDs, cada um correspondente a 25\% do volume prescrito, nas cores vermelho, amarelo, amarelo e verde. O brilho de cada LED é controlado por PWM, com 256 níveis, de modo que o LED da faixa em curso acende aos poucos e os anteriores ficam no brilho máximo. Ao fim da rega, todos se apagam, e a bancada fica pronta para uma nova rega. Como o envio é feito sob demanda, a nova rega pode começar logo em seguida, assim que o operador aciona o programa de envio. Na prática, com o sistema ligado continuamente, o intervalo entre as regas definido pelo cálculo da lâmina seria respeitado, e cada prescrição seria enviada na data planejada.
 
-Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa (Figura~\ref{fig:pinagem}). Esses pinos são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre o pino e o terra. A placa é encaixada em uma protoboard, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o firmware e ler a saída serial. A Figura~\ref{fig:bancada} mostra a bancada montada, vista de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
+Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa, indicados na Figura~\ref{fig:pinagem}. Esses pinos são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre o pino e o terra. A placa é encaixada em uma protoboard, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o firmware e ler a saída serial. A Figura~\ref{fig:bancada} mostra a bancada montada, vista de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
 
 \begin{figure}[htb]
   \centering
