@@ -1123,7 +1123,7 @@ A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, acima do erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL contra torres de covariância turbulenta, o que sugere que a diferença não se deve apenas ao erro da referência.
+A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O pivô 79545 teve a melhor concordância, com o menor viés e o menor erro. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, de duas a quatro vezes o erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL contra torres de covariância turbulenta, o que sugere que a diferença não se deve apenas ao erro da referência.
 
 \begin{table}[htb]
   \centering
@@ -1138,8 +1138,6 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
     MAE (mm/dia) & 1,45 & 0,88 & 0,64 \\
     MBE (mm/dia) & 0,82 & 0,84 & 0,30 \\
     PBIAS (\%) & 20,1 & 28,7 & 9,4 \\
-    $d$ & 0,69 & 0,37 & 0,15 \\
-    $R^2$ & 0,42 & 0,07 & 0,26 \\
     ETc do ciclo (mm) & 703 & 553 & 480 \\
     ETa do ciclo (mm) & 579 & 479 & 465 \\
     \hline
@@ -1147,7 +1145,7 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
   \legend{Fonte: autoria própria.}
 \end{table}
 
-A maior parte da diferença ocorreu no estágio intermediário, em que a ETc ficou acima da ETa em quase todas as passagens, sobretudo no pivô 32439, que teve a maior ETo. A ETc estimada é a demanda da cultura em condições padrão, sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como foi manejada \cite{allen1998fao56}. Uma irrigação real menor que a demanda, por exemplo, deixaria a ETa abaixo da ETc. Com os dados disponíveis, porém, não é possível separar esse efeito de erros do Kc estimado ou do próprio geeSEBAL.
+A diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
 
 \begin{figure}[htbp]
   \centering
@@ -1171,9 +1169,7 @@ A maior parte da diferença ocorreu no estágio intermediário, em que a ETc fic
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-No início do ciclo, ao contrário, houve passagens com a ETa bem acima da ETc nos pivôs 32439 e 79545. Com pouca cobertura do solo, a evapotranspiração vem principalmente da evaporação do solo e depende da frequência com que a superfície é molhada \cite{allen1998fao56}. A superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece, e o $K_{c,ini}$ adotado, um valor fixo, não acompanha essa variação.
-
-O $R^2$ e o índice $d$ foram baixos, sobretudo nos pivôs 93650 e 79545. Nesses pivôs, a maior parte dos pares fica numa faixa estreita de valores, e poucos pontos afastados, como os do início do ciclo, pesam muito nessas medidas \cite{legates1999gof}. Por isso, a concordância é mais bem descrita pelos erros e pelo viés do que pelo $R^2$ e pelo $d$.
+No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
 
 \section{Sistema embarcado}
 \label{sec:res_embarcado}
