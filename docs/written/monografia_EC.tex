@@ -879,7 +879,7 @@ O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega,
 
 O intermediário é o Mosquitto, na versão 2.1.4, uma implementação de código aberto do MQTT \cite{light2017mosquitto}, executado como serviço no próprio computador. O programa de envio se conecta a ele pela biblioteca paho-mqtt, na versão 2.2. O programa de envio e a placa não se comunicam diretamente: cada um publica e assina tópicos no intermediário, no modelo de publicação e assinatura do MQTT.
 
-A placa é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266, e se conecta por Wi-Fi à mesma rede local do computador, na faixa de 2,4~GHz em que o ESP8266 opera \cite{espressif2025esp8266}. Ela recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em uma barra de quatro LEDs.
+A placa é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266, e se conecta por Wi-Fi à mesma rede local do computador, na faixa de 2,4~GHz em que o ESP8266 opera. Ela recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em uma barra de quatro LEDs.
 
 Cada rega segue a mesma sequência de mensagens. O programa de envio publica a prescrição; a placa responde com uma confirmação de recebimento, executa a rega e, ao atingir o volume prescrito, publica um relatório com o volume aplicado e a duração da aplicação. O conteúdo das mensagens e o tratamento de perdas e duplicatas são definidos pelo protocolo de comunicação, apresentado a seguir.
 
