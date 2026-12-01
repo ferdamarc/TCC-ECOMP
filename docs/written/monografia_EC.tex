@@ -639,7 +639,7 @@ Dois critérios orientam a escolha. O primeiro é que a janela contenha um únic
 
 O polígono do pivô escolhido vem do levantamento da ANA e da Embrapa, que mapeou os pivôs centrais do país. Ele é baixado, com a biblioteca Requests do Python, do serviço público de dados geográficos do Sistema Nacional de Informações sobre Recursos Hídricos, mantido pela ANA, que devolve em formato GeoJSON os polígonos dos pivôs que intersectam um retângulo definido em volta da área escolhida. Cada pivô é identificado pelo número do seu polígono no levantamento.
 
-A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. A avaliação do sistema usa três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, a FAO-56 indica ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}.
+A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. Para a avaliação do sistema, foram usados três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, são indicados ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}.
 
 \begin{table}[htb]
   \centering
@@ -699,7 +699,7 @@ A extração é feita no GEE para cada pivô, com o seu polígono como área de 
   \legend{Fonte: autoria própria.}
 \end{table}
 
-Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens (Figura~\ref{fig:mascara_nuvens}) e a série de NDVI mantém passagens suficientes para o método. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
+Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens e a série de NDVI mantém passagens suficientes para o método. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
 
 \begin{figure}[htb]
   \centering
@@ -726,7 +726,7 @@ Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-Para cada passagem, o GEE devolve a média do NDVI dos pixels válidos dentro do polígono e a fração de pixels válidos, que é a média da máscara no polígono (Figura~\ref{fig:cod_ndvi}). Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de pixels válidos.
+A Figura~\ref{fig:cod_ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos pixels válidos, isto é, dos pixels mantidos pela máscara de nuvens, dentro do polígono, e a fração de pixels válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de pixels válidos.
 
 \begin{figure}[htb]
   \centering
@@ -736,7 +736,7 @@ Para cada passagem, o GEE devolve a média do NDVI dos pixels válidos dentro do
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. O ERA5-Land fornece as temperaturas em kelvin, a radiação diária em J\,m$^{-2}$ e a precipitação em metros, e a extração as converte para graus Celsius, MJ\,m$^{-2}$ e milímetros, unidades usadas pela FAO-56 (Figura~\ref{fig:cod_era5}). A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
+Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. A Figura~\ref{fig:cod_era5} mostra a extração dessas variáveis e a conversão da temperatura, da radiação diária e da precipitação de kelvin para graus Celsius, de J\,m$^{-2}$ para MJ\,m$^{-2}$ e de metros para milímetros, respectivamente. Essas são as unidades usadas no método da FAO-56. A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
 
 \begin{figure}[htb]
   \centering
@@ -770,7 +770,7 @@ NDVI(t) = NDVI(t_1) + \left[NDVI(t_2) - NDVI(t_1)\right]\frac{t - t_1}{t_2 - t_1
 
 Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária dos pivôs do estudo, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
 
-Os estágios são detectados na série diária de $f_c$ a partir do maior pico da janela, que separa o ramo ascendente do descendente (Figura~\ref{fig:cod_estagios}). Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
+A Figura~\ref{fig:cod_estagios} mostra a detecção dos estágios na série diária de $f_c$, feita a partir do maior pico da janela, que separa o ramo ascendente do descendente. Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
 
 \begin{figure}[htb]
   \centering
@@ -780,7 +780,7 @@ Os estágios são detectados na série diária de $f_c$ a partir do maior pico d
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O código do ajuste do $K_{c,mid}$ pode ser visto na Figura~\ref{fig:cod_kc}.
+O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_pivot}, na Figura~\ref{fig:cod_kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
 
 \begin{figure}[htb]
   \centering
@@ -793,7 +793,7 @@ O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:
 \subsection{Evapotranspiração e balanço hídrico}
 \label{subsec:dev_est_balanco}
 
-A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_2m} e \texttt{rh\_min}, que preparam o vento a 2~m e a $UR_{min}$, e a função \texttt{compute\_eto}, que reúne essas variáveis no cálculo da ETo. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
+A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_2m}, que converte o vento para 2~m, \texttt{rh\_min}, que calcula a $UR_{min}$, e \texttt{compute\_eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
 
 \begin{figure}[htb]
   \centering
@@ -824,7 +824,7 @@ O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colh
   \legend{Fonte: autoria própria.}
 \end{table}
 
-A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. A Figura~\ref{fig:cod_balanco} mostra um trecho da função \texttt{soil\_water\_balance}, que calcula o balanço hídrico dia a dia.
+A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_water\_balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
 
 \begin{figure}[htb]
   \centering
@@ -834,14 +834,14 @@ A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema de irrigação.
+A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema embarcado.
 
 \subsection{Validação com o geeSEBAL}
 \label{subsec:dev_est_validacao}
 
 A estimativa é validada pela comparação da ETc com a ETa calculada pelo geeSEBAL, na versão 0.1.1, de código aberto, desenvolvida para as imagens da coleção 1 do Landsat \cite{laipelt2021geesebal}. Neste trabalho, o código foi adaptado à coleção 2, que reúne as imagens do Landsat 8 e 9. Parte dos autores do geeSEBAL mantém uma versão para a coleção 2, mas ela usa dados meteorológicos que não cobrem o Brasil \cite{ruhoff2024openetgeesebal} e, por isso, não foi usada.
 
-Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou. A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada pixel. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 e mantém os mesmos pixels do original: claros ou de água, sem nuvem, sombra de nuvem ou neve. A Figura~\ref{fig:cod_geesebal} mostra essa preparação das cenas da coleção 2, feita com base no guia do \citeonline{usgs2024c2l2}.
+Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou. A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada pixel. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 e mantém os mesmos pixels do original: claros ou de água, sem nuvem, sombra de nuvem ou neve. A Figura~\ref{fig:cod_geesebal} mostra essa adaptação para as imagens da coleção 2, que segue o guia do produto publicado pelo \citeonline{usgs2024c2l2}.
 
 Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de algumas horas e tomava, na janela anterior, a imagem mais próxima da passagem, mas, na posterior, a mais distante. A adaptação passa a tomar também a imagem posterior mais próxima, para que a interpolação use as duas horas que cercam a passagem e represente melhor as condições nesse instante.
 
@@ -855,7 +855,7 @@ Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o
 
 São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
 
-A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. Entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária (Figura~\ref{fig:cod_eta}).
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
 
 \begin{figure}[htb]
   \centering
@@ -1071,7 +1071,7 @@ Este capítulo apresenta e discute os resultados dos dois sistemas. Para o siste
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
 
-A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho (Tabela~\ref{tab:fases_milho}), o que confere com a cultura adotada como premissa nos três pivôs.
+A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho na Tabela~\ref{tab:fases_milho}, o que confere com a cultura adotada como premissa nos três pivôs.
 
 \begin{table}[htb]
   \centering
