@@ -392,6 +392,11 @@ Os objetivos específicos deste trabalho são:
     \item Avaliar o sistema embarcado pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
+\section{Organização do Trabalho}
+\label{sec:organizacao}
+
+O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{cap_fund_teorica} apresenta a fundamentação teórica: o manejo da irrigação segundo a FAO-56, o sensoriamento remoto aplicado à estimativa da demanda hídrica, os sistemas embarcados e a Internet das Coisas. O Capítulo~\ref{cap_revisao} revisa trabalhos sobre a estimativa da demanda por satélite e sobre a irrigação automatizada. O Capítulo~\ref{cap_desenvolvimento} descreve o desenvolvimento do sistema de estimativa da lâmina e do sistema embarcado. O Capítulo~\ref{cap_results} apresenta e discute os resultados dos dois sistemas, e o Capítulo~\ref{cap_conclusao} traz as conclusões, as limitações e os trabalhos futuros.
+
 
 % --------------------------------------------------
 % Capítulo de Fundamentação Teórica
@@ -399,12 +404,11 @@ Os objetivos específicos deste trabalho são:
 \chapter{Fundamentação Teórica}
 \label{cap_fund_teorica}
 
-Este capítulo apresenta os conceitos em que o trabalho se apoia. Ele começa pela irrigação por pivô central e pelo cálculo da demanda de água da cultura segundo a FAO-56, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular. Em seguida, trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas usadas na avaliação. Por fim, apresenta os sistemas embarcados e o protocolo MQTT, base do sistema que executa a irrigação.
+Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados e os microcontroladores, e a quarta, a Internet das Coisas e o protocolo MQTT.
 
 \section{Agricultura de precisão e manejo da irrigação}
 \label{sec:agricultura_precisao}
 
-% [REVISAR] frase de abertura nova da seção
 A agricultura de precisão ajusta o uso de insumos à variabilidade espacial e temporal da lavoura, combinando sensores, sistemas de informação, máquinas e gestão \cite{gebbers2010precision}. Na irrigação, isso significa aplicar a cada área a lâmina que a cultura demanda, o que envolve o sistema de irrigação, a demanda hídrica da cultura e a água armazenada no solo.
 
 \subsection{Irrigação por pivô central}
@@ -415,11 +419,18 @@ A irrigação é o conjunto de equipamentos e técnicas usado para suprir a defi
 O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
 \begin{equation}
-L_{bruta} = \frac{L_{liq}}{E_a}, \qquad V = \frac{L_{bruta} \cdot A}{1000}
+L_{bruta} = \frac{L_{liq}}{E_a} ,
 \label{eq:lamina}
 \end{equation}
 
-\noindent em que $E_a$ é uma fração entre 0 e 1 e $V$ é o volume (m$^3$) correspondente à lâmina bruta (mm) aplicada sobre a área $A$ (m$^2$). Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo, tratadas nas Seções~\ref{sec:et_kc} e \ref{sec:balanco}.
+\noindent em que $E_a$ é uma fração entre 0 e 1. O volume $V$ (m$^3$) correspondente à lâmina bruta (mm) aplicada sobre a área $A$ (m$^2$) é
+
+\begin{equation}
+V = \frac{L_{bruta} \cdot A}{1000} .
+\label{eq:volume}
+\end{equation}
+
+\noindent Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo, tratadas nas Seções~\ref{sec:et_kc} e \ref{sec:balanco}.
 
 \subsection{Evapotranspiração e coeficiente de cultura}
 \label{sec:et_kc}
@@ -431,14 +442,14 @@ ETo = \frac{0{,}408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T + 273}\,u_2\,(e_s 
 \label{eq:eto}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura sem restrição hídrica é obtida por
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica (kPa\,$^{\circ}$C$^{-1}$), que relaciona o calor específico do ar ao calor latente de vaporização da água e é proporcional à pressão atmosférica do local. A evapotranspiração da cultura sem restrição hídrica é obtida por
 
 \begin{equation}
 ETc = K_c \cdot ETo .
 \label{eq:etc}
 \end{equation}
 
-Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. % [REVISAR] \cite já gera "(ALLEN et al., 1998)" com parênteses no PDF; "(\cite{...})" geraria "((ALLEN et al., 1998))"
+Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais.
 Os valores tabelados de $K_{c,mid}$ (e o do estágio final, $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por \cite{allen1998fao56}:
 
 \begin{equation}
@@ -472,7 +483,7 @@ K_s = \frac{TAW - D_r}{(1 - p)\,TAW} .
 \label{eq:ks}
 \end{equation}
 
-Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}.
+Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}.
 
 \section{Sensoriamento remoto}
 \label{sec:fund_sr}
@@ -715,7 +726,7 @@ A cultura não é identificada pelas imagens e é adotada como premissa, conferi
 \subsection{Dados e extração}
 \label{subsec:dev_est_dados}
 
-A extração é feita no GEE para cada pivô, com o seu polígono como área de consulta, a partir das coleções listadas na Tabela~\ref{tab:colecoes_gee}. O GEE calcula também a área do polígono, usada para converter a lâmina bruta em volume pela Equação~\ref{eq:lamina}.
+A extração é feita no GEE para cada pivô, com o seu polígono como área de consulta, a partir das coleções listadas na Tabela~\ref{tab:colecoes_gee}. O GEE calcula também a área do polígono, usada para converter a lâmina bruta em volume pela Equação~\ref{eq:volume}.
 
 \begin{table}[htb]
   \centering
@@ -870,7 +881,7 @@ A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema embarcado.
+A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema embarcado.
 
 \subsection{Validação com o geeSEBAL}
 \label{subsec:dev_est_validacao}
@@ -991,7 +1002,7 @@ O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão Pl
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:lamina} dá o volume diretamente em litros:
+A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:volume} dá o volume diretamente em litros:
 
 \begin{equation}
 V_p = L_{bruta} \cdot A_b
