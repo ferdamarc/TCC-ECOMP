@@ -22,6 +22,7 @@
 \usepackage{indentfirst}			% Indenta o primeiro parágrafo de cada seção.
 \usepackage{color}				% Controle das cores
 \usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{float}				% Posição fixa das figuras com [H]
 \usepackage{amsmath}			% Equações matemáticas
 % ---
 
@@ -458,19 +459,33 @@ K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\
 \label{eq:kcmid}
 \end{equation}
 
-\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho, temperatura até a qual o ar precisa ser resfriado para ficar saturado de vapor d'água, e da temperatura máxima \cite{allen1998fao56}.
+\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho, temperatura até a qual o ar precisa ser resfriado para ficar saturado de vapor d'água, e da temperatura máxima.
 
 \subsection{Balanço hídrico da zona radicular}
 \label{sec:balanco}
 
-A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) e a água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) são dadas por \cite{allen1998fao56}:
+A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) é dada por \cite{allen1998fao56}:
 
 \begin{equation}
-TAW = 1000\,(\theta_{CC} - \theta_{PMP})\,Z_r, \qquad RAW = p \cdot TAW
+TAW = 1000\,(\theta_{CC} - \theta_{PMP})\,Z_r ,
 \label{eq:taw}
 \end{equation}
 
-\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8 \cite{allen1998fao56}. A depleção da zona radicular ao fim do dia $i$ é \cite{allen1998fao56}:
+\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha e $Z_r$ é a profundidade efetiva das raízes. A água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) é a parte da TAW que a cultura extrai sem estresse:
+
+\begin{equation}
+RAW = p \cdot TAW ,
+\label{eq:raw}
+\end{equation}
+
+\noindent em que $p$ é a fração de depleção sem estresse. O valor tabelado $p_{Tab}$ é ajustado à demanda por \cite{allen1998fao56}
+
+\begin{equation}
+p = p_{Tab} + 0{,}04\,(5 - ETc) ,
+\label{eq:p}
+\end{equation}
+
+\noindent com a ETc em mm/dia e $p$ limitado ao intervalo 0,1--0,8. A depleção da zona radicular ao fim do dia $i$ é \cite{allen1998fao56}:
 
 \begin{equation}
 D_{r,i} = D_{r,i-1} - (P - RO)_i - I_i + ETc_{adj,i} + DP_i
@@ -489,7 +504,7 @@ Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por co
 \section{Sensoriamento remoto}
 \label{sec:fund_sr}
 
-O sensoriamento remoto obtém informações sobre a superfície terrestre sem contato físico com ela, a partir do registro da radiação eletromagnética que a superfície reflete ou emite \cite{jensen2007remote}. Os sensores ópticos a bordo de satélites medem a radiação solar refletida em faixas do espectro chamadas bandas. A grandeza usada nas análises é a reflectância, razão entre a radiação refletida e a incidente, que após a correção dos efeitos da atmosfera é chamada reflectância de superfície. Os sensores termais registram a radiação emitida pela própria superfície, da qual se obtém a sua temperatura \cite{jensen2007remote}.
+O sensoriamento remoto obtém informações sobre a superfície terrestre sem contato físico com ela, a partir do registro da radiação eletromagnética que a superfície reflete ou emite. Os sensores ópticos a bordo de satélites medem a radiação solar refletida em faixas do espectro chamadas bandas. A grandeza usada nas análises é a reflectância, razão entre a radiação refletida e a incidente, que após a correção dos efeitos da atmosfera é chamada reflectância de superfície. Os sensores termais registram a radiação emitida pela própria superfície, da qual se obtém a sua temperatura \cite{jensen2007remote}.
 
 Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o tamanho da área representada por cada pixel; a espectral, dada pelo número e pela largura das bandas; a temporal, que é o intervalo entre duas passagens sobre o mesmo local; e a radiométrica, que é a capacidade de distinguir níveis de intensidade da radiação \cite{jensen2007remote}. No acompanhamento de uma lavoura, a resolução espacial define se o talhão é observado por inteiro, e a temporal, com que frequência o crescimento da cultura é registrado.
 
@@ -524,7 +539,7 @@ f_c \approx N^{*2} .
 \label{eq:fc}
 \end{equation}
 
-Como a transpiração e o Kc acompanham o crescimento da cultura e a cobertura do solo pela vegetação, o Kc pode ser estimado a partir de índices de vegetação. \citeonline{bausch1987kc} propuseram uma transformação linear do NDVI que iguala os valores do índice no solo exposto e na cobertura efetiva aos coeficientes de cultura dessas duas condições, abordagem que a literatura posterior adotou e expandiu \cite{pocas2020kcbvi}. Escalonado pelo NDVI entre os valores tabelados da FAO-56, o Kc é \cite{bausch1987kc,pocas2020kcbvi}:
+Como a transpiração e o Kc acompanham o crescimento da cultura e a cobertura do solo pela vegetação, o Kc pode ser estimado a partir de índices de vegetação. \citeonline{bausch1987kc} propuseram uma transformação linear do NDVI que iguala os valores do índice no solo exposto e na cobertura efetiva aos coeficientes de cultura dessas duas condições. Escalonado pelo NDVI entre os valores tabelados da FAO-56, o Kc é \cite{bausch1987kc,pocas2020kcbvi}:
 \begin{equation}
 K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 \label{eq:kcsr}
@@ -534,7 +549,7 @@ K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 
 Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
 
-Como a FAO-56 define os estágios da cultura pela cobertura do solo, as datas dos estágios podem ser obtidas da série diária de $f_c$, pelos dias em que ela cruza os limiares de cobertura de cada estágio. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data pode ser estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
+Como a FAO-56 define os estágios da cultura pela cobertura do solo, as datas dos estágios podem ser obtidas da série diária de $f_c$, pelos dias em que ela cruza os limiares de cobertura de cada estágio. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data pode ser estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}.
 
 \subsection{Evapotranspiração real por balanço de energia}
 \label{sec:sebal}
@@ -569,16 +584,25 @@ O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do pro
 
 O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens.
 
-A plataforma é acessada pelo editor de código, um ambiente no navegador em que scripts em JavaScript são escritos e executados, com os resultados exibidos no mapa e no console, e por uma API para Python. O catálogo de dados descreve cada conjunto disponível, com a sua origem, as suas bandas, a sua resolução e o identificador usado para carregá-lo nos scripts \cite{gorelick2017gee}. A Figura~\ref{fig:gee} mostra o editor de código e o catálogo de dados.
+A plataforma é acessada pelo editor de código, um ambiente no navegador em que scripts em JavaScript são escritos e executados, com os resultados exibidos no mapa e no console, e por uma API para Python. O catálogo de dados descreve cada conjunto disponível, com a sua origem, as suas bandas, a sua resolução e o identificador usado para carregá-lo nos scripts \cite{gorelick2017gee}.
 
-\begin{figure}[htbp]
+A Figura~\ref{fig:gee_editor} mostra o editor de código. No painel da esquerda, a aba \textit{Scripts} guarda os scripts do usuário, os compartilhados com ele e os de exemplo; a aba \textit{Docs} traz a documentação da API; e a aba \textit{Assets} gerencia os dados enviados pelo próprio usuário. No centro fica o editor, com os botões para executar, salvar e compartilhar o script. No painel da direita, a aba \textit{Inspector} mostra os valores das camadas no ponto clicado do mapa, a aba \textit{Console} exibe as saídas do script e a aba \textit{Tasks} acompanha as tarefas longas, como as exportações. Na parte de baixo fica o mapa, com ferramentas para desenhar pontos, linhas e polígonos, e, no topo, a busca de lugares e de conjuntos de dados \cite{google2026codeeditor}.
+
+\begin{figure}[H]
   \centering
-  \caption{Interfaces do Google Earth Engine}
-  \label{fig:gee}
-  \includegraphics[width=\textwidth]{figures/gee_code.png}\\
-  (a) Editor de código\\[0.5em]
-  \includegraphics[width=\textwidth]{figures/gee_data_catalog.png}\\
-  (b) Catálogo de dados
+  \caption{Editor de código do Google Earth Engine}
+  \label{fig:gee_editor}
+  \includegraphics[width=\textwidth]{figures/gee_code.png}
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+A Figura~\ref{fig:gee_catalogo} mostra a página inicial do catálogo de dados, em que cada conjunto aparece com o nome, uma imagem de exemplo e uma descrição resumida, e um campo permite filtrar a lista.
+
+\begin{figure}[H]
+  \centering
+  \caption{Catálogo de dados do Google Earth Engine}
+  \label{fig:gee_catalogo}
+  \includegraphics[width=\textwidth]{figures/gee_data_catalog.png}
   \legend{Fonte: autoria própria.}
 \end{figure}
 
@@ -614,11 +638,11 @@ Os sistemas embarcados têm características comuns que os distinguem dos comput
 \subsection{Microcontroladores}
 \label{subsec:microcontroladores}
 
-Em muitos sistemas embarcados, o processamento fica a cargo de um microcontrolador, um pequeno computador em um único circuito integrado, formado por uma unidade central de processamento (CPU, do inglês \textit{Central Processing Unit}) relativamente simples e por periféricos como memórias, dispositivos de entrada e saída e temporizadores \cite{leeseshia2017embedded}. Os microcontroladores mais simples operam com palavras de 8 bits e atendem aplicações que exigem pouca memória e funções lógicas simples \cite{leeseshia2017embedded}.
+Em muitos sistemas embarcados, o processamento fica a cargo de um microcontrolador, um pequeno computador em um único circuito integrado, formado por uma unidade central de processamento (CPU, do inglês \textit{Central Processing Unit}) relativamente simples e por periféricos como memórias, dispositivos de entrada e saída e temporizadores \cite{leeseshia2017embedded}. Os microcontroladores mais simples operam com palavras de 8 bits e atendem aplicações que exigem pouca memória e funções lógicas simples.
 
 Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada em 1980 e hoje produzida por vários fabricantes, e a AVR, da Atmel, também de 8 bits e uma das primeiras a guardar o programa em memória flash no próprio chip. Muitos microcontroladores de 32 bits implementam alguma variante do conjunto de instruções ARM \cite{leeseshia2017embedded}. A Figura~\ref{fig:microcontrolador} mostra, como exemplo, o diagrama de blocos do ESP8266EX, um microcontrolador com rádio Wi-Fi integrado. À esquerda ficam os circuitos de rádio e, à direita, a memória, a CPU e as interfaces com os periféricos, entre elas as de entrada e saída.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Diagrama de blocos do ESP8266EX}
   \label{fig:microcontrolador}
@@ -631,7 +655,7 @@ Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada e
 
 Muitos microcontroladores têm pinos de entrada e saída de uso geral (GPIO, do inglês \textit{General Purpose Input/Output}), pelos quais o programa lê ou escreve níveis de tensão que representam os valores lógicos zero e um. Configurado como saída, um pino GPIO tem a sua tensão definida pela escrita em um registrador, e assim o programa controla diretamente dispositivos externos, desde que respeitados os limites de tensão e de corrente especificados para o pino \cite{leeseshia2017embedded}.
 
-Como os circuitos digitais produzem apenas dois níveis de tensão, um valor intermediário, como o brilho de um LED, é obtido por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}). O sinal PWM alterna entre os níveis alto e baixo em uma frequência fixa, e a fração do período em que fica em nível alto, chamada ciclo de trabalho, define a potência entregue à carga. LEDs, lâmpadas e motores de corrente contínua toleram esse chaveamento rápido e podem ser controlados dessa forma \cite{leeseshia2017embedded}. Por usar apenas circuitos digitais, a PWM é fácil de integrar ao microcontrolador \cite{leeseshia2017embedded}, e o sinal pode ser gerado pela comparação de um contador com um valor gravado em um registrador \cite{marwedel2021embedded}.
+Como os circuitos digitais produzem apenas dois níveis de tensão, um valor intermediário, como o brilho de um LED, é obtido por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}). O sinal PWM alterna entre os níveis alto e baixo em uma frequência fixa, e a fração do período em que fica em nível alto, chamada ciclo de trabalho, define a potência entregue à carga. LEDs, lâmpadas e motores de corrente contínua toleram esse chaveamento rápido e podem ser controlados dessa forma \cite{leeseshia2017embedded}. Por usar apenas circuitos digitais, a PWM é fácil de integrar ao microcontrolador, e o sinal pode ser gerado pela comparação de um contador com um valor gravado em um registrador \cite{marwedel2021embedded}.
 
 \section{Internet das Coisas}
 \label{sec:iot}
@@ -646,13 +670,11 @@ No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtor
 \subsection{Protocolo MQTT}
 \label{sec:mqtt}
 
-O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda \cite{oasis2014mqtt}. Por isso, é um dos protocolos de aplicação mais usados na IoT \cite{alfuqaha2015iot}. Na pilha TCP/IP, o TCP oferece às aplicações a entrega confiável e em ordem dos bytes entre os dois lados de uma conexão \cite{kurose2021redes}, e o MQTT usa esse serviço para trocar os seus pacotes \cite{oasis2014mqtt}.
+O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda. Por isso, é indicado para a IoT, em que o código precisa ser pequeno e a largura de banda é escassa \cite{oasis2014mqtt}. Na pilha TCP/IP, o TCP oferece às aplicações a entrega confiável e em ordem dos bytes entre os dois lados de uma conexão \cite{kurose2021redes}, e o MQTT usa esse serviço para trocar os seus pacotes \cite{oasis2014mqtt}.
 
-O protocolo define dois papéis. O cliente é o programa ou dispositivo que usa o MQTT e sempre abre a conexão com o servidor, que atua como intermediário entre os clientes que publicam mensagens e os que assinam tópicos \cite{oasis2014mqtt}.
+O protocolo define dois papéis. O cliente é o programa ou dispositivo que usa o MQTT e sempre abre a conexão com o servidor, que atua como intermediário entre os clientes que publicam mensagens e os que assinam tópicos \cite{oasis2014mqtt}. Já as mensagens são publicadas em tópicos, cadeias hierárquicas em que a barra separa os níveis, como \texttt{fazenda/pivo1/umidade}. A Figura~\ref{fig:mqtt} ilustra esse modelo: um medidor de velocidade publica as suas leituras no tópico \texttt{speed}, e o intermediário as entrega aos dois clientes que assinaram esse tópico, um dispositivo móvel e um servidor.
 
-As mensagens são publicadas em tópicos, cadeias hierárquicas em que a barra separa os níveis, como \texttt{fazenda/pivo1/umidade}. Ao assinar, o cliente pode usar curingas: o sinal \texttt{+} corresponde a um único nível, e o \texttt{\#}, a qualquer número de níveis a partir da sua posição \cite{oasis2014mqtt}. A Figura~\ref{fig:mqtt} ilustra esse modelo: um medidor de velocidade publica as suas leituras no tópico \texttt{speed}, e o intermediário as entrega aos dois clientes que assinaram esse tópico, um dispositivo móvel e um servidor.
-
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Publicação e assinatura de um tópico no MQTT}
   \label{fig:mqtt}
@@ -700,7 +722,7 @@ Este capítulo descreve como foram desenvolvidos os dois sistemas do trabalho. O
 
 O sistema de estimativa calcula, para um pivô central, a data e a lâmina de cada rega ao longo do ciclo da cultura, usando apenas dados orbitais e de reanálise climática. O processamento é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Fluxo do sistema de estimativa da lâmina}
   \label{fig:fluxo_estimativa}
@@ -719,7 +741,7 @@ As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A 
 
 Os pivôs são escolhidos em uma ferramenta desenvolvida em JavaScript no editor de código do GEE, mostrada na Figura~\ref{fig:escolha_pivo}. Para a janela de estudo informada, a ferramenta exibe o mosaico da mediana das passagens do Sentinel-2, no qual os pivôs aparecem como círculos. Ao clicar dentro de um pivô, ela mostra as coordenadas do ponto, a textura do solo do SoilGrids e a série de NDVI das passagens do Sentinel-2 sem nuvens na janela.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \caption{Ferramenta de escolha dos pivôs no editor de código do GEE}
   \label{fig:escolha_pivo}
@@ -796,7 +818,7 @@ A extração é feita no GEE para cada pivô, com o seu polígono como área de 
 
 Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Máscara de nuvens em uma passagem do Sentinel-2, com o contorno do pivô em amarelo}
   \label{fig:mascara_nuvens}
@@ -813,7 +835,7 @@ Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Máscara de nuvens e cálculo do NDVI no Sentinel-2}
   \label{fig:cod_s2}
@@ -823,7 +845,7 @@ Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-
 
 A Figura~\ref{fig:cod_ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos pixels válidos, isto é, dos pixels mantidos pela máscara de nuvens, dentro do polígono, e a fração de pixels válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de pixels válidos.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Média do NDVI e fração de pixels válidos por passagem}
   \label{fig:cod_ndvi}
@@ -833,7 +855,7 @@ A Figura~\ref{fig:cod_ndvi} mostra o que o GEE devolve para cada passagem: a mé
 
 Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. A Figura~\ref{fig:cod_era5} mostra a extração dessas variáveis e a conversão da temperatura, da radiação diária e da precipitação de kelvin para graus Celsius, de J\,m$^{-2}$ para MJ\,m$^{-2}$ e de metros para milímetros, respectivamente. Essas são as unidades usadas no método da FAO-56. A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Extração e conversão das variáveis diárias do ERA5-Land}
   \label{fig:cod_era5}
@@ -843,7 +865,7 @@ Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que cont
 
 Do SoilGrids são extraídos os teores médios de areia, silte e argila no polígono, em cada camada de profundidade do produto. Os teores do pivô são a média das camadas, ponderada pela espessura, até a profundidade máxima das raízes da cultura, de 1,2~m para o milho, conforme a Figura~\ref{fig:cod_solo}. Com esses teores, o solo é enquadrado em uma classe textural do USDA. Os valores de $\theta_{CC}$ e $\theta_{PMP}$ da classe são o ponto médio das faixas da FAO-56 ou, nas classes que ela não tabela, as médias do HYBRAS.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Teores de areia, silte e argila ponderados pela espessura das camadas do SoilGrids}
   \label{fig:cod_solo}
@@ -867,7 +889,7 @@ Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_
 
 A Figura~\ref{fig:cod_estagios} mostra a detecção dos estágios na série diária de $f_c$, feita a partir do maior pico da janela, que separa o ramo ascendente do descendente. Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Detecção das datas dos estágios na série diária de $f_c$}
   \label{fig:cod_estagios}
@@ -877,7 +899,7 @@ A Figura~\ref{fig:cod_estagios} mostra a detecção dos estágios na série diá
 
 O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_pivot}, na Figura~\ref{fig:cod_kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Do NDVI diário ao Kc do ciclo}
   \label{fig:cod_kc}
@@ -890,7 +912,7 @@ O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:
 
 A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_2m}, que converte o vento para 2~m, \texttt{rh\_min}, que calcula a $UR_{min}$, e \texttt{compute\_eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Vento a 2~m, umidade relativa mínima e ETo diária a partir do ERA5-Land}
   \label{fig:cod_eto}
@@ -898,7 +920,7 @@ A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$ é ajustado a cada dia pela ETc. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
+O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$ é ajustado a cada dia pela Equação~\ref{eq:p}, com a ETc do dia. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
 
 \begin{table}[htb]
   \centering
@@ -919,9 +941,9 @@ O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colh
   \legend{Fonte: autoria própria.}
 \end{table}
 
-A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_water\_balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
+A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, dada pela Equação~\ref{eq:raw}, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_water\_balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Balanço hídrico diário da zona radicular com as regas}
   \label{fig:cod_balanco}
@@ -940,7 +962,7 @@ Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só 
 
 Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de algumas horas e tomava, na janela anterior, a imagem mais próxima da passagem, mas, na posterior, a mais distante. A adaptação passa a tomar também a imagem posterior mais próxima, para que a interpolação use as duas horas que cercam a passagem e represente melhor as condições nesse instante.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Preparação de uma cena da coleção 2 para o geeSEBAL}
   \label{fig:cod_geesebal}
@@ -952,7 +974,7 @@ São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem
 
 A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:rmse} a \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{ETa diária pela interpolação da fração ETa/ETo}
   \label{fig:cod_eta}
@@ -974,7 +996,7 @@ O intermediário é o Mosquitto, na versão 2.1.4, uma implementação de códig
 
 A placa é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória flash do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta USB, usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em uma barra de quatro LEDs.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Pinagem da placa NodeMCU com o ESP8266}
   \label{fig:pinagem}
@@ -984,7 +1006,7 @@ A placa é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, basea
 
 Cada rega segue a mesma sequência de mensagens. O programa de envio publica a prescrição; a placa responde com uma confirmação de recebimento, executa a rega e, ao atingir o volume prescrito, publica um relatório com o volume aplicado e a duração da aplicação. O conteúdo das mensagens e o tratamento de perdas e duplicatas são definidos pelo protocolo de comunicação, apresentado a seguir.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Arquitetura do sistema embarcado}
   \label{fig:arquitetura}
@@ -1050,7 +1072,7 @@ Como a mesma prescrição pode chegar mais de uma vez, a placa decide pela chave
 
 O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão PlatformIO, sobre o \textit{framework} Arduino para o ESP8266, na versão 3.1.2. O PlatformIO compila o programa, grava-o na placa pela porta USB e fixa a versão de cada biblioteca usada: a PubSubClient 2.8, cliente MQTT, e a ArduinoJson 7.4.3, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas na Figura~\ref{fig:fw_setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e a barra de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Funções \texttt{setup} e \texttt{loop} do firmware}
   \label{fig:fw_setup_loop}
@@ -1067,7 +1089,7 @@ V_p = L_{bruta} \cdot A_b
 
 \noindent em que $V_p$ é o volume prescrito (L) e $A_b$ é a área da bancada (m$^2$).
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Tratamento da prescrição recebida (\texttt{on\_order})}
   \label{fig:fw_on_order}
@@ -1075,7 +1097,7 @@ V_p = L_{bruta} \cdot A_b
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Início e fim da rega (\texttt{start\_irrigation} e \texttt{finish\_irrigation})}
   \label{fig:fw_inicio_fim}
@@ -1092,7 +1114,7 @@ V_k = V_{k-1} + Q_k \cdot \Delta t_k
 
 A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Passo de controle por volume acumulado (\texttt{control\_step})}
   \label{fig:fw_controle}
@@ -1102,7 +1124,7 @@ A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a funç�
 
 A Figura~\ref{fig:fw_fonte_vazao} mostra a interface \texttt{FlowSource}, que define a fonte da vazão com uma única operação: informar a vazão atual. Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Interface da fonte de vazão e implementação emulada}
   \label{fig:fw_fonte_vazao}
@@ -1119,7 +1141,7 @@ O andamento da rega é indicado por uma barra de quatro LEDs, cada um correspond
 
 Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa, indicados na Figura~\ref{fig:pinagem}. Os níveis das GPIO0, GPIO2 e GPIO15 no momento em que o chip é ligado definem o seu modo de inicialização, e nenhuma delas é usada pelos LEDs. Os pinos dos LEDs são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre o pino e o terra. A placa é encaixada em uma protoboard, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o firmware e ler a saída serial. A Figura~\ref{fig:bancada} mostra a bancada montada, vista de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Bancada montada, vista de cima}
   \label{fig:bancada}
@@ -1127,7 +1149,7 @@ Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Ligação das GPIO aos LEDs durante uma rega}
   \label{fig:ligacao_leds}
@@ -1142,7 +1164,7 @@ Antes de ser gravado na placa, o firmware recebe, em um arquivo de configuraçã
 
 Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{run\_replay.py}, indicando o arquivo de regas do pivô, o número da rega e o número da repetição, como mostra a Figura~\ref{fig:cmd_envio}. Como a repetição faz parte da chave, a placa trata cada repetição como uma rega nova, e não como uma duplicata.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Acionamento de uma rega pelo programa de envio}
   \label{fig:cmd_envio}
@@ -1152,7 +1174,7 @@ Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{
 
 O registro de cada repetição fica em um arquivo próprio, com um objeto JSON por linha: a primeira guarda os parâmetros do teste, e as seguintes, cada prescrição enviada e cada mensagem recebida. Os instantes são medidos pelo contador do computador, e o programa não sobrescreve um registro existente. Um segundo programa, \texttt{evaluate\_bench.py}, também em Python, com as bibliotecas pandas e NumPy, lê os registros e calcula, para cada repetição, três métricas: o erro de volume, diferença entre os volumes aplicado e prescrito, em mililitros e em porcentagem do volume prescrito; a duração da aplicação, comparada com a duração esperada, razão entre o volume prescrito e a vazão nominal; e a latência da confirmação, tempo de ida e volta entre o envio da prescrição e a chegada da confirmação. As repetições de cada rega são resumidas pela média, pelo desvio padrão amostral e pelo coeficiente de variação, razão entre o desvio padrão e a média, e pelas taxas de repetições confirmadas e concluídas, estas últimas com o relatório recebido. A Figura~\ref{fig:cmd_avaliacao} mostra a execução desse programa sobre os registros de uma rega.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Execução do programa de avaliação sobre os registros de uma rega}
   \label{fig:cmd_avaliacao}
@@ -1195,7 +1217,7 @@ A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Fi
 
 A duração das fases, porém, variou entre os pivôs. No 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou em torno de 1,20.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \caption{Séries de NDVI dos pivôs, com as datas das fases}
   \label{fig:res_ndvi}
@@ -1236,7 +1258,7 @@ A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo, e a Figura~\
 
 A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva, e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água calculado para o ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \caption{Depleção da zona radicular, chuva e regas dos pivôs}
   \label{fig:res_balanco}
@@ -1273,7 +1295,7 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
 
 A diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
 
-\begin{figure}[htbp]
+\begin{figure}[H]
   \centering
   \caption{ETc estimada e ETa do geeSEBAL nas datas das passagens do Landsat}
   \label{fig:res_etc_eta}
@@ -1320,7 +1342,7 @@ A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na 
 
 As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Saída do programa de envio nas três repetições da rega do pivô 93650 e resumo do programa de avaliação}
   \label{fig:terminal_93650}
@@ -1330,7 +1352,7 @@ As três repetições de cada rega foram acionadas em sequência por um único c
 
 Durante as regas, a barra de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, foi possível perceber o LED da faixa em curso acendendo aos poucos, efeito do controle de brilho por PWM que as figuras não registram bem. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
 
-\begin{figure}[htb]
+\begin{figure}[H]
   \centering
   \caption{Barra de LEDs durante a primeira repetição da rega do pivô 93650}
   \label{fig:leds_rega}
