@@ -597,14 +597,12 @@ MAE &= \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:mae} \\
 MBE &= \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) . \label{eq:mbe}
 \end{align}
 
-O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência da seguinte forma ():
+O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência. Ele é dado por \citeonline{moriasi2007guidelines} com o sinal invertido; aqui, para acompanhar o do MBE, é calculado por:
 
 \begin{equation}
-PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} ,
+PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} .
 \label{eq:pbias}
 \end{equation}
-
-\noindent com o mesmo sinal do MBE.
 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
@@ -616,16 +614,16 @@ Os sistemas embarcados têm características comuns que os distinguem dos comput
 \subsection{Microcontroladores}
 \label{subsec:microcontroladores}
 
-Em muitos sistemas embarcados, o processamento fica a cargo de um microcontrolador, um pequeno computador em um único circuito integrado, formado por uma unidade central de processamento (CPU, do inglês \textit{Central Processing Unit}) relativamente simples e por periféricos como memórias, dispositivos de entrada e saída e temporizadores \cite{leeseshia2017embedded}. Os microcontroladores mais simples operam com palavras de 8 bits e atendem aplicações que exigem pouca memória e funções lógicas simples. Muitos consomem pouca energia e têm um modo de espera que reduz o consumo a nanowatts, o que permite a dispositivos alimentados por bateria operar por anos \cite{leeseshia2017embedded}.
+Em muitos sistemas embarcados, o processamento fica a cargo de um microcontrolador, um pequeno computador em um único circuito integrado, formado por uma unidade central de processamento (CPU, do inglês \textit{Central Processing Unit}) relativamente simples e por periféricos como memórias, dispositivos de entrada e saída e temporizadores \cite{leeseshia2017embedded}. Os microcontroladores mais simples operam com palavras de 8 bits e atendem aplicações que exigem pouca memória e funções lógicas simples \cite{leeseshia2017embedded}.
 
-Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada em 1980 e hoje produzida por vários fabricantes, e a AVR, da Atmel, também de 8 bits e uma das primeiras a guardar o programa em memória flash no próprio chip. Muitos microcontroladores de 32 bits implementam alguma variante do conjunto de instruções ARM \cite{leeseshia2017embedded}. A Figura~\ref{fig:microcontrolador} mostra os blocos principais de um microcontrolador e a sua ligação com sensores e atuadores.
+Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada em 1980 e hoje produzida por vários fabricantes, e a AVR, da Atmel, também de 8 bits e uma das primeiras a guardar o programa em memória flash no próprio chip. Muitos microcontroladores de 32 bits implementam alguma variante do conjunto de instruções ARM \cite{leeseshia2017embedded}. A Figura~\ref{fig:microcontrolador} mostra, como exemplo, o diagrama de blocos do ESP8266EX, um microcontrolador com rádio Wi-Fi integrado. À esquerda ficam os circuitos de rádio e, à direita, a memória, a CPU e as interfaces com os periféricos, entre elas as de entrada e saída.
 
 \begin{figure}[htb]
   \centering
-  \caption{Blocos principais de um microcontrolador}
+  \caption{Diagrama de blocos do ESP8266EX}
   \label{fig:microcontrolador}
   \includegraphics[width=0.9\textwidth]{figures/microcontrolador.png}
-  \legend{Fonte: autoria própria.}
+  \legend{Fonte: \citeonline{espressif2025esp8266}.}
 \end{figure}
 
 \subsection{Entradas, saídas e modulação por largura de pulso}
@@ -650,16 +648,16 @@ No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtor
 
 O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda \cite{oasis2014mqtt}. Por isso, é um dos protocolos de aplicação mais usados na IoT \cite{alfuqaha2015iot}. Na pilha TCP/IP, o TCP oferece às aplicações a entrega confiável e em ordem dos bytes entre os dois lados de uma conexão \cite{kurose2021redes}, e o MQTT usa esse serviço para trocar os seus pacotes \cite{oasis2014mqtt}.
 
-O protocolo define dois papéis. O cliente é o programa ou dispositivo que usa o MQTT e sempre abre a conexão com o servidor, que atua como intermediário entre os clientes que publicam mensagens e os que assinam tópicos. As portas TCP 1883 e 8883 são registradas para o MQTT, a segunda para conexões cifradas \cite{oasis2014mqtt}.
+O protocolo define dois papéis. O cliente é o programa ou dispositivo que usa o MQTT e sempre abre a conexão com o servidor, que atua como intermediário entre os clientes que publicam mensagens e os que assinam tópicos \cite{oasis2014mqtt}.
 
-As mensagens são publicadas em tópicos, cadeias hierárquicas em que a barra separa os níveis, como \texttt{fazenda/pivo1/umidade}. Ao assinar, o cliente pode usar curingas: o sinal \texttt{+} corresponde a um único nível, e o \texttt{\#}, a qualquer número de níveis a partir da sua posição \cite{oasis2014mqtt}. A Figura~\ref{fig:mqtt} ilustra esse modelo: um cliente publica leituras em um tópico, e o intermediário as entrega a todos os clientes cujas assinaturas correspondem a ele, inclusive às feitas com curingas.
+As mensagens são publicadas em tópicos, cadeias hierárquicas em que a barra separa os níveis, como \texttt{fazenda/pivo1/umidade}. Ao assinar, o cliente pode usar curingas: o sinal \texttt{+} corresponde a um único nível, e o \texttt{\#}, a qualquer número de níveis a partir da sua posição \cite{oasis2014mqtt}. A Figura~\ref{fig:mqtt} ilustra esse modelo: um medidor de velocidade publica as suas leituras no tópico \texttt{speed}, e o intermediário as entrega aos dois clientes que assinaram esse tópico, um dispositivo móvel e um servidor.
 
 \begin{figure}[htb]
   \centering
-  \caption{Publicação e assinatura de tópicos no MQTT}
+  \caption{Publicação e assinatura de um tópico no MQTT}
   \label{fig:mqtt}
   \includegraphics[width=0.9\textwidth]{figures/mqtt_pubsub.png}
-  \legend{Fonte: autoria própria.}
+  \legend{Fonte: \citeonline{hivemq2026pubsub}.}
 \end{figure}
 
 Ao se conectar, o cliente informa um intervalo de manutenção (\textit{keep alive}). Se o intermediário não receber nenhum pacote do cliente em uma vez e meia esse intervalo, ele encerra a conexão, o que permite detectar clientes que perderam a rede. O cliente também pode pedir uma sessão limpa: nesse caso, o intermediário descarta a sessão anterior, e a nova dura apenas enquanto a conexão estiver aberta. Por fim, uma mensagem publicada como retida é guardada pelo intermediário e entregue a cada novo assinante do tópico \cite{oasis2014mqtt}.
