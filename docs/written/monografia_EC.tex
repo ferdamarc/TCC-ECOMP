@@ -69,7 +69,7 @@
 \autor{Fernando Daniel Marcelino}
 \local{São José dos Campos, SP}
 \data{Dezembro de 2026}
-\orientador{Profa. Dra. Fernanda Quelho Rossi}
+\orientador[Orientadora:]{Profa. Dra. Fernanda Quelho Rossi}
 %\coorientador{Profa. Dra. Nome da Coorientadora}
 \instituicao{%
   Universidade Federal de São Paulo -- UNIFESP
@@ -345,13 +345,16 @@ Irrigation accounts for about half of the water withdrawn in Brazil, and decidin
 \chapter{Introdução}
 \label{cap_Intro}
 
-A agricultura é o maior usuário de água do mundo e responde por mais de 70\% das retiradas globais de água doce \cite{fao2020sofa}. No Brasil, a irrigação corresponde a aproximadamente metade de toda a água retirada, e na Bahia e em Minas Gerais destaca-se a demanda dos pivôs centrais \cite{ana2024conjuntura}. Diante do aumento da demanda, da irregularidade das chuvas e da competição pelo recurso, a decisão de irrigar não pode se limitar a calendários fixos ou à percepção visual do produtor. É preciso estimar, com dados acessíveis e método reprodutível, quanta água a cultura consome e repor apenas essa quantidade. O Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura (FAO, do inglês \textit{Food and Agriculture Organization of the United Nations}), conhecido como FAO-56, organiza esse cálculo a partir da evapotranspiração de referência, dos coeficientes de cultura e do balanço hídrico do solo, e permanece a base mais consolidada para o manejo da irrigação \cite{allen1998fao56}.
+A agricultura é o maior usuário de água do mundo e responde por mais de 70\% das retiradas globais de água doce \cite{fao2020sofa}. No Brasil, a irrigação corresponde a aproximadamente metade de toda a água retirada, e na Bahia e em Minas Gerais destaca-se a demanda dos pivôs centrais de irrigação \cite{ana2024conjuntura}. O pivô central é um sistema de irrigação por aspersão em que uma tubulação, apoiada em torres que se deslocam sobre rodas, gira em torno de um ponto fixo no centro da área e irriga áreas circulares \cite{ana2019pivos}.
 
-A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares: estimar a necessidade de água da cultura e executar essa decisão no campo, aplicando a lâmina recomendada.
+Diante do aumento da demanda, da irregularidade das chuvas e da competição pelo recurso, a decisão de irrigar não pode se limitar a calendários fixos ou à percepção visual do produtor. É preciso estimar, com dados acessíveis e método reprodutível, quanta água a cultura consome e repor apenas essa quantidade. O Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura (FAO, do inglês \textit{Food and Agriculture Organization of the United Nations}), conhecido como FAO-56 \cite{allen1998fao56}, organiza esse cálculo a partir da evapotranspiração de referência, dos coeficientes de cultura e do balanço hídrico do solo, e permanece a base mais consolidada para o manejo da irrigação.
+
+A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares: estimar a necessidade de água da cultura e executar essa decisão no campo, aplicando a lâmina de irrigação recomendada. A lâmina de irrigação é a quantidade de água aplicada por unidade de área, expressa como a altura de uma camada de água, em milímetros: 1~mm corresponde a 1~L de água por metro quadrado, ou 10~m$^3$ por hectare \cite{allen1998fao56}.
 
 Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal do Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
 
-A segunda capacidade, a execução da decisão, é tratada por um sistema embarcado. Um microcontrolador recebe pela rede a prescrição de irrigação calculada e aciona a aplicação da água, controlando o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real emulado por meio de diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}), cada um associado a um nível do volume prescrito, os quais variam de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
+% [REVISAR] concordância corrigida ("emulado") e frase dos LEDs dividida
+A segunda capacidade, a execução da decisão, é tratada por um sistema embarcado. Um microcontrolador recebe pela rede a prescrição de irrigação calculada e aciona a aplicação da água, controlando o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real com o atuador emulado por quatro diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}). Cada LED corresponde a um nível do volume prescrito e varia de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
 
 Neste trabalho, a lâmina de irrigação é estimada apenas com dados orbitais e de reanálise climática gratuitos, sem sensores de campo na entrada do cálculo. Essa escolha dispensa a instalação, a calibração e a manutenção de equipamentos na lavoura, permite estudar safras passadas e possibilita avaliar a estimativa de forma independente, comparando a demanda calculada pelo Kc derivado do NDVI com a ETa do geeSEBAL, obtida por um princípio físico diferente.
 
@@ -395,8 +398,8 @@ Os objetivos específicos deste trabalho são:
     \item Adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
     \item Definir um protocolo de comunicação baseado no MQTT, para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
     \item Desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada;
-    \item Simular o manejo sustentável de recursos híbridos em bancada por meio de um sistema embarcado que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega;
-    \item Integrar os sistemas de estimativa da lâmina e o sistema irrigador, e simular, em bancada, as regas calculadas para um dos pivôs estudados;
+    \item Simular o manejo sustentável de recursos hídricos em bancada por meio de um sistema embarcado que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega;
+    \item Integrar o sistema de estimativa da lâmina ao sistema embarcado e simular, em bancada, as regas calculadas para um dos pivôs estudados;
     \item Avaliar o sistema embarcado pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
@@ -409,7 +412,13 @@ Os objetivos específicos deste trabalho são:
 
 Este capítulo apresenta os conceitos em que o trabalho se apoia. Ele começa pela irrigação por pivô central e pelo cálculo da demanda de água da cultura segundo a FAO-56, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular. Em seguida, trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas usadas na avaliação. Por fim, apresenta os sistemas embarcados e o protocolo MQTT, base do sistema que executa a irrigação.
 
-\section{Irrigação por pivô central e manejo da irrigação}
+\section{Agricultura de precisão e manejo da irrigação}
+\label{sec:agricultura_precisao}
+
+% [REVISAR] frase de abertura nova da seção
+A agricultura de precisão ajusta o uso de insumos à variabilidade espacial e temporal da lavoura, combinando sensores, sistemas de informação, máquinas e gestão \cite{gebbers2010precision}. Na irrigação, isso significa aplicar a cada área a lâmina que a cultura demanda, o que envolve o sistema de irrigação, a demanda hídrica da cultura e a água armazenada no solo.
+
+\subsection{Irrigação por pivô central}
 \label{sec:irrigacao}
 
 A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade \cite{ana2019pivos}.
@@ -423,7 +432,7 @@ L_{bruta} = \frac{L_{liq}}{E_a}, \qquad V = \frac{L_{bruta} \cdot A}{1000}
 
 \noindent em que $E_a$ é uma fração entre 0 e 1 e $V$ é o volume (m$^3$) correspondente à lâmina bruta (mm) aplicada sobre a área $A$ (m$^2$). Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo, tratadas nas Seções~\ref{sec:et_kc} e \ref{sec:balanco}.
 
-\section{Evapotranspiração e coeficiente de cultura}
+\subsection{Evapotranspiração e coeficiente de cultura}
 \label{sec:et_kc}
 
 A evapotranspiração de referência (ETo) representa a demanda atmosférica sobre uma superfície hipotética de grama bem suprida de água. A FAO-56 a define pela equação de Penman-Monteith diária \cite{allen1998fao56}:
@@ -433,14 +442,16 @@ ETo = \frac{0{,}408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T + 273}\,u_2\,(e_s 
 \label{eq:eto}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura, sem restrição, hídrica é obtida por
+% [REVISAR] vírgulas corrigidas em "da cultura sem restrição hídrica"
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura sem restrição hídrica é obtida por
 
 \begin{equation}
 ETc = K_c \cdot ETo .
 \label{eq:etc}
 \end{equation}
 
-Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. Os valores tabelados de $K_{c,mid}$ (e de estágio final $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por (\cite{allen1998fao56}):
+Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. % [REVISAR] "e o do estágio final, $K_{c,end}$" e citação sem parênteses duplos
+Os valores tabelados de $K_{c,mid}$ (e o do estágio final, $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por \cite{allen1998fao56}:
 
 \begin{equation}
 K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\right]\left(\frac{h}{3}\right)^{0{,}3}
@@ -449,7 +460,7 @@ K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\
 
 \noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho e da temperatura máxima.
 
-\section{Balanço hídrico da zona radicular}
+\subsection{Balanço hídrico da zona radicular}
 \label{sec:balanco}
 
 A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) e a água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) são dadas por \cite{allen1998fao56}:
@@ -475,22 +486,25 @@ K_s = \frac{TAW - D_r}{(1 - p)\,TAW} .
 
 Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pela Equação~\ref{eq:lamina}.
 
-\section{Fundamentos de sensoriamento remoto}
+\section{Sensoriamento remoto}
 \label{sec:fund_sr}
 
 O sensoriamento remoto obtém informações sobre a superfície terrestre sem contato físico com ela, a partir do registro da radiação eletromagnética que a superfície reflete ou emite \cite{jensen2007remote}. Os sensores ópticos a bordo de satélites medem a radiação solar refletida em faixas do espectro chamadas bandas. A grandeza usada nas análises é a reflectância, razão entre a radiação refletida e a incidente, que após a correção dos efeitos da atmosfera é chamada reflectância de superfície. Os sensores termais registram a radiação emitida pela própria superfície, da qual se obtém a sua temperatura \cite{jensen2007remote}.
 
 Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o tamanho da área representada por cada pixel; a espectral, dada pelo número e pela largura das bandas; a temporal, que é o intervalo entre duas passagens sobre o mesmo local; e a radiométrica, que é a capacidade de distinguir níveis de intensidade da radiação \cite{jensen2007remote}. No acompanhamento de uma lavoura, a resolução espacial define se o talhão é observado por inteiro, e a temporal, com que frequência o crescimento da cultura é registrado.
 
+\subsection{Sistemas orbitais ópticos}
+\label{subsec:sistemas_opticos}
+
 A vegetação verde tem uma resposta espectral característica. As folhas absorvem a maior parte da radiação na faixa do vermelho, usada na fotossíntese, e refletem fortemente no infravermelho próximo (NIR, do inglês \textit{Near-Infrared}), ao passo que o solo exposto reflete de forma semelhante nas duas faixas. A diferença entre as duas bandas aumenta com a quantidade de vegetação verde \cite{tucker1979red}, e esse contraste é a base dos índices de vegetação tratados na Seção~\ref{sec:sr_vegetacao}.
 
 Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia (Seção~\ref{sec:sebal}).
 
-\section{Índices de vegetação e coeficiente de cultura}
+\subsection{Índices de vegetação e coeficiente de cultura}
 \label{sec:sr_vegetacao}
 
-Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O índice de vegetação por
-diferença normalizada (NDVI, do inglês Normalized Difference Vegetation Index) \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+% [REVISAR] NDVI sem nova definição por extenso, que já está na Introdução
+Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O NDVI \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
 
 \begin{equation}
 N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}}, \qquad f_c \approx N^{*2},
@@ -510,7 +524,7 @@ Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do
 
 Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\ref{sec:et_kc}), as datas dos estágios podem ser obtidas da série diária de $f_c$. Neste trabalho, o estágio inicial termina no dia em que $f_c$ ultrapassa 0,10 no ramo ascendente da curva, e o estágio intermediário começa no dia em que $f_c$ atinge a cobertura efetiva. O estágio final começa quando $f_c$ volta a ficar abaixo da cobertura efetiva no ramo descendente, e o ciclo termina quando $f_c$ cai abaixo de 0,10. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data é estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
 
-\section{Evapotranspiração real por balanço de energia}
+\subsection{Evapotranspiração real por balanço de energia}
 \label{sec:sebal}
 
 O SEBAL obtém o fluxo de calor latente ($LE$) como resíduo do balanço de energia da superfície \cite{bastiaanssen1998sebal}:
@@ -531,7 +545,7 @@ ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
 
 O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. Na versão usada neste trabalho, os dados meteorológicos vêm do ERA5-Land. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
 
-\section{Google Earth Engine e produtos de dados}
+\subsection{Google Earth Engine e produtos de dados}
 \label{sec:fontes_dados}
 
 O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens. Neste trabalho, as imagens do Sentinel-2 e do Landsat e os dados climáticos e de solo são acessados e processados no GEE.
@@ -540,7 +554,7 @@ Uma reanálise climática combina observações históricas com um modelo numér
 
 O SoilGrids 2.0 mapeia globalmente a textura do solo até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. A classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}) \cite{usda2017soilsurvey} permite usar as faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$ da FAO-56. Para as classes que a FAO-56 não tabela, usam-se as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}. O levantamento da ANA e da Embrapa delimita os pivôs centrais do país \cite{ana2019pivos}.
 
-\section{Métricas de avaliação}
+\subsection{Métricas de avaliação}
 \label{sec:avaliacao}
 
 A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). O RMSE, o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \cite{willmott1981validation}
@@ -570,6 +584,9 @@ Os sistemas embarcados têm características comuns que os distinguem dos comput
 
 Neste trabalho, o sistema embarcado é baseado no microcontrolador ESP8266, que reúne em um único chip um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados. O programa do microcontrolador, chamado firmware, fica em uma memória flash externa, de até 16~MB, ligada ao chip por uma interface serial. Ao ser ligado, o chip carrega o programa dessa memória, e um novo firmware pode ser gravado pela porta serial ou pela própria rede \cite{espressif2025esp8266}.
 
+\subsection{Entradas, saídas e modulação por largura de pulso}
+\label{subsec:gpio_pwm}
+
 O microcontrolador interage com o circuito externo pelas portas de entrada e saída de uso geral (GPIO, do inglês \textit{General Purpose Input/Output}), pinos que o programa configura como entrada ou saída digital. O ESP8266 tem 17 GPIO, que podem usar resistores internos de \textit{pull-up} ou \textit{pull-down} e assumir outras funções, como interfaces de comunicação serial. Algumas têm papel na inicialização: os níveis das GPIO0, GPIO2 e GPIO15 quando o chip é ligado definem o seu modo de inicialização \cite{espressif2025esp8266}.
 
 Em placas de desenvolvimento como a NodeMCU, o ESP8266 vem montado em um módulo com a antena, e a placa acrescenta a alimentação e a ligação ao computador pela porta USB, usada para gravar o firmware e ler a saída serial. As GPIO ficam disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}.
@@ -584,12 +601,18 @@ Em placas de desenvolvimento como a NodeMCU, o ESP8266 vem montado em um módulo
 
 Como as GPIO só assumem os níveis alto e baixo, um valor intermediário, como o brilho de um LED, é obtido por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}): a saída alterna entre os dois níveis em um período fixo, e a fração do período em nível alto, o ciclo de trabalho, define o valor médio entregue à carga. No ESP8266, a PWM é gerada por programa, a partir das interrupções de um temporizador, com frequência ajustável entre 100~Hz e 1~kHz \cite{espressif2025esp8266}.
 
-\section{Internet das coisas e o protocolo MQTT}
-\label{sec:mqtt}
+\section{Internet das Coisas}
+\label{sec:iot}
 
 A Internet das Coisas (IoT) designa a presença de objetos, como sensores, atuadores e dispositivos embarcados, capazes de interagir e cooperar entre si pela rede para atingir objetivos comuns \cite{atzori2010iot}. Seu princípio é que esses dispositivos troquem dados e atuem diretamente, sem intervenção humana, o que exige protocolos de comunicação adequados a equipamentos com pouca memória, capacidade de processamento e energia \cite{alfuqaha2015iot}.
 
+\subsection{Modelo de publicação e assinatura}
+\label{subsec:pubsub}
+
 No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtores de informação publicam mensagens associadas a um assunto, os consumidores declaram os assuntos de seu interesse, e um intermediário (\textit{broker}) entrega a cada assinante as mensagens correspondentes. As partes ficam desacopladas: no espaço, porque não precisam conhecer umas às outras; no tempo, porque não precisam estar ativas ao mesmo tempo; e na sincronização, porque o publicador não fica bloqueado à espera do consumidor \cite{eugster2003pubsub}.
+
+\subsection{Protocolo MQTT}
+\label{sec:mqtt}
 
 O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda \cite{oasis2014mqtt}. Por isso, é um dos protocolos de aplicação mais usados na IoT \cite{alfuqaha2015iot}. As mensagens são publicadas em tópicos, cadeias hierárquicas separadas por barras, como \texttt{irrigacao/bancada/ordem}, e os assinantes podem usar caracteres curinga para receber grupos de tópicos \cite{oasis2014mqtt}.
 
@@ -915,7 +938,7 @@ O protocolo usa três tópicos MQTT, um para cada mensagem, apresentados na Tabe
   \legend{Fonte: autoria própria.}
 \end{table}
 
-As mensagens são objetos JSON, com os campos da Tabela~\ref{tab:mensagens}. A prescrição leva a lâmina bruta, e não o volume, porque a conversão em volume é feita pela placa, com a área da bancada. O número da repetição e a posição da rega na safra formam a chave da rega, que associa a confirmação e o relatório à prescrição e permite reconhecer mensagens repetidas. A confirmação indica se a prescrição foi aceita ou rejeitada e, na rejeição, o motivo: JSON inválido, campo fora das regras ou placa ocupada com outra rega. O relatório traz a área da bancada, os volumes prescrito e aplicado e a duração da aplicação.
+As mensagens são objetos em notação de objetos JavaScript (JSON, do inglês \textit{JavaScript Object Notation}), com os campos da Tabela~\ref{tab:mensagens}. A prescrição leva a lâmina bruta, e não o volume, porque a conversão em volume é feita pela placa, com a área da bancada. O número da repetição e a posição da rega na safra formam a chave da rega, que associa a confirmação e o relatório à prescrição e permite reconhecer mensagens repetidas. A confirmação indica se a prescrição foi aceita ou rejeitada e, na rejeição, o motivo: JSON inválido, campo fora das regras ou placa ocupada com outra rega. O relatório traz a área da bancada, os volumes prescrito e aplicado e a duração da aplicação.
 
 \begin{table}[htb]
   \centering
