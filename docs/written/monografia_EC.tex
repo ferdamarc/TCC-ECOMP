@@ -109,6 +109,8 @@
 \setlength{\parindent}{1.25cm}
 % Controle do espaçamento entre um parágrafo e outro:
 \setlength{\parskip}{0.2cm}  % tente também \onelineskip
+% Não estica os espaços da página quando uma figura [H] passa para a seguinte
+\raggedbottom
 % ---
 
 % compila o indice
@@ -726,7 +728,7 @@ O sistema de estimativa calcula, para um pivô central, a data e a lâmina de ca
   \centering
   \caption{Fluxo do sistema de estimativa da lâmina}
   \label{fig:fluxo_estimativa}
-  \includegraphics[width=\textwidth]{figures/fluxo_sistema_estimativa.png}
+  \includegraphics[width=0.8\textwidth]{figures/fluxo_sistema_estimativa.png}
   \legend{Fonte: autoria própria.}
 \end{figure}
 
@@ -869,7 +871,7 @@ Do SoilGrids são extraídos os teores médios de areia, silte e argila no polí
   \centering
   \caption{Teores de areia, silte e argila ponderados pela espessura das camadas do SoilGrids}
   \label{fig:cod_solo}
-  \includegraphics[width=0.8\textwidth]{figures/extracao_soilgrids.png}
+  \includegraphics[width=0.64\textwidth]{figures/extracao_soilgrids.png}
   \legend{Fonte: autoria própria.}
 \end{figure}
 
