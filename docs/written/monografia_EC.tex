@@ -457,7 +457,7 @@ K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\
 \label{eq:kcmid}
 \end{equation}
 
-\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho e da temperatura máxima.
+\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho, temperatura até a qual o ar precisa ser resfriado para ficar saturado de vapor d'água, e da temperatura máxima \cite{allen1998fao56}.
 
 \subsection{Balanço hídrico da zona radicular}
 \label{sec:balanco}
@@ -469,21 +469,21 @@ TAW = 1000\,(\theta_{CC} - \theta_{PMP})\,Z_r, \qquad RAW = p \cdot TAW
 \label{eq:taw}
 \end{equation}
 
-\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8. A depleção da zona radicular ao fim do dia $i$ é ():
+\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8 \cite{allen1998fao56}. A depleção da zona radicular ao fim do dia $i$ é \cite{allen1998fao56}:
 
 \begin{equation}
 D_{r,i} = D_{r,i-1} - (P - RO)_i - I_i + ETc_{adj,i} + DP_i
 \label{eq:depl}
 \end{equation}
 
-\noindent em que $P$ é a precipitação, $RO$ o escoamento superficial, $I$ a irrigação líquida, $DP$ a percolação abaixo da zona radicular e $ETc_{adj} = K_s \cdot ETc$. Quando $D_r$ excede RAW, a transpiração é reduzida pelo coeficiente de estresse $K_s$, dado por ():
+\noindent em que $P$ é a precipitação, $RO$ o escoamento superficial, $I$ a irrigação líquida, $DP$ a percolação abaixo da zona radicular e $ETc_{adj} = K_s \cdot ETc$. Quando $D_r$ excede RAW, a transpiração é reduzida pelo coeficiente de estresse $K_s$, dado por \cite{allen1998fao56}:
 
 \begin{equation}
 K_s = \frac{TAW - D_r}{(1 - p)\,TAW} .
 \label{eq:ks}
 \end{equation}
 
-Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}.
+Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por completo e podem ser ignoradas no balanço. Após chuva ou irrigação intensas, o solo volta à capacidade de campo e o excedente percola, ou seja, a água que a zona radicular não consegue reter escoa para camadas mais profundas do solo, fora do alcance das raízes, e deixa de estar disponível para a cultura \cite{allen1998fao56}. No manejo sem estresse, irriga-se quando $D_r$ atinge RAW, e a lâmina líquida é a depleção a repor. Ela é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}.
 
 \section{Sensoriamento remoto}
 \label{sec:fund_sr}
@@ -502,14 +502,28 @@ Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multi
 \subsection{Índices de vegetação e coeficiente de cultura}
 \label{sec:sr_vegetacao}
 
-Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O NDVI \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O NDVI \cite{rouse1974ndvi,tucker1979red} é calculado por
 
 \begin{equation}
-N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}}, \qquad f_c \approx N^{*2},
+NDVI = \frac{NIR - Red}{NIR + Red} ,
+\label{eq:ndvi}
+\end{equation}
+
+\noindent em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+
+\begin{equation}
+N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}} ,
 \label{eq:nstar}
 \end{equation}
 
-\noindent com os extremos obtidos da própria imagem ou série, sendo $f_c$ ... Como transpiração e coeficiente de cultura ($K_c$) acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{pocas2020kcbvi}. O Kc escalonado é ():
+\noindent com os extremos obtidos da própria imagem ou série, e mostram que a fração do solo coberta pela vegetação, $f_c$, pode ser aproximada por
+
+\begin{equation}
+f_c \approx N^{*2} .
+\label{eq:fc}
+\end{equation}
+
+Como transpiração e coeficiente de cultura ($K_c$) acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{pocas2020kcbvi}. O Kc escalonado é ():
 
 \begin{equation}
 K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
