@@ -1,0 +1,40 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Publicação e assinatura no MQTT" id="mqtt_pubsub">
+    <mxGraphModel dx="1200" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="pub" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="Cliente publicador&amp;lt;br&amp;gt;(sensor de umidade)" vertex="1">
+          <mxGeometry x="20" y="140" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="broker" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" value="Intermediário&amp;lt;br&amp;gt;(&amp;lt;i&amp;gt;broker&amp;lt;/i&amp;gt;)" vertex="1">
+          <mxGeometry x="360" y="135" width="200" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="Cliente assinante A&amp;lt;br&amp;gt;assina &amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;fazenda/pivo1/umidade&amp;lt;/font&amp;gt;" vertex="1">
+          <mxGeometry x="700" y="30" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="Cliente assinante B&amp;lt;br&amp;gt;assina &amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;fazenda/+/umidade&amp;lt;/font&amp;gt;" vertex="1">
+          <mxGeometry x="700" y="145" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" value="Cliente assinante C&amp;lt;br&amp;gt;assina &amp;lt;font face=&amp;quot;Courier New&amp;quot;&amp;gt;fazenda/#&amp;lt;/font&amp;gt;" vertex="1">
+          <mxGeometry x="700" y="260" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" parent="1" edge="1" source="pub" target="broker" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;fontSize=11;" value="publica em fazenda/pivo1/umidade">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" parent="1" edge="1" source="broker" target="s1" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" parent="1" edge="1" source="broker" target="s2" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" parent="1" edge="1" source="broker" target="s3" style="endArrow=classic;html=1;rounded=0;strokeColor=#666666;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tcp" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=2;whiteSpace=wrap;" value="conexões TCP/IP abertas pelos clientes" vertex="1">
+          <mxGeometry x="300" y="250" width="320" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
