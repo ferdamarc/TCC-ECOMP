@@ -430,7 +430,7 @@ V = \frac{L_{bruta} \cdot A}{1000} .
 \label{eq:volume}
 \end{equation}
 
-\noindent Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo, tratadas nas Seções~\ref{sec:et_kc} e \ref{sec:balanco}.
+\noindent Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo.
 
 \subsection{Evapotranspiração e coeficiente de cultura}
 \label{sec:et_kc}
@@ -495,9 +495,9 @@ Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o
 \subsection{Sistemas orbitais ópticos}
 \label{subsec:sistemas_opticos}
 
-A vegetação verde tem uma resposta espectral característica. As folhas absorvem a maior parte da radiação na faixa do vermelho, usada na fotossíntese, e refletem fortemente no infravermelho próximo (NIR, do inglês \textit{Near-Infrared}), ao passo que o solo exposto reflete de forma semelhante nas duas faixas. A diferença entre as duas bandas aumenta com a quantidade de vegetação verde \cite{tucker1979red}, e esse contraste é a base dos índices de vegetação tratados na Seção~\ref{sec:sr_vegetacao}.
+A vegetação verde tem uma resposta espectral característica. As folhas absorvem a maior parte da radiação na faixa do vermelho, usada na fotossíntese, e refletem fortemente no infravermelho próximo (NIR, do inglês \textit{Near-Infrared}), ao passo que o solo exposto reflete de forma semelhante nas duas faixas. A diferença entre as duas bandas aumenta com a quantidade de vegetação verde \cite{tucker1979red}, e esse contraste é a base dos índices de vegetação.
 
-Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia (Seção~\ref{sec:sebal}).
+Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia.
 
 \subsection{Índices de vegetação e coeficiente de cultura}
 \label{sec:sr_vegetacao}
@@ -524,7 +524,6 @@ f_c \approx N^{*2} .
 \end{equation}
 
 Como transpiração e coeficiente de cultura ($K_c$) acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{pocas2020kcbvi}. O Kc escalonado é ():
-
 \begin{equation}
 K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 \label{eq:kcsr}
@@ -534,7 +533,7 @@ K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 
 Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
 
-Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\ref{sec:et_kc}), as datas dos estágios podem ser obtidas da série diária de $f_c$. Neste trabalho, o estágio inicial termina no dia em que $f_c$ ultrapassa 0,10 no ramo ascendente da curva, e o estágio intermediário começa no dia em que $f_c$ atinge a cobertura efetiva. O estágio final começa quando $f_c$ volta a ficar abaixo da cobertura efetiva no ramo descendente, e o ciclo termina quando $f_c$ cai abaixo de 0,10. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data é estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
+Como a FAO-56 define os estágios da cultura pela cobertura do solo, as datas dos estágios podem ser obtidas da série diária de $f_c$, pelos dias em que ela cruza os limiares de cobertura de cada estágio. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data pode ser estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
 
 \subsection{Evapotranspiração real por balanço de energia}
 \label{sec:sebal}
@@ -542,11 +541,18 @@ Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\re
 O SEBAL obtém o fluxo de calor latente ($LE$) como resíduo do balanço de energia da superfície \cite{bastiaanssen1998sebal}:
 
 \begin{equation}
-LE = R_n - G - H
+LE = R_n - G - H ,
 \label{eq:be}
 \end{equation}
 
-O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa $EF = LE/(R_n - G)$, suposta constante ao longo do dia:
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa, suposta constante ao longo do dia,
+
+\begin{equation}
+EF = \frac{LE}{R_n - G} ,
+\label{eq:ef}
+\end{equation}
+
+\noindent e do saldo de radiação diário:
 
 \begin{equation}
 ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
