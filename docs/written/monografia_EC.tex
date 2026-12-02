@@ -285,12 +285,11 @@ Irrigation accounts for about half of the water withdrawn in Brazil, and decidin
   \item[ECMWF] Centro Europeu de Previsões Meteorológicas a Médio Prazo (\textit{European Centre for Medium-Range Weather Forecasts})
   \item[EF] Fração Evaporativa (\textit{Evaporative Fraction})
   \item[Embrapa] Empresa Brasileira de Pesquisa Agropecuária
-  \item[ERA5-Land] Reanálise climática do ECMWF para superfícies continentais
   \item[ETa] Evapotranspiração Real (\textit{Actual Evapotranspiration})
   \item[ETc] Evapotranspiração da Cultura
-  \item[ETf] Fração de Evapotranspiração (ETa/ETo)
+  \item[ETf] Fração de Evapotranspiração
   \item[ETo] Evapotranspiração de Referência
-  \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization})
+  \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization of the United Nations})
   \item[GEE] \textit{Google Earth Engine}
   \item[GPIO] Entrada e Saída de Uso Geral (\textit{General Purpose Input/Output})
   \item[GPRS] Serviço Geral de Rádio por Pacotes (\textit{General Packet Radio Service})
@@ -301,7 +300,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil, and decidin
   \item[Ks] Coeficiente de Estresse Hídrico
   \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
-  \item[MATOPIBA] Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
+  \item[MATOPIBA]Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
   \item[MBE] Erro Médio de Viés (\textit{Mean Bias Error})
   \item[MQTT] Transporte de Telemetria por Enfileiramento de Mensagens (\textit{Message Queuing Telemetry Transport})
   \item[MSI] Instrumento Multiespectral (\textit{MultiSpectral Instrument})
@@ -314,16 +313,16 @@ Irrigation accounts for about half of the water withdrawn in Brazil, and decidin
   \item[RMSE] Raiz do Erro Quadrático Médio (\textit{Root Mean Square Error})
   \item[SEBAL] Algoritmo de Balanço de Energia da Superfície Terrestre (\textit{Surface Energy Balance Algorithm for Land})
   \item[SETMI] Interface de Modelagem Espacial da Evapotranspiração (\textit{Spatial EvapoTranspiration Modeling Interface})
-  \item[SIMETAW] \textit{Simulation of Evapo-Transpiration of Applied Water}
+  \item[SIMETAW] Simulação da Evapotranspiração de Água Aplicada (\textit{Simulation of Evapo-Transpiration of Applied Water})
   \item[SR] Sensoriamento Remoto
-  \item[SWAMP] \textit{Smart Water Management Platform}
+  \item[SWAMP] Plataforma Inteligente de Gerenciamento de Água (\textit{Smart Water Management Platform})
   \item[TAW] Água Total Disponível (\textit{Total Available Water})
   \item[TCP/IP] Protocolo de Controle de Transmissão/Protocolo de Internet (\textit{Transmission Control Protocol/Internet Protocol})
   \item[TIRS] Sensor Infravermelho Termal (\textit{Thermal Infrared Sensor})
   \item[UR] Umidade Relativa
   \item[USDA] Departamento de Agricultura dos Estados Unidos (\textit{United States Department of Agriculture})
   \item[VRI] Irrigação a Taxa Variável (\textit{Variable Rate Irrigation})
-  \item[webGIS] Sistemas de Informação Geográfica na Web (\textit{web-based Geographic Information Systems})
+  \item[webGIS] Sistema de Informação Geográfica Baseado na Web (\textit{web-based Geographic Information Systems})
 \end{siglas}
 % ---
 
@@ -350,26 +349,27 @@ A agricultura é o maior usuário de água do mundo e responde por mais de 70\% 
 
 A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares: estimar a necessidade de água da cultura e executar essa decisão no campo, aplicando a lâmina recomendada.
 
-Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal do Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
+Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal do Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
+
+A segunda capacidade, a execução da decisão, é tratada por um sistema embarcado. Um microcontrolador recebe pela rede a prescrição de irrigação calculada e aciona a aplicação da água, controlando o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real emulado por meio de diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}), cada um associado a um nível do volume prescrito, os quais variam de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
 
 Neste trabalho, a lâmina de irrigação é estimada apenas com dados orbitais e de reanálise climática gratuitos, sem sensores de campo na entrada do cálculo. Essa escolha dispensa a instalação, a calibração e a manutenção de equipamentos na lavoura, permite estudar safras passadas e possibilita avaliar a estimativa de forma independente, comparando a demanda calculada pelo Kc derivado do NDVI com a ETa do geeSEBAL, obtida por um princípio físico diferente.
 
-A segunda capacidade, a execução da decisão, é tratada por um sistema embarcado. Um microcontrolador recebe pela rede a prescrição de irrigação calculada e aciona a aplicação da água, controlando o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real com o atuador emulado: quatro diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}), cada um associado a um nível do volume prescrito, variam de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
 
 \section{Trabalhos Correlatos}
 \label{sec:trab_corr}
 
-Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na web (webGIS, do inglês \textit{web-based Geographic Information Systems}). \citeonline{vuolo2015advisory} descrevem serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
+Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na web (webGIS, do inglês \textit{web-based Geographic Information Systems}). Em \citeonline{vuolo2015advisory}, são descritos serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
 
-Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. \citeonline{french2023yuma} processaram no GEE séries de NDVI do Sentinel-2, derivaram delas os estágios de crescimento no formato da FAO-56 e estimaram, com coeficientes de cultura tabelados, a evapotranspiração diária da cultura (ETc) de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. \citeonline{rouault2025simetaw} substituíram o Kc fixo por cultura do modelo de balanço hídrico SIMETAW (do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Os dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
+Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. Em \citeonline{french2023yuma}, foi feito o processamento no GEE séries de NDVI do Sentinel-2, de onde foram derivados os estágios de crescimento no formato da FAO-56 e estimados, com coeficientes de cultura tabelados, a evapotranspiração diária da cultura (ETc) de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. Em \citeonline{rouault2025simetaw}, o Kc fixo por cultura foi substituído do modelo de balanço hídrico SIMETAW (do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Esses dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
 
-Para avaliar estimativas desse tipo sem medições de campo, \citeonline{goncalves2022geesebal} aplicaram o geeSEBAL, com Landsat e ERA5-Land, em cana-de-açúcar irrigada no Brasil. Contra torres de covariância turbulenta, a ETa diária apresentou raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}) de 0,46~mm/dia e coeficiente de determinação ($R^2$) de 0,97. Os autores também usaram essa ETa em um balanço hídrico para identificar períodos de estresse hídrico na safra. Esse resultado sustenta o uso do geeSEBAL como referência independente neste trabalho.
+Para avaliar estimativas desse tipo sem medições de campo, \citeonline{goncalves2022geesebal} o geeSEBAL foi aplicado, com Landsat e ERA5-Land, em cana-de-açúcar irrigada no Brasil. Contra torres de covariância turbulenta, a ETa diária apresentou raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}) de 0,46~mm/dia e coeficiente de determinação ($R^2$) de 0,97. Os autores também usaram essa ETa em um balanço hídrico para identificar períodos de estresse hídrico na safra.
 
-Indo além da estimativa, \citeonline{barker2018vri} levaram a prescrição obtida por satélite até a aplicação da água. Um modelo de evapotranspiração e balanço hídrico alimentado por imagens Landsat, implementado na interface de modelagem espacial da evapotranspiração (SETMI, do inglês \textit{Spatial EvapoTranspiration Modeling Interface}), gerou prescrições de irrigação a taxa variável (VRI, do inglês \textit{Variable Rate Irrigation}) para pivôs centrais com milho e soja em Nebraska, nos Estados Unidos. O tratamento guiado pelo modelo foi o que mais aplicou água em todos os casos, sem produtividade superior à dos demais tratamentos. Os autores atribuíram o excesso ao acúmulo de erros no balanço hídrico, provavelmente pela superestimativa da evaporação do solo, e recomendaram imagens sem nuvens mais frequentes e o uso de medições de umidade do solo. O estudo indica que, quando a prescrição é executada automaticamente, os erros da estimativa chegam diretamente ao campo, o que reforça a necessidade de avaliá-la de forma independente.
+Indo além da estimativa, em \citeonline{barker2018vri} a prescrição obtida por satélite foi levada até a aplicação da água. Um modelo de evapotranspiração e balanço hídrico alimentado por imagens Landsat, implementado na interface de modelagem espacial da evapotranspiração (SETMI, do inglês \textit{Spatial EvapoTranspiration Modeling Interface}), gerou prescrições de irrigação a taxa variável (VRI, do inglês \textit{Variable Rate Irrigation}) para pivôs centrais com milho e soja em Nebraska, nos Estados Unidos. O tratamento guiado pelo modelo foi o que mais aplicou água em todos os casos, sem produtividade superior à dos demais tratamentos. Os autores atribuíram o excesso ao acúmulo de erros no balanço hídrico, provavelmente pela superestimativa da evaporação do solo, e recomendaram imagens sem nuvens mais frequentes e o uso de medições de umidade do solo. O estudo indica que, quando a prescrição é executada automaticamente, os erros da estimativa chegam diretamente ao campo, o que reforça a necessidade de avaliá-la de forma independente.
 
-Na execução automática, os sistemas descritos a seguir partem de sensores instalados na lavoura. \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. \citeonline{kamienski2019swamp} apresentaram a plataforma SWAMP (do inglês \textit{Smart Water Management Platform}), de internet das coisas (IoT, do inglês \textit{Internet of Things}), avaliada em quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia), em um pivô central com irrigação a taxa variável que alterna soja e algodão. As leituras dos sensores chegam à plataforma por um intermediário (\textit{broker}) do protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}), e a análise de desempenho, feita com dados sintéticos de um simulador de sensores, mostrou que a plataforma atende os pilotos, mas exige configurações específicas para operar em maior escala. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
+Se tratando de métodos de irrigação automática, \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. Já em \citeonline{kamienski2019swamp}, foi apresentado a plataforma SWAMP (do inglês \textit{Smart Water Management Platform}), de Internet das Coisas (IoT, do inglês \textit{Internet of Things}), avaliada em quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia), em um pivô central com irrigação a taxa variável que alterna soja e algodão. As leituras dos sensores chegam à plataforma SWAMP por um intermediário (\textit{broker}) do protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}). A análise de desempenho, feita com dados sintéticos de um simulador de sensores, mostrou que a plataforma atende os pilotos, mas exige configurações específicas para operar em maior escala. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
 
-Em síntese, os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. Este trabalho une as duas abordagens: estima a lâmina apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume aplicado.
+Como observado nesses trabalhos, geralmente os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Por outro lado, os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. O trabalho atual une as duas abordagens: estima a lâmina de irrigação apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume de água aplicado.
 
 
 \section{Objetivos}
@@ -383,19 +383,21 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 \subsection{Objetivos Específicos}
 \label{subsec:objetivos_especificos}
 
+Os objetivos específicos deste trabalho são:
+
 \begin{itemize}
-    \item revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
-    \item selecionar pivôs centrais irrigados a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
-    \item obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
-    \item calcular a evapotranspiração de referência (ETo) a partir do ERA5-Land;
-    \item detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
-    \item calcular a ETc, o balanço hídrico da zona radicular, as lâminas líquida e bruta e o volume de irrigação;
-    \item adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
-    \item definir um protocolo de comunicação baseado no MQTT, com mensagens em notação de objetos JavaScript (JSON, do inglês \textit{JavaScript Object Notation}), para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
-    \item desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada e uma interface que permita substituí-la por um sensor de vazão real;
-    \item montar uma bancada em escala que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega em uma barra de quatro LEDs, cada um correspondente a 25\% do volume prescrito;
-    \item integrar os dois sistemas e executar na bancada, sob demanda, uma rega calculada para um dos pivôs estudados;
-    \item avaliar o sistema embarcado pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
+    \item Revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
+    \item Selecionar pivôs centrais irrigados a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
+    \item Obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
+    \item Calcular a evapotranspiração de referência (ETo) a partir do ERA5-Land;
+    \item Detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
+    \item Calcular a ETc, o balanço hídrico da zona radicular, as lâminas líquida e bruta e o volume de irrigação;
+    \item Adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
+    \item Definir um protocolo de comunicação baseado no MQTT, para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
+    \item Desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada;
+    \item Simular o manejo sustentável de recursos híbridos em bancada por meio de um sistema embarcado que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega;
+    \item Integrar os sistemas de estimativa da lâmina e o sistema irrigador, e simular, em bancada, as regas calculadas para um dos pivôs estudados;
+    \item Avaliar o sistema embarcado pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
 
@@ -410,9 +412,9 @@ Este capítulo apresenta os conceitos em que o trabalho se apoia. Ele começa pe
 \section{Irrigação por pivô central e manejo da irrigação}
 \label{sec:irrigacao}
 
-A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada \cite{ana2019pivos}. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares \cite{ana2019pivos}. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade \cite{ana2019pivos}.
+A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade \cite{ana2019pivos}.
 
-O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa \cite{allen1998fao56}. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
+O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
 \begin{equation}
 L_{bruta} = \frac{L_{liq}}{E_a}, \qquad V = \frac{L_{bruta} \cdot A}{1000}
@@ -431,40 +433,40 @@ ETo = \frac{0{,}408\,\Delta\,(R_n - G) + \gamma\,\frac{900}{T + 273}\,u_2\,(e_s 
 \label{eq:eto}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura sem restrição hídrica é obtida por
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo (nulo na escala diária), $T$ a temperatura média do ar, $u_2$ a velocidade do vento a 2~m, $e_s - e_a$ o déficit de pressão de vapor, $\Delta$ a declividade da curva de pressão de saturação e $\gamma$ a constante psicrométrica. A evapotranspiração da cultura, sem restrição, hídrica é obtida por
 
 \begin{equation}
 ETc = K_c \cdot ETo .
 \label{eq:etc}
 \end{equation}
 
-Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. Os valores tabelados de $K_{c,mid}$ (e de $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por
+Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais. Os valores tabelados de $K_{c,mid}$ (e de estágio final $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por (\cite{allen1998fao56}):
 
 \begin{equation}
 K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\right]\left(\frac{h}{3}\right)^{0{,}3}
 \label{eq:kcmid}
 \end{equation}
 
-\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho e da temperatura máxima \cite{allen1998fao56}.
+\noindent em que $h$ é a altura média da cultura e $UR_{min}$ pode ser obtida da temperatura do ponto de orvalho e da temperatura máxima.
 
 \section{Balanço hídrico da zona radicular}
 \label{sec:balanco}
 
-A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) e a água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) são dadas por \cite{allen1998fao56}
+A água total disponível na zona radicular (TAW, do inglês \textit{Total Available Water}) e a água facilmente disponível (RAW, do inglês \textit{Readily Available Water}) são dadas por \cite{allen1998fao56}:
 
 \begin{equation}
 TAW = 1000\,(\theta_{CC} - \theta_{PMP})\,Z_r, \qquad RAW = p \cdot TAW
 \label{eq:taw}
 \end{equation}
 
-\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8. A depleção da zona radicular ao fim do dia $i$ é
+\noindent em que $\theta_{CC}$ e $\theta_{PMP}$ são as umidades volumétricas na capacidade de campo e no ponto de murcha, $Z_r$ é a profundidade efetiva das raízes e $p$ é a fração de TAW que a cultura extrai sem estresse. O valor tabelado de $p$ é ajustado à demanda por $p = p_{Tab} + 0{,}04\,(5 - ETc)$, limitado ao intervalo 0,1--0,8. A depleção da zona radicular ao fim do dia $i$ é ():
 
 \begin{equation}
 D_{r,i} = D_{r,i-1} - (P - RO)_i - I_i + ETc_{adj,i} + DP_i
 \label{eq:depl}
 \end{equation}
 
-\noindent em que $P$ é a precipitação, $RO$ o escoamento superficial, $I$ a irrigação líquida, $DP$ a percolação abaixo da zona radicular e $ETc_{adj} = K_s \cdot ETc$. Quando $D_r$ excede RAW, a transpiração é reduzida pelo coeficiente de estresse
+\noindent em que $P$ é a precipitação, $RO$ o escoamento superficial, $I$ a irrigação líquida, $DP$ a percolação abaixo da zona radicular e $ETc_{adj} = K_s \cdot ETc$. Quando $D_r$ excede RAW, a transpiração é reduzida pelo coeficiente de estresse $K_s$, dado por ():
 
 \begin{equation}
 K_s = \frac{TAW - D_r}{(1 - p)\,TAW} .
@@ -487,14 +489,15 @@ Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multi
 \section{Índices de vegetação e coeficiente de cultura}
 \label{sec:sr_vegetacao}
 
-Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O NDVI \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+Os índices de vegetação combinam as reflectâncias no vermelho e no infravermelho próximo em um único valor relacionado à quantidade de vegetação verde. O índice de vegetação por
+diferença normalizada (NDVI, do inglês Normalized Difference Vegetation Index) \cite{rouse1974ndvi,tucker1979red} é calculado como $(NIR - Red)/(NIR + Red)$, em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
 
 \begin{equation}
 N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}}, \qquad f_c \approx N^{*2},
 \label{eq:nstar}
 \end{equation}
 
-\noindent com os extremos obtidos da própria imagem ou série \cite{carlson1997ndvi,gutman1998fvc}. Como transpiração e coeficiente de cultura acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{bausch1987kc,pocas2020kcbvi}. Neste trabalho, o Kc escalonado é
+\noindent com os extremos obtidos da própria imagem ou série, sendo $f_c$ ... Como transpiração e coeficiente de cultura ($K_c$) acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{pocas2020kcbvi}. O Kc escalonado é ():
 
 \begin{equation}
 K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
@@ -503,7 +506,7 @@ K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 
 \noindent que reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
 
-Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, este trabalho usa o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
+Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
 
 Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\ref{sec:et_kc}), as datas dos estágios podem ser obtidas da série diária de $f_c$. Neste trabalho, o estágio inicial termina no dia em que $f_c$ ultrapassa 0,10 no ramo ascendente da curva, e o estágio intermediário começa no dia em que $f_c$ atinge a cobertura efetiva. O estágio final começa quando $f_c$ volta a ficar abaixo da cobertura efetiva no ramo descendente, e o ciclo termina quando $f_c$ cai abaixo de 0,10. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data é estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}. A detecção de datas por cruzamento de limiares na curva sazonal de um índice de vegetação é prática consolidada \cite{white1997phenology,jonsson2004timesat}.
 
@@ -513,7 +516,7 @@ Como a FAO-56 define os estágios da cultura pela cobertura do solo (Seção~\re
 O SEBAL obtém o fluxo de calor latente ($LE$) como resíduo do balanço de energia da superfície \cite{bastiaanssen1998sebal}:
 
 \begin{equation}
-LE = R_n - G - H .
+LE = R_n - G - H
 \label{eq:be}
 \end{equation}
 
@@ -524,7 +527,9 @@ ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
 \label{eq:et24}
 \end{equation}
 
-\noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$). O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. Na versão usada neste trabalho, os dados meteorológicos vêm do ERA5-Land. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
+\noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$).
+
+O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. Na versão usada neste trabalho, os dados meteorológicos vêm do ERA5-Land. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
 
 \section{Google Earth Engine e produtos de dados}
 \label{sec:fontes_dados}
@@ -547,19 +552,19 @@ MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) .
 \label{eq:erros}
 \end{equation}
 
-O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência,
+O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência da seguinte forma ():
 
 \begin{equation}
 PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} ,
 \label{eq:pbias}
 \end{equation}
 
-\noindent aqui com o mesmo sinal do MBE. \citeonline{moriasi2007guidelines} usam a convenção oposta, em que valores positivos indicam subestimativa.
+\noindent com o mesmo sinal do MBE.
 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
 
-Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica, em geral sujeito a restrições de custo, energia e tempo de resposta \cite{marwedel2021embedded}. Seu núcleo costuma ser um microcontrolador, que reúne em um único circuito integrado processador, memória e periféricos de entrada e saída, e que interage com o ambiente por meio de sensores e atuadores \cite{marwedel2021embedded}.
+Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica, em geral sujeito a restrições de custo, energia e tempo de resposta. Seu núcleo costuma ser um microcontrolador, que reúne em um único circuito integrado processador, memória e periféricos de entrada e saída, e que interage com o ambiente por meio de sensores e atuadores \cite{marwedel2021embedded}.
 
 Os sistemas embarcados têm características comuns que os distinguem dos computadores de uso geral. Eles são dedicados a uma aplicação, precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, lendo grandezas físicas por meio de sensores e agindo sobre ele por meio de atuadores, no ritmo que o ambiente determina \cite{marwedel2021embedded}.
 
@@ -582,9 +587,9 @@ Como as GPIO só assumem os níveis alto e baixo, um valor intermediário, como 
 \section{Internet das coisas e o protocolo MQTT}
 \label{sec:mqtt}
 
-A internet das coisas (IoT) designa a presença de objetos, como sensores, atuadores e dispositivos embarcados, capazes de interagir e cooperar entre si pela rede para atingir objetivos comuns \cite{atzori2010iot}. Seu princípio é que esses dispositivos troquem dados e atuem diretamente, sem intervenção humana, o que exige protocolos de comunicação adequados a equipamentos com pouca memória, capacidade de processamento e energia \cite{alfuqaha2015iot}.
+A Internet das Coisas (IoT) designa a presença de objetos, como sensores, atuadores e dispositivos embarcados, capazes de interagir e cooperar entre si pela rede para atingir objetivos comuns \cite{atzori2010iot}. Seu princípio é que esses dispositivos troquem dados e atuem diretamente, sem intervenção humana, o que exige protocolos de comunicação adequados a equipamentos com pouca memória, capacidade de processamento e energia \cite{alfuqaha2015iot}.
 
-No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtores de informação publicam mensagens associadas a um assunto, os consumidores declaram os assuntos de seu interesse, e um intermediário (\textit{broker}) entrega a cada assinante as mensagens correspondentes. As partes ficam desacopladas no espaço, porque não precisam conhecer umas às outras; no tempo, porque não precisam estar ativas ao mesmo tempo; e na sincronização, porque o publicador não fica bloqueado à espera do consumidor \cite{eugster2003pubsub}.
+No modelo de publicação e assinatura (\textit{publish/subscribe}), os produtores de informação publicam mensagens associadas a um assunto, os consumidores declaram os assuntos de seu interesse, e um intermediário (\textit{broker}) entrega a cada assinante as mensagens correspondentes. As partes ficam desacopladas: no espaço, porque não precisam conhecer umas às outras; no tempo, porque não precisam estar ativas ao mesmo tempo; e na sincronização, porque o publicador não fica bloqueado à espera do consumidor \cite{eugster2003pubsub}.
 
 O MQTT é um protocolo leve de publicação e assinatura, executado sobre a pilha de protocolos de controle de transmissão e da internet (TCP/IP, do inglês \textit{Transmission Control Protocol/Internet Protocol}) e projetado para dispositivos com poucos recursos e redes de baixa largura de banda \cite{oasis2014mqtt}. Por isso, é um dos protocolos de aplicação mais usados na IoT \cite{alfuqaha2015iot}. As mensagens são publicadas em tópicos, cadeias hierárquicas separadas por barras, como \texttt{irrigacao/bancada/ordem}, e os assinantes podem usar caracteres curinga para receber grupos de tópicos \cite{oasis2014mqtt}.
 
