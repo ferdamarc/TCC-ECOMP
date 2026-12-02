@@ -414,7 +414,7 @@ A agricultura de precisão ajusta o uso de insumos à variabilidade espacial e t
 \subsection{Irrigação por pivô central}
 \label{sec:irrigacao}
 
-A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade \cite{ana2019pivos}.
+A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da ANA e da Embrapa, que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
 
 O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
@@ -497,7 +497,7 @@ Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o
 
 A vegetação verde tem uma resposta espectral característica. As folhas absorvem a maior parte da radiação na faixa do vermelho, usada na fotossíntese, e refletem fortemente no infravermelho próximo (NIR, do inglês \textit{Near-Infrared}), ao passo que o solo exposto reflete de forma semelhante nas duas faixas. A diferença entre as duas bandas aumenta com a quantidade de vegetação verde \cite{tucker1979red}, e esse contraste é a base dos índices de vegetação.
 
-Este trabalho usa dois sistemas ópticos de acesso gratuito. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia.
+Entre os sistemas ópticos de acesso gratuito estão o Sentinel-2 e o Landsat. O instrumento multiespectral (MSI, do inglês \textit{MultiSpectral Instrument}) dos satélites Sentinel-2 registra 13 bandas, com resolução espacial de 10, 20 ou 60~m conforme a banda, e os dois satélites da missão revisitam o mesmo local a cada cinco dias \cite{drusch2012sentinel2}. Os satélites Landsat 8 e 9 levam o imageador terrestre operacional (OLI, do inglês \textit{Operational Land Imager}), que registra as bandas refletidas, e o sensor infravermelho termal (TIRS, do inglês \textit{Thermal Infrared Sensor}). A coleção 2 do Landsat fornece a reflectância de superfície e a temperatura de brilho termal desses sensores \cite{crawford2023landsatc2}. A banda termal, ausente no Sentinel-2, é o que permite estimar a evapotranspiração por balanço de energia.
 
 \subsection{Índices de vegetação e coeficiente de cultura}
 \label{sec:sr_vegetacao}
@@ -523,7 +523,7 @@ f_c \approx N^{*2} .
 \label{eq:fc}
 \end{equation}
 
-Como transpiração e coeficiente de cultura ($K_c$) acompanham o crescimento da cultura e a cobertura do solo pela vegetação, a literatura relaciona linearmente índices de vegetação e Kc \cite{pocas2020kcbvi}. O Kc escalonado é ():
+Como a transpiração e o Kc acompanham o crescimento da cultura e a cobertura do solo pela vegetação, o Kc pode ser estimado a partir de índices de vegetação. \citeonline{bausch1987kc} propuseram uma transformação linear do NDVI que iguala os valores do índice no solo exposto e na cobertura efetiva aos coeficientes de cultura dessas duas condições, abordagem que a literatura posterior adotou e expandiu \cite{pocas2020kcbvi}. Escalonado pelo NDVI entre os valores tabelados da FAO-56, o Kc é \cite{bausch1987kc,pocas2020kcbvi}:
 \begin{equation}
 K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 \label{eq:kcsr}
@@ -561,28 +561,40 @@ ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
 
 \noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$).
 
-O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. Na versão usada neste trabalho, os dados meteorológicos vêm do ERA5-Land. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
+O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
 
 \subsection{Google Earth Engine e produtos de dados}
 \label{sec:fontes_dados}
 
-O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens. Neste trabalho, as imagens do Sentinel-2 e do Landsat e os dados climáticos e de solo são acessados e processados no GEE.
+O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens.
 
-Uma reanálise climática combina observações históricas com um modelo numérico de previsão do tempo, por meio de assimilação de dados, e produz um registro contínuo e consistente das condições da atmosfera e da superfície \cite{hersbach2020era5}. O ERA5-Land é o componente de superfície terrestre da quinta geração de reanálises do Centro Europeu de Previsões Meteorológicas a Médio Prazo (ECMWF, do inglês \textit{European Centre for Medium-Range Weather Forecasts}). Ele fornece dados horários desde 1950, com cerca de 9~km de resolução espacial \cite{munozsabater2021era5land}, e substitui neste trabalho as medições de uma estação meteorológica no cálculo da ETo.
+A plataforma é acessada pelo editor de código, um ambiente no navegador em que scripts em JavaScript são escritos e executados, com os resultados exibidos no mapa e no console, e por uma API para Python. O catálogo de dados descreve cada conjunto disponível, com a sua origem, as suas bandas, a sua resolução e o identificador usado para carregá-lo nos scripts \cite{gorelick2017gee}. A Figura~\ref{fig:gee} mostra o editor de código e o catálogo de dados.
 
-O SoilGrids 2.0 mapeia globalmente a textura do solo até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. A classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}) \cite{usda2017soilsurvey} permite usar as faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$ da FAO-56. Para as classes que a FAO-56 não tabela, usam-se as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}. O levantamento da ANA e da Embrapa delimita os pivôs centrais do país \cite{ana2019pivos}.
+\begin{figure}[htbp]
+  \centering
+  \caption{Interfaces do Google Earth Engine}
+  \label{fig:gee}
+  \includegraphics[width=\textwidth]{figures/gee_code.png}\\
+  (a) Editor de código\\[0.5em]
+  \includegraphics[width=\textwidth]{figures/gee_data_catalog.png}\\
+  (b) Catálogo de dados
+  \legend{Fonte: autoria própria.}
+\end{figure}
+
+Uma reanálise climática combina observações históricas com um modelo numérico de previsão do tempo, por meio de assimilação de dados, e produz um registro contínuo e consistente das condições da atmosfera e da superfície \cite{hersbach2020era5}. O ERA5-Land é o componente de superfície terrestre da quinta geração de reanálises do Centro Europeu de Previsões Meteorológicas a Médio Prazo (ECMWF, do inglês \textit{European Centre for Medium-Range Weather Forecasts}). Ele fornece dados horários desde 1950, com cerca de 9~km de resolução espacial \cite{munozsabater2021era5land}, e pode substituir as medições de uma estação meteorológica no cálculo da ETo.
+
+No balanço hídrico, a água disponível depende da textura do solo, que define as umidades na capacidade de campo e no ponto de murcha. O SoilGrids 2.0 fornece mapas globais dos teores de areia, silte e argila até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. Com esses teores, o solo pode ser enquadrado em uma classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}) \cite{usda2017soilsurvey}, para a qual a FAO-56 indica faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$. Para as classes que a FAO-56 não tabela, podem ser usadas as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}.
 
 \subsection{Métricas de avaliação}
 \label{sec:avaliacao}
 
 A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \cite{willmott1981validation}
 
-\begin{equation}
-RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2}, \qquad
-MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right|, \qquad
-MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) .
-\label{eq:erros}
-\end{equation}
+\begin{align}
+RMSE &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \label{eq:rmse} \\
+MAE &= \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:mae} \\
+MBE &= \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) . \label{eq:mbe}
+\end{align}
 
 O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência da seguinte forma ():
 
@@ -922,7 +934,7 @@ Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o
 
 São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
 
-A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelas Equações~\ref{eq:erros} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:rmse} a \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
 
 \begin{figure}[htb]
   \centering
@@ -1213,7 +1225,7 @@ A chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva
   \legend{Fonte: autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O pivô 79545 teve a melhor concordância, com o menor viés e o menor erro. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, de duas a quatro vezes o erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL, o que sugere que a diferença não se deve apenas ao erro da referência.
+A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, o MBE foi positivo, ou seja, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O pivô 79545 teve a melhor concordância, com o menor viés e o menor erro. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, de duas a quatro vezes o erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL, o que sugere que a diferença não se deve apenas ao erro da referência. O MAE, menos sensível aos erros grandes, ficou entre cerca de 0,6 e 1,5~mm/dia.
 
 \begin{table}[htb]
   \centering
