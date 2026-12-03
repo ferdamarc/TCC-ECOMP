@@ -3,7 +3,7 @@
   ndvi_<pivô>.png       NDVI observado (válido/descartado), série diária interpolada e estágios
   kc_<pivô>.png         Kc estimado pelo NDVI ao longo do ciclo
   balanco_<pivô>.png    depleção × RAW (painel superior); chuva e irrigação (inferior)
-  etc_eta.png           ETc × ETa geeSEBAL nas datas Landsat (linha 1:1)
+  etc_eta.png           ETc × ETa geeSEBAL nas passagens Landsat, por estágio (reta 1:1)
 
 Exemplo:
     python scripts/make_figures.py --config config/estudos/cristalina_2024.yaml
@@ -22,6 +22,8 @@ import matplotlib  # noqa: E402
 matplotlib.use("Agg")
 import matplotlib.dates as mdates  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+import pandas as pd  # noqa: E402
 
 from tcc_irrigation import extract, pipeline, settings  # noqa: E402
 
@@ -98,8 +100,8 @@ def fig_balance(pid, daily, out):
     top.invert_yaxis()   # depleção cresce para baixo: solo seca
     top.legend(loc="lower right", bbox_to_anchor=(1, 1), fontsize=7, ncol=3)
     top.set_title(f"Pivô {pid}", loc="left", fontsize=10)
-    bot.bar(daily.index, daily["irr_net"], width=1.0, color=SERIES[0], label="irrigação líquida")
-    bot.bar(daily.index, daily["p_ef"], width=1.0, color=SERIES[2], label="chuva efetiva")
+    bot.bar(daily.index, daily["irr_net"], width=1.0, color=SERIES[0], label="lâmina líquida de irrigação")
+    bot.bar(daily.index, daily["p_ef"], width=1.0, color=SERIES[2], label="chuva considerada no balanço")
     bot.set_ylabel("mm")
     bot.legend(loc="lower right", bbox_to_anchor=(1, 1), fontsize=7, ncol=2)
     _dates(bot)
@@ -107,17 +109,44 @@ def fig_balance(pid, daily, out):
     plt.close(fig)
 
 
-def fig_etc_eta(pairs, out):
-    fig, ax = plt.subplots(figsize=(4, 4))
-    ax.scatter(pairs["eta_geesebal"], pairs["etc"], s=28, color=SERIES[0], edgecolor="#fcfcfb",
-               linewidth=1, label="datas de passagem Landsat", zorder=3)
+# estágio -> (cor, marcador); a forma do marcador distingue os estágios também sem cor
+STAGE_STYLE = {"inicial": (SERIES[1], "o"), "desenvolvimento": (SERIES[2], "s"),
+               "intermediário": (SERIES[0], "^"), "final": (INK_2, "D")}
+
+
+def _stage_of(day, st):
+    if day < st.dev_start:
+        return "inicial"
+    if day < st.mid_start:
+        return "desenvolvimento"
+    if day < st.late_start:
+        return "intermediário"
+    return "final"
+
+
+def fig_etc_eta(pairs, dailies, out):
+    stage = pd.Series([_stage_of(d, dailies[str(pid)].attrs["stages"])
+                       for d, pid in zip(pairs.index, pairs["pivot_id"])], index=pairs.index)
+    fig, ax = plt.subplots(figsize=(2.8, 3.3))
     hi = float(pairs[["eta_geesebal", "etc"]].max().max()) * 1.05
-    ax.plot([0, hi], [0, hi], color=INK_2, lw=1, ls="--", label="1:1")
+    ax.plot([0, hi], [0, hi], color=INK_2, lw=1, ls="--")
+    # rótulo abaixo da reta, perto da origem, onde quase não há pares
+    ax.annotate("1:1 (ETc = ETa)", (0.08 * hi, 0.08 * hi), xytext=(2, -2), textcoords="offset points",
+                rotation=45, rotation_mode="anchor", ha="left", va="top", fontsize=7, color=INK_2)
+    handles = []
+    for name, (color, marker) in STAGE_STYLE.items():
+        sel = stage == name
+        ax.scatter(pairs["eta_geesebal"][sel], pairs["etc"][sel], s=24, color=color, marker=marker,
+                   edgecolor="#fcfcfb", linewidth=0.8, zorder=3)
+        # legenda igual nos três pivôs, mesmo sem passagem em algum estágio
+        handles.append(Line2D([], [], ls="", marker=marker, markersize=5, color=color, label=name))
     ax.set_xlim(0, hi)
     ax.set_ylim(0, hi)
+    ax.set_aspect("equal")
     ax.set_xlabel("ETa geeSEBAL (mm/dia)")
     ax.set_ylabel("ETc estimada (mm/dia)")
-    ax.legend(fontsize=7, loc="upper left")
+    ax.legend(handles=handles, fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2),
+              title="estágio na passagem do Landsat", title_fontsize=7, columnspacing=1, handletextpad=0.3)
     fig.savefig(out, bbox_inches="tight")
     plt.close(fig)
 
@@ -138,7 +167,7 @@ def main() -> None:
         fig_kc(pid, daily, out / f"kc_{pid}.png")
         fig_balance(pid, daily, out / f"balanco_{pid}.png")
     if not pairs.empty:
-        fig_etc_eta(pairs, out / "etc_eta.png")
+        fig_etc_eta(pairs, dailies, out / "etc_eta.png")
     print(f"figuras em {out}")
 
 
