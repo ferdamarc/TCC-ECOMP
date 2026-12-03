@@ -399,7 +399,7 @@ Os objetivos específicos deste trabalho são:
 \section{Organização do Trabalho}
 \label{sec:organizacao}
 
-O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{cap_fund_teorica} apresenta a fundamentação teórica: o manejo da irrigação segundo a FAO-56, o sensoriamento remoto aplicado à estimativa da demanda hídrica, os sistemas embarcados e a Internet das Coisas. O Capítulo~\ref{cap_revisao} revisa trabalhos sobre a estimativa da demanda por satélite e sobre a irrigação automatizada. O Capítulo~\ref{cap_desenvolvimento} descreve o desenvolvimento do sistema de estimativa da lâmina e do sistema embarcado. O Capítulo~\ref{cap_results} apresenta e discute os resultados dos dois sistemas, e o Capítulo~\ref{cap_conclusao} traz as conclusões, as limitações e os trabalhos futuros.
+O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{cap_fund_teorica} apresenta a fundamentação teórica: o manejo da irrigação segundo a FAO-56, o sensoriamento remoto aplicado à estimativa da demanda hídrica, os sistemas embarcados e a Internet das Coisas. O Capítulo~\ref{cap_revisao} revisa trabalhos sobre a estimativa da demanda por satélite e sobre a irrigação automatizada. O Capítulo~\ref{cap_desenvolvimento} descreve o desenvolvimento do sistema de estimativa da lâmina e do sistema IoT. O Capítulo~\ref{cap_results} apresenta e discute os resultados dos dois sistemas, e o Capítulo~\ref{cap_conclusao} traz as conclusões, as limitações e os trabalhos futuros.
 
 
 % --------------------------------------------------
@@ -714,7 +714,7 @@ Como observado nesses trabalhos, geralmente os serviços e modelos baseados em s
 \chapter{Desenvolvimento}
 \label{cap_desenvolvimento}
 
-Este capítulo descreve como foram desenvolvidos os dois sistemas que compõem o sistema de agricultura de precisão do trabalho. O sistema de estimativa calcula, a partir de dados orbitais e de reanálise climática, a data e a lâmina de cada rega de um pivô central e compara a estimativa com a ETa do geeSEBAL. O sistema embarcado recebe essa prescrição pela rede e executa a rega em uma bancada em escala, controlando o volume aplicado. Para cada sistema, são apresentadas a arquitetura e as etapas do processamento, assim como os materiais utilizados, e, para o sistema embarcado, também é mostrado o procedimento de teste.
+Este capítulo descreve como foram desenvolvidos os dois sistemas que compõem o sistema de agricultura de precisão do trabalho. O sistema de estimativa calcula, a partir de dados orbitais e de reanálise climática, a data e a lâmina de cada rega de um pivô central e compara a estimativa com a ETa do geeSEBAL. O sistema IoT envia essa prescrição pela rede a um sistema embarcado, que executa a rega em uma bancada em escala, controlando o volume aplicado. Para cada sistema, são apresentadas a arquitetura e as etapas do processamento, assim como os materiais utilizados, e, para o sistema IoT, também é mostrado o procedimento de teste.
 
 \section{Sistema de estimativa da lâmina}
 \label{sec:dev_estimativa}
@@ -736,7 +736,7 @@ O sistema de estimativa calcula, para um pivô central, a data e a lâmina de ca
 
 Na extração, o polígono do pivô, obtido do levantamento da ANA e da Embrapa, delimita a área sobre a qual o GEE calcula o NDVI de cada passagem do Sentinel-2, a ETa do geeSEBAL em cada passagem do Landsat 8 e 9, a textura do solo do SoilGrids e as variáveis climáticas diárias do ERA5-Land. Esses valores são gravados em arquivos locais, um conjunto por pivô, e a modelagem passa a ser executada sem novas consultas ao GEE.
 
-A modelagem segue o procedimento da FAO-56. A série de NDVI fornece os estágios fenológicos e o Kc, que, multiplicado pela ETo calculada com os dados do ERA5-Land, resulta na ETc. O balanço hídrico da zona radicular, com a água disponível obtida da textura do solo, determina a data e a lâmina de cada rega, gravadas em um arquivo por pivô que é a entrada do sistema embarcado. Por fim, a ETc diária do balanço é comparada com a ETa do geeSEBAL para validar a estimativa.
+A modelagem segue o procedimento da FAO-56. A série de NDVI fornece os estágios fenológicos e o Kc, que, multiplicado pela ETo calculada com os dados do ERA5-Land, resulta na ETc. O balanço hídrico da zona radicular, com a água disponível obtida da textura do solo, determina a data e a lâmina de cada rega, gravadas em um arquivo por pivô que é a entrada do sistema IoT. Por fim, a ETc diária do balanço é comparada com a ETa do geeSEBAL para validar a estimativa.
 
 As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A extração acessa o GEE pela sua interface para Python, a biblioteca \textit{earthengine-api}, na versão 1.7, e a modelagem usa as bibliotecas \textit{NumPy} e \textit{pandas} para os cálculos e as séries diárias.
 
@@ -901,7 +901,7 @@ A Figura~\ref{fig:cod_estagios} mostra a detecção dos estágios na série diá
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_pivot}, na Figura~\ref{fig:cod_kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
+O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_\allowbreak pivot}, na Figura~\ref{fig:cod_kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
 
 \begin{figure}[H]
   \centering
@@ -914,7 +914,7 @@ O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:
 \subsection{Evapotranspiração e balanço hídrico}
 \label{subsec:dev_est_balanco}
 
-A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_2m}, que converte o vento para 2~m, \texttt{rh\_min}, que calcula a $UR_{min}$, e \texttt{compute\_eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
+A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_\allowbreak 2m}, que converte o vento para 2~m, \texttt{rh\_\allowbreak min}, que calcula a $UR_{min}$, e \texttt{compute\_\allowbreak eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
 
 \begin{figure}[H]
   \centering
@@ -945,7 +945,7 @@ O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colh
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, dada pela Equação~\ref{eq:raw}, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_water\_balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
+A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, dada pela Equação~\ref{eq:raw}, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_\allowbreak water\_\allowbreak balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
 
 \begin{figure}[H]
   \centering
@@ -955,7 +955,7 @@ A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema embarcado.
+A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema IoT.
 
 \subsection{Validação com o geeSEBAL}
 \label{subsec:dev_est_validacao}
@@ -964,7 +964,7 @@ A ETc diária estimada pelo sistema, que representa a demanda de água da cultur
 
 Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou. A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada pixel. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do sensor TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 e mantém os mesmos pixels do original: claros ou de água, sem nuvem, sombra de nuvem ou neve. A Figura~\ref{fig:cod_geesebal} mostra essa adaptação para as imagens da coleção 2, que segue o guia do produto publicado pelo \citeonline{usgs2024c2l2}.
 
-Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de algumas horas e tomava, na janela anterior, a imagem mais próxima da passagem, mas, na posterior, a mais distante. A adaptação passa a tomar também a imagem posterior mais próxima, para que a interpolação use as duas horas que cercam a passagem e represente melhor as condições nesse instante.
+Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de 3 horas e, pela ordem usada na busca, tomava na janela anterior a imagem mais próxima da passagem, mas, na posterior, a mais distante, de modo que a interpolação era feita entre imagens separadas por 3 horas. A adaptação passa a tomar também a imagem posterior mais próxima, e a interpolação passa a usar as duas horas consecutivas que cercam a passagem. Como a temperatura, a umidade e a radiação não variam linearmente ao longo do dia, quanto menor o intervalo entre as imagens, mais a interpolação se aproxima das condições no instante da passagem.
 
 \begin{figure}[H]
   \centering
@@ -986,13 +986,15 @@ A comparação é feita em duas escalas. Na diária, cada passagem dentro do cic
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-\section{Sistema embarcado}
+\section{Sistema IoT}
 \label{sec:dev_embarcado}
+
+Nesta seção, são apresentados a arquitetura do sistema IoT, o protocolo de comunicação, o firmware da placa, a bancada e o procedimento de teste.
 
 \subsection{Arquitetura}
 \label{subsec:dev_arquitetura}
 
-O sistema de agricultura de precisão (Sistema IoT) tem três componentes, mostrados na Figura~\ref{fig:arquitetura}: o computador, que guarda as regas calculadas e envia a prescrição; o intermediário (\textit{broker}) MQTT, que entrega as mensagens; e o sistema embarcado com a placa NodeMCU que controla a aplicação da água e indica o andamento da rega. O sistema embarcado executa, em uma bancada em escala, a lâmina calculada pelo sistema de estimativa.
+O sistema IoT tem três componentes, mostrados na Figura~\ref{fig:arquitetura}: o computador, que guarda as regas calculadas e envia a prescrição; o intermediário (\textit{broker}) MQTT, que entrega as mensagens; e o sistema embarcado, formado pela placa NodeMCU, que controla a aplicação da água e indica o andamento da rega. O sistema embarcado executa, em uma bancada em escala, a lâmina calculada pelo sistema de estimativa.
 
 O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega, que contém a data e as lâminas líquida e bruta. No computador, um programa de envio escrito em Python 3.12, no Visual Studio Code, lê desse arquivo a lâmina bruta da rega escolhida e a publica como prescrição. O envio é feito sob demanda: o operador aciona o programa e indica qual rega do arquivo deve ser executada, e a lâmina enviada é sempre a calculada. O mesmo programa recebe a confirmação e o relatório da placa e registra cada evento da comunicação com o instante em que ocorreu, registro que serve de base para a avaliação do sistema.
 
@@ -1025,7 +1027,7 @@ O protocolo de comunicação usa três tópicos MQTT, um para cada mensagem, apr
 
 \begin{table}[htb]
   \centering
-  \caption{Tópicos MQTT do sistema embarcado}
+  \caption{Tópicos MQTT do sistema IoT}
   \label{tab:topicos}
   \begin{tabular}{lll}
     \hline
@@ -1043,7 +1045,7 @@ As mensagens são objetos em notação de objetos JavaScript (JSON, do inglês \
 
 \begin{table}[htb]
   \centering
-  \caption{Campos das mensagens do sistema embarcado}
+  \caption{Campos das mensagens do sistema IoT}
   \label{tab:mensagens}
   \begin{tabular}{lllll}
     \hline
@@ -1074,7 +1076,7 @@ Como a mesma prescrição pode chegar mais de uma vez, a placa decide pela chave
 \subsection{Firmware}
 \label{subsec:dev_firmware}
 
-O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão PlatformIO, sobre o \textit{framework} Arduino para o ESP8266, na versão 3.1.2. O PlatformIO compila o programa, grava-o na placa pela porta USB e fixa a versão de cada biblioteca usada: a \textit{PubSubClient} 2.8, cliente MQTT, e a \textit{ArduinoJson} 7.4.3, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas na Figura~\ref{fig:fw_setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e o conjunto de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
+O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão PlatformIO, sobre o \textit{framework} Arduino para o ESP8266, na versão 3.1.2. O PlatformIO compila o programa, grava-o na placa pela porta USB e fixa a versão de cada biblioteca usada: a \textit{PubSubClient} 2.8, cliente MQTT, e a \textit{ArduinoJson} 7.4.3, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas na Figura~\ref{fig:fw_setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e o conjunto de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_\allowbreak order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
 
 \begin{figure}[H]
   \centering
@@ -1084,7 +1086,7 @@ O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão Pl
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:volume} dá o volume diretamente em litros:
+A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_\allowbreak order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_\allowbreak irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:volume} dá o volume diretamente em litros:
 
 \begin{equation}
 V_p = L_{bruta} \cdot A_b
@@ -1095,7 +1097,7 @@ V_p = L_{bruta} \cdot A_b
 
 \begin{figure}[H]
   \centering
-  \caption{Tratamento da prescrição recebida (\texttt{on\_order})}
+  \caption{Tratamento da prescrição recebida (\texttt{on\_\allowbreak order})}
   \label{fig:fw_on_order}
   \includegraphics[width=0.8\textwidth]{figures/firmware_on_order.png}
   \legend{Fonte: Autoria própria.}
@@ -1103,24 +1105,24 @@ V_p = L_{bruta} \cdot A_b
 
 \begin{figure}[H]
   \centering
-  \caption{Início e fim da rega (\texttt{start\_irrigation} e \texttt{finish\_irrigation})}
+  \caption{Início e fim da rega (\texttt{start\_\allowbreak irrigation} e \texttt{finish\_\allowbreak irrigation})}
   \label{fig:fw_inicio_fim}
   \includegraphics[width=0.8\textwidth]{figures/firmware_inicio_fim_rega.png}
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A aplicação é controlada pelo volume acumulado na função \texttt{control\_step}, mostrada na Figura~\ref{fig:fw_controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
+A aplicação é controlada pelo volume acumulado na função \texttt{control\_\allowbreak step}, mostrada na Figura~\ref{fig:fw_controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
 
 \begin{equation}
 V_k = V_{k-1} + Q_k \cdot \Delta t_k
 \label{eq:volume_acumulado}
 \end{equation}
 
-A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
+A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_\allowbreak irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
 
 \begin{figure}[H]
   \centering
-  \caption{Passo de controle por volume acumulado (\texttt{control\_step})}
+  \caption{Passo de controle por volume acumulado (\texttt{control\_\allowbreak step})}
   \label{fig:fw_controle}
   \includegraphics[width=0.8\textwidth]{figures/firmware_passo_controle.png}
   \legend{Fonte: Autoria própria.}
@@ -1166,7 +1168,7 @@ Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2
 
 Antes de ser gravado na placa NodeMCU, o firmware recebe, em um arquivo de configuração mantido fora do controle de versão, o nome e a senha da rede Wi-Fi e o endereço, nessa rede, do computador em que roda o intermediário. Para um teste, o computador é conectado à rede configurada na placa, com o intermediário em execução. A placa informa pela porta serial cada conexão ao intermediário, cada prescrição recebida e o fim de cada rega, o que permite acompanhar o teste também pelo lado da placa.
 
-Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{run\_replay.py}, indicando o arquivo de regas do pivô, o número da rega e o número da repetição, como mostra a Figura~\ref{fig:cmd_envio}. Como a repetição faz parte da chave, a placa trata cada repetição como uma rega nova, e não como uma duplicata.
+Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{run\_\allowbreak replay.py}, indicando o arquivo de regas do pivô, o número da rega e o número da repetição, como mostra a Figura~\ref{fig:cmd_envio}. Como a repetição faz parte da chave, a placa trata cada repetição como uma rega nova, e não como uma duplicata.
 
 \begin{figure}[H]
   \centering
@@ -1176,7 +1178,7 @@ Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-O registro de cada repetição fica em um arquivo próprio, com um objeto JSON por linha: a primeira guarda os parâmetros do teste, e as seguintes, cada prescrição enviada e cada mensagem recebida. Os instantes são medidos pelo contador do computador, e o programa não sobrescreve um registro existente. Um segundo programa, \texttt{evaluate\_bench.py}, também em Python, com as bibliotecas \textit{pandas} e \textit{NumPy}, lê os registros e calcula, para cada repetição, três métricas: o erro de volume, diferença entre os volumes aplicado e prescrito, em mililitros e em porcentagem do volume prescrito; a duração da aplicação, comparada com a duração esperada, razão entre o volume prescrito e a vazão nominal; e a latência da confirmação, tempo de ida e volta entre o envio da prescrição e a chegada da confirmação. As repetições de cada rega são resumidas pela média, pelo desvio padrão amostral e pelo coeficiente de variação, razão entre o desvio padrão e a média, e pelas taxas de repetições confirmadas e concluídas, estas últimas com o relatório recebido. A Figura~\ref{fig:cmd_avaliacao} mostra a execução desse programa sobre os registros de uma rega.
+O registro de cada repetição fica em um arquivo próprio, com um objeto JSON por linha: a primeira guarda os parâmetros do teste, e as seguintes, cada prescrição enviada e cada mensagem recebida. Os instantes são medidos pelo contador do computador, e o programa não sobrescreve um registro existente. Um segundo programa, \texttt{evaluate\_\allowbreak bench.py}, também em Python, com as bibliotecas \textit{pandas} e \textit{NumPy}, lê os registros e calcula, para cada repetição, três métricas: o erro de volume, diferença entre os volumes aplicado e prescrito, em mililitros e em porcentagem do volume prescrito; a duração da aplicação, comparada com a duração esperada, razão entre o volume prescrito e a vazão nominal; e a latência da confirmação, tempo de ida e volta entre o envio da prescrição e a chegada da confirmação. As repetições de cada rega são resumidas pela média, pelo desvio padrão amostral e pelo coeficiente de variação, razão entre o desvio padrão e a média, e pelas taxas de repetições confirmadas e concluídas, estas últimas com o relatório recebido. A Figura~\ref{fig:cmd_avaliacao} mostra a execução desse programa sobre os registros de uma rega.
 
 \begin{figure}[H]
   \centering
@@ -1195,7 +1197,7 @@ A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede 
 \chapter{Resultados e Discussão}
 \label{cap_results}
 
-Este capítulo apresenta e discute os resultados dos dois sistemas projetados. Para o sistema de estimativa, são mostrados as fases da cultura detectadas, o balanço hídrico e as regas calculadas para os três pivôs e a comparação da ETc estimada com a ETa do geeSEBAL. Para o sistema embarcado, são exibidos os testes na bancada, com as regas executadas, o erro de volume, a duração das regas, a latência da confirmação e o comportamento da comunicação.
+Este capítulo apresenta e discute os resultados dos dois sistemas projetados. Para o sistema de estimativa, são mostrados as fases da cultura detectadas, o balanço hídrico e as regas calculadas para os três pivôs e a comparação da ETc estimada com a ETa do geeSEBAL. Para o sistema IoT, são exibidos os testes na bancada, com as regas executadas, o erro de volume, a duração das regas, a latência da confirmação e o comportamento da comunicação.
 
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
@@ -1219,7 +1221,7 @@ A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Fi
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-A duração das fases, porém, variou entre os pivôs, como pode ser visto na Figura~\cite{fig:}. No pivô 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou em torno de 1,20.
+A duração das fases, porém, variou entre os pivôs, como mostram a Tabela~\ref{tab:res_fases} e a Figura~\ref{fig:res_ndvi}. No pivô 93650, as fases ficaram próximas das da Tabela~\ref{tab:fases_milho}. Nos pivôs 32439 e 79545, a fase de desenvolvimento durou cerca de duas semanas, contra 35 a 50 dias na tabela, e a intermediária ficou mais longa. No 32439, as passagens registram uma subida rápida do NDVI. No 79545, as passagens descartadas por nuvens deixaram um intervalo sem observações durante o desenvolvimento, e a subida do NDVI nesse trecho vem da interpolação. As durações da FAO-56 são indicativas e podem variar de uma região para outra, com o clima, as condições de cultivo e a variedade. A fase inicial tem a mesma duração nos três pivôs porque o plantio é estimado a partir do fim dessa fase. Como o Kc acompanha a curva de NDVI observada, as datas das fases afetam apenas o crescimento das raízes e o período usado no ajuste do $K_{c,mid}$, que ficou em torno de 1,20.
 
 \begin{figure}[H]
   \centering
@@ -1260,7 +1262,7 @@ A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\r
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-Como pode ser visto na Figura~\cite{fig:}, a chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água calculado para o ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
+Como pode ser visto na Tabela~\ref{tab:res_balanco} e na Figura~\ref{fig:res_balanco}, a chuva definiu o número de regas. O ciclo do pivô 32439 quase não teve chuva e toda a ETc foi suprida pela irrigação, em 13 regas. O 93650 recebeu a maior parte da chuva no início do ciclo. Nessa fase, as raízes ainda são rasas e a zona radicular armazena pouca água, de modo que boa parte dessa chuva foi contada como percolação. O volume de água calculado para o ciclo ficou entre cerca de 480 mil e 810 mil metros cúbicos por pivô.
 
 \begin{figure}[H]
   \centering
@@ -1323,7 +1325,7 @@ De acordo com os resultados mostrados na [CITAR AQUI, SEJA TABELA OU FIGURA] dif
 
 No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545, como mostrado na [CITAR AQUI, SEJA TABELA OU FIGURA]. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
 
-\section{Sistema embarcado}
+\section{Sistema IoT}
 \label{sec:res_embarcado}
 
 A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na Tabela~\ref{tab:regas_bancada}, em três repetições por rega. Nos pivôs 32439 e 93650, foi usada a maior rega da safra, para verificar o sistema em regas mais longas.
