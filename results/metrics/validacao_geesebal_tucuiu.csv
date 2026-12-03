@@ -1,0 +1,2 @@
+escala,n,rmse,mae,mbe,r2,pbias,willmott_d
+diaria_datas_landsat,12,0.967,0.638,0.298,0.257,9.403,0.147
