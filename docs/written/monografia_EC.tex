@@ -1472,6 +1472,32 @@ O volume prescrito, calculado pela placa NodeMCU e informado no relatório, foi 
 
 Pode-se observar também, na Tabela~\ref{tab:repeticoes_bancada}, que a duração foi praticamente constante entre as repetições, com diferenças de no máximo 1~ms, e coincidiu com a esperada, mostrada na Tabela~\ref{tab:regas_bancada}, a menos do arredondamento ao passo de 100~ms. Já a latência da confirmação ficou entre cerca de 35 e 170~ms, valores baixos. Ela inclui a passagem da prescrição e da confirmação pela rede Wi-Fi e o tratamento da prescrição pela placa. Como o programa de envio e o intermediário rodam no mesmo computador, a rede sem fio é o único trecho da comunicação fora dele. Nesta aplicação, a latência não é um ponto crítico, já que mesmo o maior valor é desprezível diante da duração de uma rega, de alguns minutos. O essencial é a integridade da prescrição, que chegou à placa sem alteração em todas as repetições.
 
+Para verificar se os resultados se repetem, a bateria foi refeita dias depois, com as mesmas regas e três repetições por rega. A Tabela~\ref{tab:repeticoes_bancada_2} mostra os resultados dessa segunda bateria, em que as nove repetições foram novamente confirmadas na primeira tentativa e concluídas. Comparados aos da primeira bateria, na Tabela~\ref{tab:repeticoes_bancada}, os erros de volume e as durações foram praticamente os mesmos: o erro foi de cerca de 0,01\% no pivô 32439, nulo no 93650 e de cerca de 0,02\% no 79545, e a duração variou no máximo 1~ms entre as repetições. Já a latência da confirmação ficou entre cerca de 35 e 120~ms, dentro da faixa da primeira bateria. Esse comportamento é esperado, pois, depois de recebida a prescrição, o volume e a duração dependem apenas do controle na placa, enquanto a latência depende das condições da rede Wi-Fi a cada envio.
+
+\begin{table}[htb]
+  \centering
+  \caption{Resultados por repetição na bateria refeita}
+  \label{tab:repeticoes_bancada_2}
+  \begin{tabular}{ccccc}
+    \hline
+    Pivô & Repetição & Erro (\%) & Duração (s) & Latência (ms) \\
+    \hline
+    32439 & 1 & 0,0104 & 250,901 & 88 \\
+     & 2 & 0,0100 & 250,900 & 58 \\
+     & 3 & 0,0100 & 250,900 & 49 \\
+    \hline
+    93650 & 1 & 0,0000 & 457,800 & 122 \\
+     & 2 & 0,0000 & 457,800 & 119 \\
+     & 3 & 0,0000 & 457,800 & 34 \\
+    \hline
+    79545 & 1 & 0,0239 & 261,100 & 49 \\
+     & 2 & 0,0239 & 261,100 & 117 \\
+     & 3 & 0,0239 & 261,100 & 90 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: Autoria própria.}
+\end{table}
+
 Além das regas, foram verificados dois aspectos da comunicação: a reconexão da placa NodeMCU depois de uma queda da rede Wi-Fi e o comportamento do protocolo quando a placa não encontra o intermediário.
 
 Para verificar a reconexão da placa à rede Wi-Fi e ao intermediário MQTT, a rede foi desligada e religada duas vezes, com a placa conectada. Nas duas vezes, a placa voltou a se conectar sozinha, sem reinício. Na segunda, acompanhada pela saída serial, a placa ficou cerca de 1 minuto sem rede, voltou à rede antes do computador e passou a tentar a conexão com o intermediário a cada 5~s, refazendo-a poucos segundos depois de o computador, em que roda o intermediário, voltar à rede.
@@ -1489,7 +1515,7 @@ Este trabalho apresentou um sistema de agricultura de precisão que estima a lâ
 
 O sistema de estimativa foi avaliado em três pivôs com milho, na Bahia, em Goiás e em Minas Gerais. Os ciclos detectados nas séries de NDVI tiveram duração compatível com a da cultura, e as regas calculadas responderam ao solo e à chuva de cada pivô: o solo argiloso, com mais água disponível, levou a regas maiores e menos frequentes, e o ciclo quase sem chuva exigiu o maior número de regas. Para avaliar a estimativa sem medições de campo, o geeSEBAL foi adaptado à coleção 2 do Landsat, e a ETa resultante foi comparada com a ETc. A ETc ficou acima da ETa nos três pivôs, com viés de cerca de 9\% a 29\% nas datas das passagens, concentrado no estágio intermediário.
 
-O sistema IoT foi avaliado em uma bancada em escala, que executou uma rega calculada para cada um dos três pivôs, em três repetições. Todas as prescrições foram confirmadas na primeira tentativa e concluídas, a lâmina chegou à placa sem alteração, e o volume aplicado superou o prescrito em no máximo cerca de 0,02\%, diferença atribuída à discretização do controle. A confirmação chegou em menos de 0,2~s, e a placa voltou a se conectar sozinha depois das quedas da rede. Com isso, a cadeia completa da irrigação de precisão funcionou, da imagem de satélite à água aplicada na bancada.
+O sistema IoT foi avaliado em uma bancada em escala, que executou uma rega calculada para cada um dos três pivôs, em três repetições, e a bateria, refeita dias depois, teve os mesmos resultados. Todas as prescrições foram confirmadas na primeira tentativa e concluídas, a lâmina chegou à placa sem alteração, e o volume aplicado superou o prescrito em no máximo cerca de 0,02\%, diferença atribuída à discretização do controle. A confirmação chegou em menos de 0,2~s, e a placa voltou a se conectar sozinha depois das quedas da rede. Com isso, a cadeia completa da irrigação de precisão funcionou, da imagem de satélite à água aplicada na bancada.
 
 O principal benefício do trabalho é estimar a demanda de água sem sensores na lavoura. Os dados usados são gratuitos e podem ser obtidos para qualquer pivô do levantamento da ANA e da Embrapa, sem instalação, calibração ou manutenção de equipamentos, o que permite também estudar safras passadas. A comparação com a ETa do geeSEBAL, obtida por um princípio físico diferente, permite verificar a estimativa antes que ela chegue ao campo. Essa verificação é importante porque a lâmina calculada é executada sem ajuste e uma superestimativa da demanda se converte em água aplicada a mais. O sistema IoT, por sua vez, mostra que a prescrição pode ser executada com controle preciso do volume e com o registro de cada etapa da comunicação.
 
