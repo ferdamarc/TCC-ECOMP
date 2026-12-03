@@ -1,0 +1,2846 @@
+%% Gerado por scripts/make_appendix.py a partir do código do repositório. Não editar à mão.
+\lstdefinelanguage{JavaScript}{
+  keywords={var, let, const, function, return, if, else, for, while, new, true, false, null},
+  sensitive=true, comment=[l]{//}, morecomment=[s]{/*}{*/}, morestring=[b]', morestring=[b]"
+}
+\lstset{
+  basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries, commentstyle=\itshape,
+  numbers=left, numberstyle=\tiny, numbersep=6pt, frame=tb, framesep=4pt, xleftmargin=1.5em,
+  breaklines=true, postbreak=\mbox{$\hookrightarrow$\space}, columns=fixed, keepspaces=true,
+  showstringspaces=false, tabsize=4, extendedchars=true,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1 {Á}{{\'A}}1 {Ã}{{\~A}}1 {Ç}{{\c{C}}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {–}{{--}}1 {—}{{---}}1 {°}{{$^\circ$}}1 {²}{{$^2$}}1 {³}{{$^3$}}1 {µ}{{$\mu$}}1 {·}{{$\cdot$}}1 {×}{{$\times$}}1 {Δ}{{$\Delta$}}1 {Σ}{{$\Sigma$}}1 {θ}{{$\theta$}}1 {ρ}{{$\rho$}}1 {→}{{$\rightarrow$}}1 {−}{{$-$}}1 {≥}{{$\geq$}}1
+}
+
+\chapter{Código do sistema de estimativa da lâmina}
+\label{ap:codigo_estimativa}
+
+Este apêndice reúne o código do sistema de estimativa da lâmina, escrito em Python 3.12, com exceção da ferramenta de escolha dos pivôs, escrita em JavaScript no editor de código do GEE. Os módulos ficam no pacote \texttt{tcc\_irrigation}, e os programas, na pasta \texttt{scripts}. Os arquivos de configuração e de credenciais não são reproduzidos. O código também está disponível no repositório do trabalho \cite{marcelino2026tccecomp}.
+
+\section{Ferramenta de escolha dos pivôs}
+
+\begin{lstlisting}[language=JavaScript, title={\texttt{scripts/gee/escolher\_area.js}}]
+// Escolha da área de um novo estudo no Code Editor do Google Earth Engine
+// (code.earthengine.google.com): cole este arquivo, clique em Run e depois em um pivô do mapa.
+// Serve só para escolher; o estudo é calculado no Python (scripts/run_study.py). Os critérios
+// abaixo repetem os do config/config.yaml: se mudarem lá, atualize aqui.
+
+var CLOUD_SCORE_MIN = 0.60;      // sentinel2.cloud_score_min
+var MIN_VALID_FRACTION = 0.70;   // sentinel2.min_valid_fraction
+var ZR_MAX_CM = 120;             // crops.maize.zr_max_m
+// Círculo em volta do clique, dentro do pivô (os pivôs do estudo têm >= 50 ha, raio >= 400 m)
+var CLICK_RADIUS_M = 200;
+var SOILGRIDS_LAYERS = [[0, 5], [5, 15], [15, 30], [30, 60], [60, 100], [100, 200]];
+
+// Sentinel-2 SR com máscara Cloud Score+ e banda NDVI, como kc_ndvi.sentinel2_ndvi_collection
+function s2Collection(start, end) {
+  var csPlus = ee.ImageCollection('GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED');
+  return ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+    .filterDate(start, end)
+    .linkCollection(csPlus, ['cs_cdf'])
+    .map(function (img) {
+      var masked = img.updateMask(img.select('cs_cdf').gte(CLOUD_SCORE_MIN));
+      return masked.addBands(masked.normalizedDifference(['B8', 'B4']).rename('NDVI'));
+    });
+}
+
+// Média das camadas do SoilGrids ponderada pela espessura até ZR_MAX_CM, em %, como
+// soil.soilgrids_texture
+function soilgridsTexture(prop) {
+  var img = ee.Image('projects/soilgrids-isric/' + prop + '_mean');
+  var acc = null;
+  var total = 0;
+  SOILGRIDS_LAYERS.forEach(function (layer) {
+    var thick = Math.min(layer[1], ZR_MAX_CM) - layer[0];
+    if (thick > 0) {
+      var band = img.select(prop + '_' + layer[0] + '-' + layer[1] + 'cm_mean').multiply(thick);
+      acc = acc === null ? band : acc.add(band);
+      total += thick;
+    }
+  });
+  return acc.divide(total * 10).rename(prop);  // g/kg → %
+}
+
+var startBox = ui.Textbox({value: '2024-03-01'});
+var endBox = ui.Textbox({value: '2024-12-01'});
+var info = ui.Panel();
+var clickLayer = null;
+
+function drawLayers() {
+  var mosaic = s2Collection(startBox.getValue(), endBox.getValue()).median();
+  Map.layers().reset([
+    ui.Map.Layer(mosaic, {bands: ['B4', 'B3', 'B2'], min: 0, max: 3000}, 'Sentinel-2 (mediana da janela)'),
+    ui.Map.Layer(soilgridsTexture('clay'), {min: 10, max: 60, palette: ['f7e9c3', 'd08c3c', '7a3b0c']},
+                 'Argila até ' + ZR_MAX_CM + ' cm (%; 10 → 60)', false)
+  ]);
+  clickLayer = null;
+}
+
+function onClick(coords) {
+  var start = startBox.getValue();
+  var end = endBox.getValue();
+  var point = ee.Geometry.Point([coords.lon, coords.lat]);
+  var region = point.buffer(CLICK_RADIUS_M);
+  if (clickLayer !== null) {
+    Map.layers().remove(clickLayer);
+  }
+  clickLayer = ui.Map.Layer(region, {color: 'yellow'}, 'ponto escolhido');
+  Map.layers().add(clickLayer);
+
+  info.clear();
+  info.add(ui.Label('Para o estudo: lat, lon = ' + coords.lat.toFixed(5) + ', ' + coords.lon.toFixed(5) +
+                    ' | janela ' + start + ' a ' + end));
+
+  // Textura no pixel do ponto (250 m); o Python usa a média no polígono do pivô
+  var soilLabel = ui.Label('Solo: calculando...');
+  info.add(soilLabel);
+  ee.Image.cat(['clay', 'sand', 'silt'].map(soilgridsTexture))
+    .reduceRegion(ee.Reducer.first(), point, 250)
+    .evaluate(function (t) {
+      if (!t || t.clay === null) {
+        soilLabel.setValue('Solo: sem dado do SoilGrids neste ponto');
+        return;
+      }
+      soilLabel.setValue('Solo até ' + ZR_MAX_CM + ' cm: argila ' + t.clay.toFixed(0) + '%, areia ' +
+                         t.sand.toFixed(0) + '%, silte ' + t.silt.toFixed(0) + '%');
+    });
+
+  // Só passagens limpas: fração de pixels válidos no círculo >= MIN_VALID_FRACTION
+  var clean = s2Collection(start, end).filterBounds(region).map(function (img) {
+    var valid = img.select('NDVI').mask().reduceRegion(ee.Reducer.mean(), region, 10).get('NDVI');
+    return img.set('valid_frac', valid);
+  }).filter(ee.Filter.gte('valid_frac', MIN_VALID_FRACTION));
+  info.add(ui.Chart.image.series(clean.select('NDVI'), region, ee.Reducer.mean(), 10)
+    .setChartType('LineChart')
+    .setOptions({
+      title: 'NDVI nas passagens limpas',
+      vAxis: {title: 'NDVI', viewWindow: {min: 0, max: 1}},
+      legend: {position: 'none'},
+      pointSize: 4,
+      lineWidth: 1
+    }));
+}
+
+ui.root.insert(0, ui.Panel({
+  widgets: [
+    ui.Label('Escolha da área do estudo', {fontWeight: 'bold', fontSize: '16px'}),
+    ui.Label('Janela do estudo (início inclusivo, fim exclusivo):'),
+    startBox,
+    endBox,
+    ui.Button('Atualizar mosaico', drawLayers),
+    ui.Label('Clique dentro de um pivô. Envie a linha "Para o estudo" com a cultura.'),
+    info
+  ],
+  style: {width: '400px'}
+}));
+Map.setOptions('HYBRID');
+Map.style().set('cursor', 'crosshair');
+Map.onClick(onClick);
+Map.setCenter(-47.57, -16.42, 12);  // posição inicial: pivô 93650 (estudo cristalina_2024)
+drawLayers();
+\end{lstlisting}
+
+\section{Programas}
+
+\begin{lstlisting}[language=Python, title={\texttt{scripts/select\_pivots.py}}]
+"""Seleção dos pivôs de estudo.
+
+1. Baixa os pivôs do levantamento da ANA e da Embrapa dentro de `pivots.bbox`.
+2. Para uma amostra de candidatos, extrai no GEE a série de NDVI (Sentinel-2) da janela do
+   estudo e conta as passagens Landsat 8/9 com céu limpo sobre cada pivô.
+3. Grava uma tabela de triagem e as curvas de NDVI em data/interim/selecao/<estudo>/. A escolha
+   final é manual e vai para `pivots.ids` no config.yaml.
+
+A carga no GEE cresce com o número de candidatos; restringir o município não reduz o número
+de imagens quando os pivôs caem nas mesmas cenas.
+
+Exemplo:
+    python scripts/select_pivots.py --municipio "Luis Eduardo Magalhaes" --max-candidates 10
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+import unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import ee  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from tcc_irrigation import kc_ndvi, pivots, sebal, settings  # noqa: E402
+from tcc_irrigation.gee_auth import initialize_gee  # noqa: E402
+
+
+def normalize_name(name: str) -> str:
+    """Nome sem acentos e sem distinção de caixa, para comparar municípios digitados no terminal."""
+    return unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().casefold().strip()
+
+
+def ndvi_by_pivot(fc: ee.FeatureCollection, start: str, end: str, cfg: dict) -> pd.DataFrame:
+    col = kc_ndvi.sentinel2_ndvi_collection(fc.geometry(), start, end, cfg).select("NDVI")
+
+    def per_image(img):
+        stack = img.addBands(img.mask().rename("valid_frac"))
+        stats = stack.reduceRegions(fc, ee.Reducer.mean(), cfg["sentinel2"]["scale_m"])
+        return stats.map(lambda f: f.set("date", img.date().format("YYYY-MM-dd")))
+
+    feats = col.map(per_image).flatten().filter(ee.Filter.notNull(["NDVI"])).getInfo()["features"]
+    df = pd.DataFrame([f["properties"] for f in feats])
+    df["date"] = pd.to_datetime(df["date"])
+    return df.rename(columns={"NDVI": "ndvi"})[["pivot_id", "date", "ndvi", "valid_frac"]]
+
+
+def clear_landsat_by_pivot(fc: ee.FeatureCollection, start: str, end: str, cfg: dict) -> pd.DataFrame:
+    """Fração de céu limpo por pivô em uma cena por data de passagem (linhas WRS vizinhas se sobrepõem)."""
+    rows = []
+    for image_id in sebal.scene_per_date(fc.geometry(), start, end, cfg["landsat"]["max_cloud_cover"]):
+        rows += [{"pivot_id": pid, "image_id": image_id, "clear_frac": frac}
+                 for pid, frac in sebal.clear_fraction(image_id, fc).items()]
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--config", default=None)
+    p.add_argument("--max-candidates", type=int, default=30)
+    p.add_argument("--min-ha", type=float, default=50.0, help="área mínima do pivô (ha)")
+    p.add_argument("--municipio", default=None, help="restringe a um município do levantamento (acentos opcionais)")
+    p.add_argument("--seed", type=int, default=42)
+    args = p.parse_args()
+
+    cfg = settings.load_config(args.config)
+    out_dir = ROOT / "data" / "interim" / "selecao" / cfg["study"]["name"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    gj_path = settings.resolve_path(cfg["pivots"]["geojson"])
+    if not gj_path.exists():
+        print(f"baixando pivôs ANA/Embrapa em {cfg['pivots']['bbox']} ...")
+        pivots.save_geojson(pivots.fetch_pivots(tuple(cfg["pivots"]["bbox"])), gj_path)
+    candidates = pivots.load_pivots(gj_path)
+    props = pd.DataFrame([f["properties"] for f in candidates.values()])
+    props = props[props["HECTARES"] >= args.min_ha]
+    if args.municipio:
+        names = sorted(props["NM_MUNICIP"].unique())
+        props = props[props["NM_MUNICIP"].map(normalize_name) == normalize_name(args.municipio)]
+        if props.empty:
+            sys.exit(f"município {args.municipio!r} não encontrado no recorte; disponíveis: {names}")
+    sample = props.sample(min(args.max_candidates, len(props)), random_state=args.seed)
+    print(f"{len(candidates)} pivôs no recorte; {len(props)} com >= {args.min_ha} ha; "
+          f"triando {len(sample)}")
+
+    initialize_gee()
+    fc = ee.FeatureCollection([ee.Feature(ee.Geometry(candidates[i]["geometry"]), {"pivot_id": i})
+                               for i in sample["pivot_id"]])
+    start, end = cfg["study"]["start"], cfg["study"]["end"]
+    mvf = cfg["sentinel2"]["min_valid_fraction"]
+
+    ndvi = ndvi_by_pivot(fc, start, end, cfg)
+    ndvi.to_csv(out_dir / "ndvi_candidatos.csv", index=False)
+    landsat = clear_landsat_by_pivot(fc, start, end, cfg)
+    landsat.to_csv(out_dir / "landsat_candidatos.csv", index=False)
+
+    good = ndvi[ndvi["valid_frac"] >= mvf]
+    g = good.groupby("pivot_id")
+    table = pd.DataFrame({
+        "ndvi_min": g["ndvi"].min(),
+        "ndvi_max": g["ndvi"].max(),
+        "peak_date": g.apply(lambda d: d.loc[d["ndvi"].idxmax(), "date"].date(), include_groups=False),
+        "n_s2_valid": g.size(),
+    })
+    table["amplitude"] = table["ndvi_max"] - table["ndvi_min"]
+    table["n_landsat_clear"] = (landsat[landsat["clear_frac"] >= mvf].groupby("pivot_id").size()
+                                .reindex(table.index, fill_value=0))
+    table = table.join(sample.set_index("pivot_id")[["HECTARES", "NM_MUNICIP"]])
+    table = table.sort_values(["n_landsat_clear", "amplitude"], ascending=False)
+    table.to_csv(out_dir / "triagem_pivos.csv")
+    pd.set_option("display.width", 200)
+    print(table.round(3).to_string())
+    print(f"\nTabela e séries em {out_dir}. Escolha 3–5 pivôs com pico no inverno, amplitude alta e "
+          f">= 6 passagens Landsat limpas; preencha pivots.ids no config.yaml.")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{scripts/run\_study.py}}]
+"""Experimento completo: lâminas de irrigação por pivô e validação da ETc contra o geeSEBAL.
+
+Etapas:
+  --extract     extrai do GEE para o cache (NDVI, ERA5-Land, solo, geeSEBAL); sem a flag,
+                usa o cache existente em data/interim/<estudo>/
+  (sempre)      balanço hídrico local por pivô e métricas ETc × ETa geeSEBAL
+
+Exemplo:
+    python scripts/run_study.py --extract
+    python scripts/run_study.py            # reprocessa só a parte local
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import pandas as pd  # noqa: E402
+
+from tcc_irrigation import extract, metrics, pipeline, pivots, settings  # noqa: E402
+
+
+def sebal_metrics(pairs: pd.DataFrame, summary: pd.DataFrame) -> pd.DataFrame:
+    """Concordância ETc × ETa geeSEBAL: diária (datas Landsat, todos os pivôs) e total do ciclo por pivô."""
+    rows = [{"escala": "diaria_datas_landsat", **metrics.all_metrics(pairs["etc"], pairs["eta_geesebal"])}]
+    if summary["eta_geesebal"].notna().sum() > 1:
+        rows.append({"escala": "total_ciclo_por_pivo",
+                     **metrics.all_metrics(summary["etc"], summary["eta_geesebal"])})
+    return pd.DataFrame(rows)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--config", default=None)
+    p.add_argument("--extract", action="store_true", help="extrai do GEE antes de modelar")
+    p.add_argument("--no-geesebal", action="store_true", help="na extração, pula o geeSEBAL")
+    args = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+
+    cfg = settings.load_config(args.config)
+    ids = [str(i) for i in cfg["pivots"]["ids"]]
+    if not ids:
+        sys.exit("pivots.ids está vazio no config.yaml — rode scripts/select_pivots.py e escolha os pivôs")
+    name = cfg["study"]["name"]
+
+    if args.extract:
+        from tcc_irrigation.gee_auth import initialize_gee
+        initialize_gee()
+        features = pivots.load_pivots(settings.resolve_path(cfg["pivots"]["geojson"]), ids)
+        extract.extract_study(features, cfg, with_geesebal=not args.no_geesebal)
+
+    study = pipeline.load_study(extract.cache_dir(cfg), ids)
+    summary, dailies, pairs = pipeline.run_all(study, cfg)
+
+    metrics_dir = ROOT / "results" / "metrics"
+    proc_dir = ROOT / "data" / "processed" / name
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    proc_dir.mkdir(parents=True, exist_ok=True)
+    summary.round(3).to_csv(metrics_dir / f"resumo_{name}.csv", index=False)
+    for pid, daily in dailies.items():
+        daily.round(4).to_csv(proc_dir / f"{pid}_balanco.csv", index_label="date")
+        sched = daily.query("irr_net > 0")[["irr_net", "irr_gross"]]
+        sched.round(2).to_csv(proc_dir / f"{pid}_regas.csv", index_label="date")
+
+    pd.set_option("display.width", 220)
+    cols = ["pivot_id", "planting", "harvest", "etc", "p_ef", "irr_gross", "n_irrigations",
+            "deep_percolation", "stress_days", "volume_gross_m3"]
+    print(summary[cols].round(1).to_string(index=False))
+
+    if not pairs.empty:
+        pairs.round(3).to_csv(metrics_dir / f"pares_etc_eta_{name}.csv", index_label="date")
+        m = sebal_metrics(pairs, summary)
+        m.round(3).to_csv(metrics_dir / f"validacao_geesebal_{name}.csv", index=False)
+        print("\nETc × ETa geeSEBAL (referência: geeSEBAL × torre de fluxo, RMSE 0,46 mm/dia — "
+              "Gonçalves et al., 2022):")
+        print(m.round(2).to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{scripts/make\_figures.py}}]
+"""Figuras da monografia a partir do cache e dos resultados (sem GEE) -> results/figures/<estudo>/.
+
+  ndvi_<pivô>.png       NDVI observado (válido/descartado), série diária interpolada e estágios
+  kc_<pivô>.png         Kc estimado pelo NDVI ao longo do ciclo
+  balanco_<pivô>.png    depleção × RAW (painel superior); chuva e irrigação (inferior)
+  etc_eta.png           ETc × ETa geeSEBAL nas passagens Landsat, por estágio (reta 1:1)
+
+Exemplo:
+    python scripts/make_figures.py --config config/estudos/cristalina_2024.yaml
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import matplotlib  # noqa: E402
+
+matplotlib.use("Agg")
+import matplotlib.dates as mdates  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from tcc_irrigation import extract, pipeline, settings  # noqa: E402
+
+SERIES = ["#2a78d6", "#eb6834", "#1baf7a"]   # ordem fixa
+INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+
+plt.rcParams.update({
+    "figure.dpi": 150, "savefig.dpi": 300, "font.size": 9, "axes.edgecolor": GRID,
+    "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK_2, "text.color": INK,
+    "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
+    "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 2,
+    "legend.frameon": False, "figure.facecolor": "#fcfcfb", "axes.facecolor": "#fcfcfb",
+})
+
+
+def _dates(ax):
+    loc = mdates.AutoDateLocator()
+    ax.xaxis.set_major_locator(loc)
+    ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(loc))
+
+
+def _stage_lines(ax, stages):
+    names = [("plantio", stages.planting), ("desenv.", stages.dev_start), ("interm.", stages.mid_start),
+             ("final", stages.late_start), ("colheita", stages.harvest)]
+    prev_day, prev_y = None, 2
+    for label, day in names:
+        ax.axvline(day, color=INK_2, lw=0.8, ls=":")
+        # acima do eixo, para não cobrir os dados; estágio curto sobe uma linha para não sobrepor o anterior
+        y = 11 if prev_day is not None and (day - prev_day).days < 25 and prev_y == 2 else 2
+        ax.annotate(label, (day, 1), xycoords=("data", "axes fraction"), xytext=(0, y),
+                    textcoords="offset points", va="bottom", ha="center", fontsize=7, color=INK_2)
+        prev_day, prev_y = day, y
+
+
+def fig_ndvi(p, cfg, daily, out):
+    mvf = cfg["sentinel2"]["min_valid_fraction"]
+    obs = p.ndvi_obs
+    rec = pipeline.daily_ndvi(p, mvf)
+    fig, ax = plt.subplots(figsize=(6.5, 3))
+    ok = obs["valid_frac"] >= mvf
+    ax.plot(rec.index, rec, color=SERIES[0], label="NDVI diário (interpolação das passagens limpas)")
+    ax.scatter(obs.index[ok], obs["ndvi"][ok], s=18, color=SERIES[0], edgecolor="#fcfcfb",
+               linewidth=1, zorder=3, label="passagem válida")
+    ax.scatter(obs.index[~ok], obs["ndvi"][~ok], s=18, marker="x", color=INK_2, zorder=3,
+               label=f"descartada (fração válida < {mvf:.2f})")
+    _stage_lines(ax, daily.attrs["stages"])
+    _dates(ax)
+    ax.set_ylabel("NDVI")
+    ax.set_title(f"Pivô {p.pivot_id}", loc="left", fontsize=10, pad=22)
+    ax.legend(loc="lower center", fontsize=7, ncol=3, bbox_to_anchor=(0.5, -0.32))
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_kc(pid, daily, out):
+    fig, ax = plt.subplots(figsize=(6.5, 3))
+    ax.plot(daily.index, daily["kc"], color=SERIES[0], label="Kc estimado pelo NDVI")
+    _stage_lines(ax, daily.attrs["stages"])
+    _dates(ax)
+    ax.set_ylabel("Kc")
+    ax.set_title(f"Pivô {pid}", loc="left", fontsize=10, pad=22)
+    ax.legend(loc="lower center", fontsize=7, bbox_to_anchor=(0.5, -0.32))
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_balance(pid, daily, out):
+    fig, (top, bot) = plt.subplots(2, 1, figsize=(6.5, 4.5), sharex=True,
+                                   gridspec_kw={"height_ratios": [2, 1]})
+    top.plot(daily.index, daily["depletion"], color=SERIES[0], label="depleção D")
+    top.plot(daily.index, daily["raw"], color=SERIES[1], lw=1.5, ls="--", label="RAW = p·TAW")
+    top.plot(daily.index, daily["taw"], color=INK_2, lw=1, label="TAW")
+    top.set_ylabel("mm")
+    top.invert_yaxis()   # depleção cresce para baixo: solo seca
+    top.legend(loc="lower right", bbox_to_anchor=(1, 1), fontsize=7, ncol=3)
+    top.set_title(f"Pivô {pid}", loc="left", fontsize=10)
+    bot.bar(daily.index, daily["irr_net"], width=1.0, color=SERIES[0], label="lâmina líquida de irrigação")
+    bot.bar(daily.index, daily["p_ef"], width=1.0, color=SERIES[2], label="chuva considerada no balanço")
+    bot.set_ylabel("mm")
+    bot.legend(loc="lower right", bbox_to_anchor=(1, 1), fontsize=7, ncol=2)
+    _dates(bot)
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+
+
+# estágio -> (cor, marcador); a forma do marcador distingue os estágios também sem cor
+STAGE_STYLE = {"inicial": (SERIES[1], "o"), "desenvolvimento": (SERIES[2], "s"),
+               "intermediário": (SERIES[0], "^"), "final": (INK_2, "D")}
+
+
+def _stage_of(day, st):
+    if day < st.dev_start:
+        return "inicial"
+    if day < st.mid_start:
+        return "desenvolvimento"
+    if day < st.late_start:
+        return "intermediário"
+    return "final"
+
+
+def fig_etc_eta(pairs, dailies, out):
+    stage = pd.Series([_stage_of(d, dailies[str(pid)].attrs["stages"])
+                       for d, pid in zip(pairs.index, pairs["pivot_id"])], index=pairs.index)
+    fig, ax = plt.subplots(figsize=(2.8, 3.3))
+    hi = float(pairs[["eta_geesebal", "etc"]].max().max()) * 1.05
+    ax.plot([0, hi], [0, hi], color=INK_2, lw=1, ls="--")
+    # rótulo abaixo da reta, perto da origem, onde quase não há pares
+    ax.annotate("1:1 (ETc = ETa)", (0.08 * hi, 0.08 * hi), xytext=(2, -2), textcoords="offset points",
+                rotation=45, rotation_mode="anchor", ha="left", va="top", fontsize=7, color=INK_2)
+    handles = []
+    for name, (color, marker) in STAGE_STYLE.items():
+        sel = stage == name
+        ax.scatter(pairs["eta_geesebal"][sel], pairs["etc"][sel], s=24, color=color, marker=marker,
+                   edgecolor="#fcfcfb", linewidth=0.8, zorder=3)
+        # legenda igual nos três pivôs, mesmo sem passagem em algum estágio
+        handles.append(Line2D([], [], ls="", marker=marker, markersize=5, color=color, label=name))
+    ax.set_xlim(0, hi)
+    ax.set_ylim(0, hi)
+    ax.set_aspect("equal")
+    ax.set_xlabel("ETa geeSEBAL (mm/dia)")
+    ax.set_ylabel("ETc estimada (mm/dia)")
+    ax.legend(handles=handles, fontsize=7, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.2),
+              title="estágio na passagem do Landsat", title_fontsize=7, columnspacing=1, handletextpad=0.3)
+    fig.savefig(out, bbox_inches="tight")
+    plt.close(fig)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--config", default=None)
+    args = p.parse_args()
+    cfg = settings.load_config(args.config)
+    out = ROOT / "results" / "figures" / cfg["study"]["name"]
+    out.mkdir(parents=True, exist_ok=True)
+
+    ids = [str(i) for i in cfg["pivots"]["ids"]] or None
+    study = pipeline.load_study(extract.cache_dir(cfg), ids)
+    _, dailies, pairs = pipeline.run_all(study, cfg)
+    for pid, daily in dailies.items():
+        fig_ndvi(study[pid], cfg, daily, out / f"ndvi_{pid}.png")
+        fig_kc(pid, daily, out / f"kc_{pid}.png")
+        fig_balance(pid, daily, out / f"balanco_{pid}.png")
+    if not pairs.empty:
+        fig_etc_eta(pairs, dailies, out / "etc_eta.png")
+    print(f"figuras em {out}")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\section{Módulos}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/settings.py}}]
+"""Carrega credenciais (variáveis de ambiente) e parâmetros do estudo (config.yaml)."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+import yaml
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG_DIR = ROOT / "config"
+
+
+def load_env() -> None:
+    """Lê config/credentials.env e, depois, .env. Variáveis já definidas no ambiente vencem."""
+    for path in (CONFIG_DIR / "credentials.env", ROOT / ".env"):
+        if path.exists():
+            load_dotenv(path, override=False)
+
+
+def resolve_path(value: str | os.PathLike) -> Path:
+    """Caminhos relativos são resolvidos a partir da raiz do repositório."""
+    path = Path(value).expanduser()
+    return path if path.is_absolute() else ROOT / path
+
+
+def load_config(path: str | os.PathLike | None = None) -> dict:
+    """config.yaml; com `path` (arquivo de um estudo), os blocos desse arquivo substituem os de
+    mesmo nome, e os parâmetros do método continuam vindo só do config.yaml."""
+    with open(CONFIG_DIR / "config.yaml", encoding="utf-8") as f:
+        cfg = yaml.safe_load(f)
+    if path:
+        with open(resolve_path(path), encoding="utf-8") as f:
+            cfg.update(yaml.safe_load(f))
+    return cfg
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/gee\_auth.py}}]
+"""Inicialização do Earth Engine. Toda credencial vem de variáveis de ambiente."""
+from __future__ import annotations
+
+import os
+
+import ee
+
+from .settings import load_env, resolve_path
+
+
+def initialize_gee() -> None:
+    """Autentica no GEE usando (em ordem de precedência):
+
+    1. service account com chave inline  (GEE_SERVICE_ACCOUNT + GEE_PRIVATE_KEY_JSON)
+    2. service account com arquivo       (GEE_SERVICE_ACCOUNT + GEE_PRIVATE_KEY_FILE)
+    3. credencial do usuário salva por `earthengine authenticate`
+    """
+    load_env()
+    project = os.getenv("GEE_PROJECT")
+    if not project:
+        raise RuntimeError("GEE_PROJECT não definido. Configure config/credentials.env.")
+
+    account = os.getenv("GEE_SERVICE_ACCOUNT")
+    key_json = os.getenv("GEE_PRIVATE_KEY_JSON")
+    key_file = os.getenv("GEE_PRIVATE_KEY_FILE")
+
+    if account and key_json:
+        credentials = ee.ServiceAccountCredentials(account, key_data=key_json)
+    elif account and key_file:
+        path = resolve_path(key_file)
+        if not path.exists():
+            raise FileNotFoundError(f"Chave da service account não encontrada: {path}")
+        credentials = ee.ServiceAccountCredentials(account, key_file=str(path))
+    else:
+        credentials = "persistent"  # credencial do usuário; None faria o GEE não autenticar
+
+    try:
+        ee.Initialize(credentials, project=project)
+    except ee.EEException as exc:
+        if credentials == "persistent":
+            raise RuntimeError(
+                f"Falha ao inicializar o GEE com credencial de usuário no projeto {project!r}: {exc} "
+                "Confira GEE_PROJECT (é o ID do projeto, não o nome) e, se preciso, rode "
+                "`earthengine authenticate` ou configure uma service account."
+            ) from exc
+        raise
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/pivots.py}}]
+"""Pivôs centrais do levantamento da ANA e da Embrapa, baixados do serviço público do SNIRH."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import requests
+
+ANA_PIVOTS_URL = ("https://www.snirh.gov.br/arcgis/rest/services/SPR/"
+                  "Irrigada_por_Pivos_Mapiados/FeatureServer/0/query")
+CHUNK_SIZE = 200  # IDs por requisição; abaixo do maxRecordCount (1000) do serviço
+
+
+def fetch_pivots(bbox: tuple[float, float, float, float], timeout: int = 120) -> dict:
+    """Baixa como GeoJSON (EPSG:4326) os pivôs que intersectam bbox = (lon_min, lat_min, lon_max, lat_max).
+
+    O serviço não suporta paginação (supportsPagination = false): ignora resultOffset e sempre
+    devolve os mesmos 1000 registros. Por isso busca primeiro os IDs e depois as feições em lotes.
+    """
+    spatial = {
+        "geometry": ",".join(map(str, bbox)),
+        "geometryType": "esriGeometryEnvelope",
+        "inSR": 4326,
+        "spatialRel": "esriSpatialRelIntersects",
+    }
+    resp = requests.get(ANA_PIVOTS_URL, params={"where": "1=1", **spatial, "returnIdsOnly": "true", "f": "json"},
+                        timeout=timeout)
+    resp.raise_for_status()
+    ids = resp.json()["objectIds"] or []
+
+    features = []
+    for i in range(0, len(ids), CHUNK_SIZE):
+        chunk = ids[i:i + CHUNK_SIZE]
+        resp = requests.get(ANA_PIVOTS_URL, params={"objectIds": ",".join(map(str, chunk)), "outSR": 4326,
+                                                    "outFields": "*", "f": "geojson"}, timeout=timeout)
+        resp.raise_for_status()
+        page = resp.json().get("features", [])
+        if len(page) != len(chunk):
+            raise RuntimeError(f"serviço devolveu {len(page)} pivôs para {len(chunk)} IDs pedidos")
+        features.extend(page)
+    for f in features:
+        f["properties"]["pivot_id"] = str(f["properties"]["OBJECTID"])
+    return {"type": "FeatureCollection", "features": features}
+
+
+def save_geojson(fc: dict, path: str | Path) -> Path:
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(fc, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def load_pivots(path: str | Path, ids: list[str] | None = None) -> dict[str, dict]:
+    """{pivot_id: feição GeoJSON}, opcionalmente restrito a `ids`."""
+    fc = json.loads(Path(path).read_text(encoding="utf-8"))
+    out = {str(f["properties"]["pivot_id"]): f for f in fc["features"]}
+    if ids:
+        missing = set(map(str, ids)) - out.keys()
+        if missing:
+            raise KeyError(f"pivôs não encontrados em {path}: {sorted(missing)}")
+        out = {i: out[str(i)] for i in ids}
+    return out
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/extract.py}}]
+"""Extração no Google Earth Engine → cache em CSV/JSON por pivô.
+
+Toda a modelagem (balanço hídrico e validação) roda localmente sobre este
+cache, sem novas chamadas ao GEE. Estrutura: data/interim/<estudo>/<pivot_id>/
+  ndvi_obs.csv       estatísticas do NDVI por passagem Sentinel-2 (sem filtro de fração válida)
+  era5_daily.csv     meteorologia diária ERA5-Land no centroide do pivô
+  geesebal_eta.csv   ETa diária geeSEBAL por passagem Landsat 8/9
+  meta.json          área, coordenadas, elevação, textura do solo
+"""
+from __future__ import annotations
+
+import json
+import logging
+from datetime import date, timedelta
+from pathlib import Path
+
+import pandas as pd
+
+from . import kc_ndvi, sebal, soil, weather
+from .settings import ROOT
+
+log = logging.getLogger(__name__)
+
+NDVI_PAD_DAYS = 15  # busca NDVI além das bordas para interpolar as extremidades do período
+
+
+def _shift(day: str, days: int) -> str:
+    return (date.fromisoformat(day) + timedelta(days=days)).isoformat()
+
+
+def cache_dir(cfg: dict) -> Path:
+    return ROOT / "data" / "interim" / cfg["study"]["name"]
+
+
+def extract_pivot(pivot_id: str, feature: dict, cfg: dict, out_dir: Path) -> Path:
+    """NDVI, ERA5-Land, elevação e textura de um pivô."""
+    start, end = cfg["study"]["start"], cfg["study"]["end"]
+    crop = cfg["crops"][cfg["study"]["crop"]]
+    aoi = weather.aoi_from_feature(feature)
+    pdir = out_dir / str(pivot_id)
+    pdir.mkdir(parents=True, exist_ok=True)
+
+    obs = kc_ndvi.ndvi_time_series(aoi, _shift(start, -NDVI_PAD_DAYS), _shift(end, NDVI_PAD_DAYS), cfg)
+    obs.to_csv(pdir / "ndvi_obs.csv", index_label="date")
+
+    met = weather.era5_daily(aoi, start, end)
+    met.to_csv(pdir / "era5_daily.csv", index_label="date")
+
+    lon, lat = aoi.centroid(1).coordinates().getInfo()
+    texture = soil.soilgrids_texture(aoi, 100 * crop["zr_max_m"])
+    meta = {
+        "pivot_id": str(pivot_id),
+        "area_m2": aoi.area(1).getInfo(),
+        "lat": lat,
+        "lon": lon,
+        "elevation_m": weather.mean_elevation(aoi),
+        "soil_texture_pct": texture,
+        "usda_texture": soil.usda_texture_class(texture["sand"], texture["silt"], texture["clay"]),
+        "properties": feature.get("properties", {}),
+    }
+    (pdir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    return pdir
+
+
+def extract_geesebal(pivots: dict[str, dict], cfg: dict, out_dir: Path) -> pd.DataFrame:
+    """geeSEBAL nas cenas Landsat do período, para todos os pivôs de uma vez. Grava a cada cena e
+    retoma de onde parou: uma cena só é refeita se faltar no cache de algum pivô."""
+    geoms = {pid: weather.aoi_from_feature(f) for pid, f in pivots.items()}
+    paths = {pid: out_dir / str(pid) / "geesebal_eta.csv" for pid in pivots}
+    cached = [set(pd.read_csv(p)["image_id"]) if p.exists() else set() for p in paths.values()]
+
+    def save(rows: list[dict]) -> None:
+        for row in rows:
+            path = paths[row["pivot_id"]]
+            path.parent.mkdir(parents=True, exist_ok=True)
+            pd.DataFrame([row]).drop(columns="pivot_id").to_csv(path, mode="a", header=not path.exists(), index=False)
+
+    return sebal.eta_time_series(geoms, cfg["study"]["start"], cfg["study"]["end"],
+                                 cfg["landsat"]["max_cloud_cover"], cfg["sentinel2"]["min_valid_fraction"],
+                                 done=set.intersection(*cached), on_scene=save)
+
+
+def extract_study(pivots: dict[str, dict], cfg: dict, with_geesebal: bool = True) -> Path:
+    out_dir = cache_dir(cfg)
+    for pid, feature in pivots.items():
+        log.info("extraindo pivô %s", pid)
+        extract_pivot(pid, feature, cfg, out_dir)
+    if with_geesebal:
+        log.info("rodando geeSEBAL")
+        extract_geesebal(pivots, cfg, out_dir)
+    return out_dir
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/weather.py}}]
+"""Área de estudo, elevação e série meteorológica diária (ERA5-Land) para a ETo."""
+from __future__ import annotations
+
+import ee
+import numpy as np
+import pandas as pd
+
+from . import eto
+
+ERA5_DAILY = "ECMWF/ERA5_LAND/DAILY_AGGR"
+ERA5_SCALE_M = 11132
+ERA5_BANDS = [
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "dewpoint_temperature_2m",
+    "u_component_of_wind_10m",
+    "v_component_of_wind_10m",
+    "surface_solar_radiation_downwards_sum",
+    "total_precipitation_sum",
+]
+
+
+def aoi_from_feature(feature: dict) -> ee.Geometry:
+    """Geometria de uma feição GeoJSON (ex.: pivô do levantamento ANA)."""
+    return ee.Geometry(feature["geometry"])
+
+
+def mean_elevation(aoi: ee.Geometry) -> float:
+    """Elevação média (m) na AOI, via SRTM 30 m."""
+    value = (
+        ee.Image("USGS/SRTMGL1_003")
+        .reduceRegion(ee.Reducer.mean(), aoi, 30, maxPixels=1e9)
+        .get("elevation")
+        .getInfo()
+    )
+    return float(value)
+
+
+def era5_daily(aoi: ee.Geometry, start: str, end: str) -> pd.DataFrame:
+    """Meteorologia diária no centroide da AOI (pixel ERA5-Land de ~11 km).
+
+    Colunas: tmax, tmin (°C), td (°C), u10, v10 (m/s), rs (MJ m-2 dia-1), precip (mm).
+    """
+    point = aoi.centroid(1)
+
+    def extract(img):
+        vals = img.select(ERA5_BANDS).reduceRegion(ee.Reducer.first(), point, ERA5_SCALE_M)
+        return ee.Feature(None, vals).set("date", img.date().format("YYYY-MM-dd"))
+
+    col = ee.ImageCollection(ERA5_DAILY).filterDate(start, end)
+    feats = col.map(extract).getInfo()["features"]
+    if not feats:
+        raise RuntimeError(f"ERA5-Land sem dados entre {start} e {end} (latência de alguns dias).")
+    raw = pd.DataFrame([f["properties"] for f in feats])
+    raw["date"] = pd.to_datetime(raw["date"])
+    raw = raw.set_index("date").sort_index()
+
+    return pd.DataFrame({
+        "tmax": raw["temperature_2m_max"] - 273.15,
+        "tmin": raw["temperature_2m_min"] - 273.15,
+        "td": raw["dewpoint_temperature_2m"] - 273.15,
+        "u10": raw["u_component_of_wind_10m"],
+        "v10": raw["v_component_of_wind_10m"],
+        "rs": raw["surface_solar_radiation_downwards_sum"] / 1e6,
+        "precip": raw["total_precipitation_sum"] * 1000.0,
+    })
+
+
+def wind_2m(met: pd.DataFrame) -> pd.Series:
+    """Velocidade do vento a 2 m a partir das componentes u/v a 10 m."""
+    return pd.Series(eto.wind_10m_to_2m(np.hypot(met["u10"], met["v10"])), index=met.index, name="u2")
+
+
+def rh_min(met: pd.DataFrame) -> pd.Series:
+    """UR mínima diária (%)."""
+    return pd.Series(eto.rh_min_from_dewpoint(met["td"], met["tmax"]), index=met.index, name="rh_min")
+
+
+def compute_eto(met: pd.DataFrame, lat_deg: float, elevation_m: float) -> pd.Series:
+    """ETo diária (mm/dia) a partir do DataFrame retornado por `era5_daily`."""
+    values = eto.eto_fao56(
+        tmax_c=met["tmax"],
+        tmin_c=met["tmin"],
+        ea_kpa=eto.actual_vapour_pressure_from_dewpoint(met["td"]),
+        u2=wind_2m(met),
+        rs=met["rs"],
+        lat_deg=lat_deg,
+        doy=met.index.dayofyear,
+        elevation_m=elevation_m,
+    )
+    return pd.Series(values, index=met.index, name="eto")
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/soil.py}}]
+"""Propriedades hídricas do solo: textura do SoilGrids, classe textural USDA e θCC/θPMP."""
+from __future__ import annotations
+
+import ee
+
+# FAO-56: (θCC mín, θCC máx), (θPMP mín, θPMP máx) em m³/m³.
+# A tabela não cobre franco-argilo-arenoso, franco-argiloso e argilo-arenoso (ver HYBRAS_TABLE3).
+FAO56_TABLE19 = {
+    "sand":            ((0.07, 0.17), (0.02, 0.07)),
+    "loamy sand":      ((0.11, 0.19), (0.03, 0.10)),
+    "sandy loam":      ((0.18, 0.28), (0.06, 0.16)),
+    "loam":            ((0.20, 0.30), (0.07, 0.17)),
+    "silt loam":       ((0.22, 0.36), (0.09, 0.21)),
+    "silt":            ((0.28, 0.36), (0.12, 0.22)),
+    "silty clay loam": ((0.30, 0.37), (0.17, 0.24)),
+    "silty clay":      ((0.30, 0.42), (0.17, 0.29)),
+    "clay":            ((0.32, 0.40), (0.20, 0.24)),
+}
+
+# HYBRAS: (θCC, θPMP) médios de solos brasileiros em m³/m³, para as classes ausentes da FAO-56.
+HYBRAS_TABLE3 = {
+    "sandy clay loam": (0.22, 0.16),
+    "clay loam":       (0.35, 0.27),
+    "sandy clay":      (0.28, 0.20),
+}
+
+# Camadas do SoilGrids 2.0 (cm) usadas na média ponderada pela espessura
+SOILGRIDS_LAYERS = [(0, 5), (5, 15), (15, 30), (30, 60), (60, 100), (100, 200)]
+
+
+def usda_texture_class(sand: float, silt: float, clay: float) -> str:
+    """Classe textural do triângulo USDA; frações em %."""
+    total = sand + silt + clay
+    if abs(total - 100) > 1.0:
+        raise ValueError(f"areia + silte + argila = {total:.1f}% (esperado 100%)")
+    if silt + 1.5 * clay < 15:
+        return "sand"
+    if silt + 2 * clay < 30:
+        return "loamy sand"
+    if (7 <= clay < 20 and sand > 52) or (clay < 7 and silt < 50):
+        return "sandy loam"
+    if 7 <= clay < 27 and 28 <= silt < 50 and sand <= 52:
+        return "loam"
+    if (silt >= 50 and 12 <= clay < 27) or (50 <= silt < 80 and clay < 12):
+        return "silt loam"
+    if silt >= 80 and clay < 12:
+        return "silt"
+    if 20 <= clay < 35 and silt < 28 and sand > 45:
+        return "sandy clay loam"
+    if 27 <= clay < 40 and 20 < sand <= 45:
+        return "clay loam"
+    if 27 <= clay < 40 and sand <= 20:
+        return "silty clay loam"
+    if clay >= 35 and sand > 45:
+        return "sandy clay"
+    if clay >= 40 and silt >= 40:
+        return "silty clay"
+    return "clay"
+
+
+def fao56_soil_water(texture: str) -> dict:
+    """θCC e θPMP no ponto médio das faixas da FAO-56."""
+    if texture not in FAO56_TABLE19:
+        raise KeyError(
+            f"a FAO-56 Tab. 19 não cobre a classe '{texture}': informe theta_fc/theta_wp no "
+            "config a partir de uma fonte para solos brasileiros (ex.: HYBRAS, Ottoni et al., 2018)")
+    (fc_lo, fc_hi), (wp_lo, wp_hi) = FAO56_TABLE19[texture]
+    return {
+        "texture": texture,
+        "theta_fc": (fc_lo + fc_hi) / 2,
+        "theta_wp": (wp_lo + wp_hi) / 2,
+    }
+
+
+def soil_water_for_texture(texture: str) -> dict:
+    """θCC e θPMP da classe textural, pela FAO-56 ou, nas classes que ela não cobre, pelo HYBRAS."""
+    if texture in HYBRAS_TABLE3:
+        theta_fc, theta_wp = HYBRAS_TABLE3[texture]
+        return {"texture": texture, "theta_fc": theta_fc, "theta_wp": theta_wp}
+    return fao56_soil_water(texture)
+
+
+def soilgrids_texture(aoi: ee.Geometry, max_depth_cm: float) -> dict:
+    """Areia, silte e argila (%) médios na AOI, ponderados pela espessura das camadas do
+    SoilGrids 2.0 até max_depth_cm."""
+    weights = {}
+    for top, bottom in SOILGRIDS_LAYERS:
+        thick = min(bottom, max_depth_cm) - top
+        if thick > 0:
+            weights[f"{top}-{bottom}cm"] = thick
+    total = sum(weights.values())
+    out = {}
+    for prop in ("sand", "silt", "clay"):
+        img = ee.Image(f"projects/soilgrids-isric/{prop}_mean")
+        bands = [f"{prop}_{layer}_mean" for layer in weights]
+        means = img.select(bands).reduceRegion(ee.Reducer.mean(), aoi, 250).getInfo()
+        # g/kg → %
+        out[prop] = sum(means[b] * w for b, w in zip(bands, weights.values())) / total / 10
+    return out
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/kc\_ndvi.py}}]
+"""Kc a partir de NDVI (Sentinel-2): série temporal das cenas limpas, Kc escalonado e ajuste
+do Kc_mid ao clima local."""
+from __future__ import annotations
+
+import ee
+import numpy as np
+import pandas as pd
+
+
+def ndvi_scaled(ndvi, ndvi_soil: float, ndvi_veg: float):
+    """NDVI escalonado N* = (NDVI − NDVI_solo)/(NDVI_veg − NDVI_solo), limitado a [0, 1]."""
+    if ndvi_veg <= ndvi_soil:
+        raise ValueError("ndvi_veg deve ser maior que ndvi_soil")
+    n = (np.asarray(ndvi, dtype=float) - ndvi_soil) / (ndvi_veg - ndvi_soil)
+    return np.clip(n, 0.0, 1.0)
+
+
+def kc_scaled(ndvi, ndvi_soil: float, ndvi_veg: float, kc_ini: float, kc_mid: float):
+    """Kc = Kc_ini + (Kc_mid − Kc_ini)·N*."""
+    return kc_ini + (kc_mid - kc_ini) * ndvi_scaled(ndvi, ndvi_soil, ndvi_veg)
+
+
+def adjust_kc_for_climate(kc_tab: float, u2: float, rh_min: float, height_m: float) -> float:
+    """Ajusta o Kc_mid tabelado ao vento a 2 m e à UR mínima do local.
+
+    u2, RHmin e h são limitados à faixa de validade da equação antes do cálculo.
+    """
+    u2 = float(np.clip(u2, 1.0, 6.0))
+    rh_min = float(np.clip(rh_min, 20.0, 80.0))
+    h = float(np.clip(height_m, 0.1, 10.0))
+    return kc_tab + (0.04 * (u2 - 2) - 0.004 * (rh_min - 45)) * (h / 3) ** 0.3
+
+
+def interpolate_daily(obs: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
+    """Interpola linearmente observações esparsas (datas de passagem) para todos os dias.
+
+    Fora do intervalo observado, repete o valor mais próximo.
+    """
+    if obs.empty:
+        return pd.Series(np.nan, index=index)
+    s = obs.reindex(obs.index.union(index)).sort_index()
+    s = s.interpolate(method="time", limit_direction="both")
+    return s.reindex(index)
+
+
+# --------------------------------------------------------------------------- GEE
+
+def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> ee.ImageCollection:
+    """Sentinel-2 SR com máscara Cloud Score+ e banda NDVI. """
+    s2cfg = cfg["sentinel2"]
+    cs_plus = ee.ImageCollection(s2cfg["cloud_score_collection"])
+    band = s2cfg["cloud_score_band"]
+    threshold = s2cfg["cloud_score_min"]
+
+    def add_ndvi(img):
+        ndvi = img.normalizedDifference(["B8", "B4"]).rename("NDVI")
+        return img.addBands(ndvi)
+
+    return (
+        ee.ImageCollection(s2cfg["collection"])
+        .filterBounds(aoi)
+        .filterDate(start, end)
+        .linkCollection(cs_plus, [band])
+        .map(lambda img: img.updateMask(img.select(band).gte(threshold)))
+        .map(add_ndvi)
+    )
+
+
+def ndvi_time_series(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> pd.DataFrame:
+    """NDVI médio na AOI e fração de pixels válidos por data de passagem.
+
+    Colunas: ndvi, valid_frac.
+    """
+    scale = cfg["sentinel2"]["scale_m"]
+    col = sentinel2_ndvi_collection(aoi, start, end, cfg)
+
+    def stats(img):
+        ndvi = img.select("NDVI")
+        mean = ndvi.reduceRegion(ee.Reducer.mean(), aoi, scale, maxPixels=1e9).get("NDVI")
+        # fração de pixels válidos = média da máscara
+        valid = ndvi.mask().reduceRegion(ee.Reducer.mean(), aoi, scale, maxPixels=1e9).get("NDVI")
+        return ee.Feature(None, {"date": img.date().format("YYYY-MM-dd"), "ndvi": mean, "valid_frac": valid})
+
+    cols = ["ndvi", "valid_frac"]
+    feats = col.map(stats).filter(ee.Filter.notNull(["ndvi"])).getInfo()["features"]
+    rows = [f["properties"] for f in feats]
+    if not rows:
+        return pd.DataFrame(columns=cols, index=pd.DatetimeIndex([], name="date"))
+    df = pd.DataFrame(rows)
+    df["date"] = pd.to_datetime(df["date"])
+    # mais de uma cena no mesmo dia (tiles vizinhos): média
+    return df.groupby("date")[cols].mean()
+
+
+def filter_valid(obs: pd.DataFrame, min_valid_fraction: float) -> pd.DataFrame:
+    """Descarta passagens com fração de pixels válidos abaixo do mínimo."""
+    return obs[obs["valid_frac"] >= min_valid_fraction]
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/phenology.py}}]
+"""Datas dos estágios da cultura detectadas na série de NDVI.
+
+A fração de cobertura f_c vem do NDVI escalonado, e as datas são os cruzamentos dos limiares
+de f_c nos ramos ascendente e descendente da curva. O plantio, que não aparece no NDVI, é
+estimado recuando L_ini a partir do fim do estágio inicial.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from .kc_ndvi import ndvi_scaled
+
+
+@dataclass(frozen=True)
+class Stages:
+    planting: pd.Timestamp
+    dev_start: pd.Timestamp     # fim do estágio inicial
+    mid_start: pd.Timestamp     # cobertura efetiva
+    late_start: pd.Timestamp    # início da maturação
+    harvest: pd.Timestamp
+
+    def lengths(self) -> dict:
+        """Duração de cada estágio em dias (L_ini, L_dev, L_mid, L_late)."""
+        bounds = [self.planting, self.dev_start, self.mid_start, self.late_start, self.harvest]
+        names = ["ini", "dev", "mid", "late"]
+        return {n: (b - a).days for n, a, b in zip(names, bounds[:-1], bounds[1:])}
+
+
+def fc_from_ndvi(ndvi, ndvi_soil: float, ndvi_veg: float):
+    """Fração de cobertura do solo f_c = N*²."""
+    return ndvi_scaled(ndvi, ndvi_soil, ndvi_veg) ** 2
+
+
+def _first_crossing(values: np.ndarray, threshold: float, rising: bool) -> int | None:
+    above = values >= threshold
+    idx = np.flatnonzero(above if rising else ~above)
+    return int(idx[0]) if idx.size else None
+
+
+def detect_stages(ndvi: pd.Series, ndvi_soil: float, ndvi_veg: float, l_ini_days: int,
+                  fc_initial: float = 0.10, fc_full: float = 0.75) -> Stages:
+    """Detecta as datas dos estágios em uma série diária de NDVI.
+
+    """
+    fc = fc_from_ndvi(ndvi.to_numpy(dtype=float), ndvi_soil, ndvi_veg)
+    dates = ndvi.index
+    peak = int(np.nanargmax(fc))
+
+    rise = fc[: peak + 1]
+    i_dev = _first_crossing(rise, fc_initial, rising=True)
+    i_mid = _first_crossing(rise, fc_full, rising=True)
+    if i_dev is None or i_mid is None:
+        raise ValueError("a série não atinge a cobertura inicial/efetiva — verifique NDVI_solo/NDVI_veg")
+
+    fall = fc[peak:]
+    j_late = _first_crossing(fall, fc_full, rising=False)
+    j_end = _first_crossing(fall, fc_initial, rising=False)
+    i_late = peak + j_late if j_late is not None else len(fc) - 1
+    i_end = peak + j_end if j_end is not None else len(fc) - 1
+
+    dev_start = dates[i_dev]
+    return Stages(
+        planting=dev_start - pd.Timedelta(days=int(l_ini_days)),
+        dev_start=dev_start,
+        mid_start=dates[i_mid],
+        late_start=dates[max(i_late, i_mid)],
+        harvest=dates[max(i_end, i_late, i_mid)],
+    )
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/eto.py}}]
+"""Evapotranspiração de referência (ETo) pelo método de Penman-Monteith da FAO-56."""
+from __future__ import annotations
+
+import numpy as np
+
+GSC = 0.0820          # constante solar, MJ m-2 min-1
+SIGMA = 4.903e-9      # Stefan-Boltzmann, MJ K-4 m-2 dia-1
+ALBEDO_GRAMA = 0.23
+
+
+def sat_vapour_pressure(t_c):
+    """Pressão de saturação de vapor (kPa) a T (°C)."""
+    t_c = np.asarray(t_c, dtype=float)
+    return 0.6108 * np.exp(17.27 * t_c / (t_c + 237.3))
+
+
+def actual_vapour_pressure_from_dewpoint(td_c):
+    """Pressão real de vapor (kPa) a partir da temperatura do ponto de orvalho."""
+    return sat_vapour_pressure(td_c)
+
+
+def rh_min_from_dewpoint(td_c, tmax_c):
+    """UR mínima diária (%) a partir das temperaturas do ponto de orvalho e máxima (°C)."""
+    return 100 * sat_vapour_pressure(td_c) / sat_vapour_pressure(tmax_c)
+
+
+def wind_10m_to_2m(u10):
+    """Converte a velocidade do vento de 10 m para 2 m."""
+    return np.asarray(u10, dtype=float) * 4.87 / np.log(67.8 * 10 - 5.42)
+
+
+def pressure_from_elevation(z_m):
+    """Pressão atmosférica (kPa) a partir da elevação (m)."""
+    return 101.3 * ((293.0 - 0.0065 * np.asarray(z_m, dtype=float)) / 293.0) ** 5.26
+
+
+def extraterrestrial_radiation(lat_deg, doy):
+    """Radiação extraterrestre diária Ra (MJ m-2 dia-1)."""
+    phi = np.deg2rad(lat_deg)
+    doy = np.asarray(doy, dtype=float)
+    dr = 1 + 0.033 * np.cos(2 * np.pi / 365 * doy)
+    delta = 0.409 * np.sin(2 * np.pi / 365 * doy - 1.39)
+    ws = np.arccos(np.clip(-np.tan(phi) * np.tan(delta), -1.0, 1.0))
+    return (24 * 60 / np.pi) * GSC * dr * (
+        ws * np.sin(phi) * np.sin(delta) + np.cos(phi) * np.cos(delta) * np.sin(ws)
+    )
+
+
+def eto_fao56(tmax_c, tmin_c, ea_kpa, u2, rs, lat_deg, doy, elevation_m):
+    """ETo diária (mm/dia) por Penman-Monteith, com fluxo de calor no solo nulo.
+
+    tmax_c, tmin_c : temperatura máx/mín do ar a 2 m (°C)
+    ea_kpa         : pressão real de vapor (kPa)
+    u2             : velocidade do vento a 2 m (m/s)
+    rs             : radiação solar incidente (MJ m-2 dia-1)
+    """
+    tmax_c, tmin_c, ea_kpa, u2, rs = (
+        np.asarray(v, dtype=float) for v in (tmax_c, tmin_c, ea_kpa, u2, rs)
+    )
+    tmean = (tmax_c + tmin_c) / 2
+    pressure = pressure_from_elevation(elevation_m)
+    gamma = 0.000665 * pressure
+    delta = 4098 * sat_vapour_pressure(tmean) / (tmean + 237.3) ** 2
+
+    es = (sat_vapour_pressure(tmax_c) + sat_vapour_pressure(tmin_c)) / 2
+
+    ra = extraterrestrial_radiation(lat_deg, doy)
+    rso = (0.75 + 2e-5 * elevation_m) * ra
+    rs_rso = np.clip(rs / np.where(rso > 0, rso, np.nan), 0.3, 1.0)
+    rns = (1 - ALBEDO_GRAMA) * rs
+    rnl = SIGMA * ((tmax_c + 273.16) ** 4 + (tmin_c + 273.16) ** 4) / 2 * (
+        0.34 - 0.14 * np.sqrt(ea_kpa)
+    ) * (1.35 * rs_rso - 0.35)
+    rn = rns - rnl
+
+    num = 0.408 * delta * rn + gamma * 900 / (tmean + 273) * u2 * (es - ea_kpa)
+    den = delta + gamma * (1 + 0.34 * u2)
+    return np.maximum(num / den, 0.0)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/water\_balance.py}}]
+"""Balanço hídrico diário da zona radicular e lâminas líquida e bruta."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .phenology import Stages
+
+POLICIES = ("optimal", "none")
+
+
+def effective_precipitation(precip_mm, eto_mm, ignore_ratio: float = 0.2):
+    """Chuva que entra no balanço: sem escoamento superficial, ignorando a chuva < ignore_ratio·ETo."""
+    p = np.asarray(precip_mm, dtype=float)
+    return np.where(p >= ignore_ratio * np.asarray(eto_mm, dtype=float), p, 0.0)
+
+
+def depletion_fraction(p_tab: float, etc_mm):
+    """p tabelado ajustado à ETc do dia."""
+    return np.clip(p_tab + 0.04 * (5 - np.asarray(etc_mm, dtype=float)), 0.1, 0.8)
+
+
+def total_available_water(theta_fc: float, theta_wp: float, zr_m):
+    """TAW = 1000(θCC − θPMP)·Zr (mm)."""
+    if theta_fc <= theta_wp:
+        raise ValueError("theta_fc deve ser maior que theta_wp")
+    return 1000 * (theta_fc - theta_wp) * np.asarray(zr_m, dtype=float)
+
+
+def root_depth(index: pd.DatetimeIndex, stages: Stages, zr_ini: float, zr_max: float) -> pd.Series:
+    """Zr crescendo linearmente do plantio até a cobertura efetiva e constante depois."""
+    x = (index - stages.planting).days.to_numpy(dtype=float)
+    x_full = max((stages.mid_start - stages.planting).days, 1)
+    return pd.Series(np.interp(x, [0, x_full], [zr_ini, zr_max]), index=index, name="zr")
+
+
+def gross_irrigation(net_mm, efficiency: float):
+    """Lâmina bruta = lâmina líquida / eficiência de aplicação."""
+    if not 0 < efficiency <= 1:
+        raise ValueError("efficiency deve estar em (0, 1]")
+    return np.asarray(net_mm, dtype=float) / efficiency
+
+
+def to_volume_m3(depth_mm, area_m2: float):
+    """Volume (m³) = lâmina (mm) · área (m²) / 1000."""
+    return np.asarray(depth_mm, dtype=float) * area_m2 / 1000
+
+
+def soil_water_balance(df: pd.DataFrame, soil: dict, crop: dict, irrigation: dict,
+                       policy: str = "optimal", initial_depletion_fraction: float = 0.0,
+                       adjust_p: bool = True) -> pd.DataFrame:
+    """Balanço diário da zona radicular do plantio à colheita.
+
+    `df` cobre só o ciclo, com as colunas eto, kc, etc, precip (mm/dia) e zr (m). A chuva e a
+    irrigação entram no início do dia, e o excesso acima da capacidade de campo vira percolação.
+
+    policy="optimal" irriga quando a depleção atinge a RAW, repondo até a capacidade de campo.
+    policy="none" (sem irrigação) e adjust_p=False (p tabelado) são usados nos testes.
+    """
+    if policy not in POLICIES:
+        raise ValueError(f"policy deve ser uma de {POLICIES}")
+
+    eff = irrigation["efficiency"]
+    taw = total_available_water(soil["theta_fc"], soil["theta_wp"], df["zr"])
+    p = depletion_fraction(crop["p"], df["etc"]) if adjust_p else np.full(len(df), float(crop["p"]))
+    raw = p * taw
+    p_ef = effective_precipitation(df["precip"], df["eto"])
+    etc = df["etc"].to_numpy(dtype=float)
+
+    n = len(df)
+    out = {k: np.zeros(n) for k in ("ks", "etc_adj", "dp", "depletion", "irr_net")}
+    d = initial_depletion_fraction * taw[0]
+    for i in range(n):
+        d -= p_ef[i]
+        irr = max(d, 0.0) if policy == "optimal" and d >= raw[i] else 0.0
+        d -= irr
+
+        ks = 1.0 if d <= raw[i] else max(0.0, (taw[i] - d) / ((1 - p[i]) * taw[i]))
+        et_adj = min(ks * etc[i], max(taw[i] - max(d, 0.0), 0.0))
+        d += et_adj
+        dp = max(-d, 0.0)
+        d = max(d, 0.0)
+
+        out["ks"][i], out["etc_adj"][i], out["dp"][i] = ks, et_adj, dp
+        out["depletion"][i], out["irr_net"][i] = d, irr
+
+    res = df.copy()
+    res["p"], res["taw"], res["raw"], res["p_ef"] = p, taw, raw, p_ef
+    for k, v in out.items():
+        res[k] = v
+    res["irr_gross"] = gross_irrigation(res["irr_net"], eff)
+    res.attrs["initial_depletion_mm"] = float(initial_depletion_fraction * taw[0])
+    return res
+
+
+def season_summary(daily: pd.DataFrame, area_m2: float | None = None) -> dict:
+    """Totais sazonais do balanço (mm, salvo indicação)."""
+    s = {
+        "eto": daily["eto"].sum(),
+        "etc": daily["etc"].sum(),
+        "etc_adj": daily["etc_adj"].sum(),
+        "precip": daily["precip"].sum(),
+        "p_ef": daily["p_ef"].sum(),
+        "irr_net": daily["irr_net"].sum(),
+        "irr_gross": daily["irr_gross"].sum(),
+        "n_irrigations": int((daily["irr_net"] > 0).sum()),
+        "deep_percolation": daily["dp"].sum(),
+        "stress_days": int((daily["ks"] < 1).sum()),
+        "final_depletion": float(daily["depletion"].iloc[-1]),
+        "season_days": len(daily),
+    }
+    if area_m2 is not None:
+        s["volume_gross_m3"] = float(to_volume_m3(s["irr_gross"], area_m2))
+    return s
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/sebal.py}}]
+"""ETa do geeSEBAL nos pivôs e ETa diária pela interpolação da fração ETa/ETo.
+
+Entre as passagens, a fração ETa/ETo é interpolada linearmente e multiplicada pela ETo diária.
+"""
+from __future__ import annotations
+
+import logging
+import time
+from typing import Callable
+
+import ee
+import pandas as pd
+
+from . import geesebal
+from .geesebal.masks import f_cloudMaskL89_C2
+from .kc_ndvi import interpolate_daily
+
+log = logging.getLogger(__name__)
+
+LANDSAT_C2_L2 = ["LANDSAT/LC08/C02/T1_L2", "LANDSAT/LC09/C02/T1_L2"]
+
+
+def landsat_scenes(aoi: ee.Geometry, start: str, end: str, max_cloud_cover: float) -> list[str]:
+    """IDs das cenas Landsat 8/9 C2 L2 sobre a AOI, em ordem cronológica."""
+    col = ee.ImageCollection(LANDSAT_C2_L2[0]).merge(ee.ImageCollection(LANDSAT_C2_L2[1]))
+    col = (col.filterBounds(aoi).filterDate(start, end)
+           .filter(ee.Filter.lt("CLOUD_COVER", max_cloud_cover))
+           .sort("system:time_start"))
+    return col.aggregate_array("system:id").getInfo()
+
+
+def closest_scene_per_date(image_ids: list[str], distances: list[float]) -> list[str]:
+    """Uma cena por data de passagem, a de centro mais próximo da AOI; cenas de linhas WRS
+    vizinhas se sobrepõem e têm a mesma data."""
+    best: dict[str, tuple[float, str]] = {}
+    for image_id, dist in zip(image_ids, distances):
+        date = image_id.rsplit("_", 1)[-1]
+        if date not in best or dist < best[date][0]:
+            best[date] = (dist, image_id)
+    return [best[d][1] for d in sorted(best)]
+
+
+def scene_per_date(aoi: ee.Geometry, start: str, end: str, max_cloud_cover: float) -> list[str]:
+    ids = landsat_scenes(aoi, start, end, max_cloud_cover)
+    center = aoi.centroid(100)
+    # lista montada no cliente: ee.Image() não carrega um ID que seja ee.String (dentro de ee.List.map)
+    dist = ee.List([ee.Image(i).geometry().centroid(1000).distance(center, 1000) for i in ids]).getInfo()
+    return closest_scene_per_date(ids, dist)
+
+
+def clear_fraction(image_id: str, fc: ee.FeatureCollection) -> dict[str, float]:
+    """Fração de pixels sem nuvem por pivô, pela mesma máscara usada no geeSEBAL."""
+    qa = ee.Image(image_id).select("QA_PIXEL").rename("pixel_qa")
+    # em imagem de banda única, reduceRegions nomeia a saída pelo redutor ("mean"), não pela banda
+    stats = f_cloudMaskL89_C2(qa).mask().reduceRegions(fc, ee.Reducer.mean().setOutputs(["clear_frac"]), 30)
+    return {f["properties"]["pivot_id"]: f["properties"].get("clear_frac") or 0.0
+            for f in stats.getInfo()["features"]}
+
+
+def eta_for_scene(image_id: str, pivots: dict[str, ee.Geometry], scale: int = 30) -> list[dict]:
+    """ETa diária média (mm/dia) e fração de pixels válidos em cada pivô para uma cena."""
+    model = geesebal.Image(ee.Image(image_id))
+    et = model.image.select("ET_24h")
+    stack = et.rename("eta").addBands(et.mask().rename("valid_frac"))
+    fc = ee.FeatureCollection([ee.Feature(g, {"pivot_id": pid}) for pid, g in pivots.items()])
+    stats = stack.reduceRegions(fc, ee.Reducer.mean(), scale).getInfo()["features"]
+    return [{
+        "date": pd.Timestamp(model.date_string),
+        "pivot_id": f["properties"]["pivot_id"],
+        "eta": f["properties"].get("eta"),
+        "valid_frac": f["properties"].get("valid_frac"),
+        "image_id": image_id,
+    } for f in stats]
+
+
+def eta_time_series(pivots: dict[str, ee.Geometry], start: str, end: str, max_cloud_cover: float,
+                    min_clear_fraction: float, done: set[str] = frozenset(),
+                    on_scene: Callable[[list[dict]], None] | None = None) -> pd.DataFrame:
+    """Roda o geeSEBAL em uma cena por data, pulando as já feitas e as sem céu limpo nos pivôs.
+
+    Cenas em que o modelo falha são registradas no log e ignoradas. `on_scene` recebe as
+    linhas de cada cena, para gravação incremental.
+    """
+    fc = ee.FeatureCollection([ee.Feature(g, {"pivot_id": pid}) for pid, g in pivots.items()])
+    scenes = scene_per_date(fc.geometry(), start, end, max_cloud_cover)
+    todo = [s for s in scenes if s not in done]
+    log.info("geeSEBAL: %d datas de passagem, %d já no cache", len(scenes), len(scenes) - len(todo))
+    rows = []
+    for n, image_id in enumerate(todo, 1):
+        name = image_id.rsplit("/", 1)[-1]
+        if max(clear_fraction(image_id, fc).values()) < min_clear_fraction:
+            log.info("[%d/%d] %s: sem céu limpo nos pivôs, ignorada", n, len(todo), name)
+            continue
+        t0 = time.time()
+        try:
+            scene_rows = eta_for_scene(image_id, pivots)
+        except ee.EEException as exc:
+            log.warning("[%d/%d] geeSEBAL falhou em %s: %s", n, len(todo), name, exc)
+            continue
+        log.info("[%d/%d] %s: %.0f s", n, len(todo), name, time.time() - t0)
+        rows.extend(scene_rows)
+        if on_scene:
+            on_scene(scene_rows)
+    cols = ["date", "pivot_id", "eta", "valid_frac", "image_id"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def daily_eta(eta_obs: pd.Series, eto_daily: pd.Series) -> pd.Series:
+    """ETa diária = ETf interpolada · ETo, com ETf = ETa/ETo nas datas de passagem."""
+    etf = (eta_obs / eto_daily.reindex(eta_obs.index)).dropna()
+    return (interpolate_daily(etf, eto_daily.index) * eto_daily).rename("eta")
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/metrics.py}}]
+"""Métricas de concordância modelo × referência: RMSE, MAE, MBE, R², PBIAS e d de Willmott."""
+from __future__ import annotations
+
+import numpy as np
+
+
+def _pair(pred, obs):
+    pred, obs = np.asarray(pred, dtype=float), np.asarray(obs, dtype=float)
+    if pred.shape != obs.shape:
+        raise ValueError("pred e obs devem ter o mesmo tamanho")
+    ok = ~(np.isnan(pred) | np.isnan(obs))
+    return pred[ok], obs[ok]
+
+
+def rmse(pred, obs) -> float:
+    p, o = _pair(pred, obs)
+    return float(np.sqrt(np.mean((p - o) ** 2)))
+
+
+def mae(pred, obs) -> float:
+    p, o = _pair(pred, obs)
+    return float(np.mean(np.abs(p - o)))
+
+
+def mbe(pred, obs) -> float:
+    """Viés médio (pred − obs): positivo = superestimativa."""
+    p, o = _pair(pred, obs)
+    return float(np.mean(p - o))
+
+
+def r2(pred, obs) -> float:
+    """Coeficiente de determinação de Pearson (r²); NaN com menos de 2 pares."""
+    p, o = _pair(pred, obs)
+    if p.size < 2:
+        return float("nan")
+    return float(np.corrcoef(p, o)[0, 1] ** 2)
+
+
+def pbias(pred, obs) -> float:
+    """Viés percentual, 100·Σ(pred − obs)/Σobs, com o sinal do MBE: positivo = superestimativa."""
+    p, o = _pair(pred, obs)
+    return float(100 * np.sum(p - o) / np.sum(o))
+
+
+def willmott_d(pred, obs) -> float:
+    """Índice de concordância d de Willmott, em [0, 1]; NaN com menos de 2 pares."""
+    p, o = _pair(pred, obs)
+    if p.size < 2:
+        return float("nan")
+    om = o.mean()
+    return float(1 - np.sum((p - o) ** 2) / np.sum((np.abs(p - om) + np.abs(o - om)) ** 2))
+
+
+def all_metrics(pred, obs) -> dict:
+    p, o = _pair(pred, obs)
+    return {
+        "n": int(p.size),
+        "rmse": rmse(p, o),
+        "mae": mae(p, o),
+        "mbe": mbe(p, o),
+        "r2": r2(p, o),
+        "pbias": pbias(p, o),
+        "willmott_d": willmott_d(p, o),
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/pipeline.py}}]
+"""Modelagem local sobre o cache: NDVI → estágios → Kc → ETc → balanço hídrico → lâminas,
+e comparação da ETc com a ETa do geeSEBAL."""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+
+import pandas as pd
+
+from . import kc_ndvi, sebal, soil, water_balance, weather
+from .phenology import detect_stages
+
+
+@dataclass
+class PivotData:
+    pivot_id: str
+    ndvi_obs: pd.DataFrame
+    met: pd.DataFrame           # ERA5-Land diário + eto, u2, rh_min
+    meta: dict
+    eta_obs: pd.DataFrame | None
+
+
+def load_pivot(pdir: Path) -> PivotData:
+    meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
+    obs = pd.read_csv(pdir / "ndvi_obs.csv", index_col="date", parse_dates=True)
+    met = pd.read_csv(pdir / "era5_daily.csv", index_col="date", parse_dates=True)
+    met["eto"] = weather.compute_eto(met, meta["lat"], meta["elevation_m"])
+    met["u2"] = weather.wind_2m(met)
+    met["rh_min"] = weather.rh_min(met)
+    eta_path = pdir / "geesebal_eta.csv"
+    eta = pd.read_csv(eta_path, parse_dates=["date"]) if eta_path.exists() else None
+    return PivotData(meta["pivot_id"], obs, met, meta, eta)
+
+
+def load_study(cache: Path, ids: list[str] | None = None) -> dict[str, PivotData]:
+    dirs = sorted(p for p in cache.iterdir() if (p / "meta.json").exists())
+    data = {d.name: load_pivot(d) for d in dirs}
+    return {i: data[str(i)] for i in ids} if ids else data
+
+
+def daily_ndvi(p: PivotData, min_valid_fraction: float) -> pd.Series:
+    """NDVI diário: passagens limpas interpoladas linearmente entre as datas de passagem."""
+    obs = kc_ndvi.filter_valid(p.ndvi_obs, min_valid_fraction)["ndvi"]
+    return kc_ndvi.interpolate_daily(obs, p.met.index)
+
+
+def ndvi_bounds(study: dict[str, PivotData], cfg: dict) -> tuple[float, float]:
+    """NDVI_solo e NDVI_veg do config ou, se ausentes, extremos da série diária dos pivôs."""
+    sc = cfg["ndvi_scaling"]
+    if sc["ndvi_soil"] is not None and sc["ndvi_veg"] is not None:
+        return float(sc["ndvi_soil"]), float(sc["ndvi_veg"])
+    mvf = cfg["sentinel2"]["min_valid_fraction"]
+    series = pd.concat([daily_ndvi(p, mvf) for p in study.values()])
+    lo = sc["ndvi_soil"] if sc["ndvi_soil"] is not None else series.min()
+    hi = sc["ndvi_veg"] if sc["ndvi_veg"] is not None else series.max()
+    return float(lo), float(hi)
+
+
+def soil_params(p: PivotData, cfg: dict) -> dict:
+    """θCC e θPMP do config ou da classe textural do pivô."""
+    s = cfg["soil"]
+    if s["theta_fc"] is not None and s["theta_wp"] is not None:
+        return {"theta_fc": s["theta_fc"], "theta_wp": s["theta_wp"]}
+    return soil.soil_water_for_texture(p.meta["usda_texture"])
+
+
+def sebal_obs(p: PivotData, min_valid_fraction: float) -> pd.Series:
+    """ETa geeSEBAL (mm/dia) nas datas de passagem Landsat com fração de pixels válidos ≥ mínimo."""
+    if p.eta_obs is None or p.eta_obs.empty:
+        raise ValueError(f"pivô {p.pivot_id}: sem geesebal_eta.csv no cache")
+    e = p.eta_obs[p.eta_obs["valid_frac"] >= min_valid_fraction].dropna(subset=["eta"])
+    return e.groupby("date")["eta"].mean()
+
+
+def run_pivot(p: PivotData, cfg: dict, bounds: tuple[float, float]) -> pd.DataFrame:
+    """Balanço hídrico diário de um pivô no ciclo detectado."""
+    crop = cfg["crops"][cfg["study"]["crop"]]
+    mvf = cfg["sentinel2"]["min_valid_fraction"]
+    ndvi = daily_ndvi(p, mvf)
+    soil_ndvi, veg_ndvi = bounds
+    stages = detect_stages(ndvi, soil_ndvi, veg_ndvi, crop["l_ini_days"],
+                           cfg["phenology"]["fc_initial"], cfg["phenology"]["fc_full"])
+    if stages.planting < p.met.index[0]:
+        raise ValueError(f"pivô {p.pivot_id}: plantio estimado ({stages.planting.date()}) antes do "
+                         f"início dos dados — antecipe study.start")
+    cycle = pd.date_range(stages.planting, stages.harvest)
+    met = p.met.loc[cycle]
+
+    mid = met.loc[stages.mid_start:stages.late_start]
+    kc_mid = kc_ndvi.adjust_kc_for_climate(crop["kc_mid"], mid["u2"].mean(), mid["rh_min"].mean(),
+                                           crop["height_m"])
+    kc = kc_ndvi.kc_scaled(ndvi[cycle], soil_ndvi, veg_ndvi, crop["kc_ini"], kc_mid)
+
+    df = pd.DataFrame({"eto": met["eto"], "kc": kc, "precip": met["precip"],
+                       "zr": water_balance.root_depth(cycle, stages, cfg["soil"]["zr_ini_m"], crop["zr_max_m"])})
+    df["etc"] = df["kc"] * df["eto"]
+    out = water_balance.soil_water_balance(
+        df, soil_params(p, cfg), {"p": crop["p"]}, {"efficiency": cfg["irrigation"]["efficiency"]},
+        initial_depletion_fraction=cfg["soil"]["initial_depletion_fraction"])
+    out.attrs.update(pivot_id=p.pivot_id, stages=stages, kc_mid_adj=kc_mid, ndvi_bounds=bounds)
+    return out
+
+
+def sebal_comparison(p: PivotData, cfg: dict, daily: pd.DataFrame) -> tuple[pd.DataFrame, float]:
+    """ETc × ETa do geeSEBAL no ciclo: pares nas datas de passagem e ETa total do ciclo."""
+    obs = sebal_obs(p, cfg["sentinel2"]["min_valid_fraction"])
+    eta_cycle = sebal.daily_eta(obs, p.met["eto"])[daily.index]
+    obs = obs[(obs.index >= daily.index[0]) & (obs.index <= daily.index[-1])]
+    pairs = pd.DataFrame({"pivot_id": p.pivot_id, "eta_geesebal": obs, "etc": daily["etc"].reindex(obs.index)})
+    return pairs, float(eta_cycle.sum())
+
+
+def run_all(study: dict[str, PivotData], cfg: dict):
+    """Todos os pivôs. Retorna (resumo do ciclo por pivô, balanços diários, pares ETc × ETa)."""
+    bounds = ndvi_bounds(study, cfg)
+    rows, dailies, pairs = [], {}, []
+    for pid, p in study.items():
+        d = run_pivot(p, cfg, bounds)
+        dailies[pid] = d
+        st = d.attrs["stages"]
+        row = {"pivot_id": pid, "planting": st.planting.date(), "harvest": st.harvest.date(),
+               "kc_mid_adj": d.attrs["kc_mid_adj"], **water_balance.season_summary(d, p.meta["area_m2"])}
+        if p.eta_obs is not None:
+            pp, row["eta_geesebal"] = sebal_comparison(p, cfg, d)
+            pairs.append(pp)
+        rows.append(row)
+    pairs_df = pd.concat(pairs) if pairs else pd.DataFrame()
+    return pd.DataFrame(rows), dailies, pairs_df
+\end{lstlisting}
+
+\section{Adaptação do geeSEBAL}
+
+Os três arquivos a seguir foram adaptados do geeSEBAL 0.1.1 \cite{laipelt2021geesebalcode} para a coleção 2 do Landsat. Os demais arquivos do geeSEBAL são usados sem alteração e estão no repositório original. O geeSEBAL é distribuído sob a licença MIT, que exige a reprodução do aviso abaixo junto com o código.
+
+\begin{lstlisting}[title={\texttt{src/tcc\_irrigation/geesebal/LICENSE}}]
+MIT License
+
+Copyright (c) 2020 et-brasil
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/geesebal/image.py}}]
+# Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE) para Landsat Collection 2.
+# https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/image.py
+"""geeSEBAL para uma cena Landsat 8/9 Collection 2 Level 2.
+
+Só a preparação da entrada difere do original; o balanço de energia segue igual:
+  - reflectância de superfície da C2 convertida para a escala inteira da C1, esperada pelas
+    funções originais;
+  - temperatura de brilho da banda B10 da cena C2 TOA correspondente, na escala da banda
+    `BRT` da C1;
+  - máscara de nuvens pela QA_PIXEL (ver masks.py);
+  - elevação solar pela propriedade SUN_ELEVATION.
+"""
+import ee
+
+from .masks import f_cloudMaskL89_C2, f_albedoL8
+from .meteorology import get_meteorology
+from .tools import (fexp_spec_ind, LST_DEM_correction, fexp_radlong_up, fexp_radshort_down,
+                    fexp_radlong_down, fexp_radbalance, fexp_soil_heat, fexp_sensible_heat_flux)
+from .endmembers import fexp_cold_pixel, fexp_hot_pixel
+from .evapotranspiration import fexp_et
+
+SR_BANDS = ['SR_B1', 'SR_B2', 'SR_B3', 'SR_B4', 'SR_B5', 'SR_B6', 'SR_B7']
+SR_NAMES = ["UB", "B", "GR", "R", "NIR", "SWIR_1", "SWIR_2"]
+TOA_COLLECTION = {'LANDSAT_8': 'LANDSAT/LC08/C02/T1_TOA', 'LANDSAT_9': 'LANDSAT/LC09/C02/T1_TOA'}
+
+
+class Image():
+
+    # ENDMEMBERS DEFAULT — ALLEN ET AL. (2013), COMO NO ORIGINAL
+    def __init__(self,
+                 image,
+                 NDVI_cold=5,
+                 Ts_cold=20,
+                 NDVI_hot=10,
+                 Ts_hot=20):
+
+        self.image = ee.Image(image)
+        self._index = self.image.get('system:index')
+        self.cloud_cover = self.image.get('CLOUD_COVER')
+        self.LANDSAT_ID = self.image.get('LANDSAT_PRODUCT_ID').getInfo()
+        self.landsat_version = self.image.get('SPACECRAFT_ID').getInfo()
+        if self.landsat_version not in TOA_COLLECTION:
+            raise ValueError(f"satélite não suportado: {self.landsat_version}")
+        self.time_start = self.image.get('system:time_start')
+        self._date = ee.Date(self.time_start)
+        self._year = ee.Number(self._date.get('year'))
+        self._month = ee.Number(self._date.get('month'))
+        self._day = ee.Number(self._date.get('day'))
+        self._hour = ee.Number(self._date.get('hour'))
+        self._minuts = ee.Number(self._date.get('minutes'))
+        self.crs = self.image.projection().crs()
+        self.date_string = self._date.format('YYYY-MM-dd').getInfo()
+
+        # ENDMEMBERS
+        self.p_top_NDVI = ee.Number(NDVI_cold)
+        self.p_coldest_Ts = ee.Number(Ts_cold)
+        self.p_lowest_NDVI = ee.Number(NDVI_hot)
+        self.p_hottest_Ts = ee.Number(Ts_hot)
+
+        # ENTRADA COLLECTION 2 → CONVENÇÃO DA COLLECTION 1
+        sr = (self.image.select(SR_BANDS).multiply(0.0000275).add(-0.2)
+              .multiply(10000).rename(SR_NAMES))
+        toa = ee.Image(TOA_COLLECTION[self.landsat_version] + '/' + self._index.getInfo())
+        brt = toa.select('B10').multiply(10).rename('BRT')
+        qa = self.image.select('QA_PIXEL').rename('pixel_qa')
+        prepared = (sr.addBands([brt, qa])
+                    .copyProperties(self.image, ['system:time_start', 'system:index'])
+                    .set('system:time_start', self.time_start))
+
+        # CLOUD REMOVAL
+        self.image = ee.ImageCollection([ee.Image(prepared)]).map(f_cloudMaskL89_C2)
+
+        # ALBEDO TASUMI ET AL. (2008) METHOD WITH KE ET AL. (2016) COEFFICIENTS
+        self.image = self.image.map(f_albedoL8)
+
+        # GEOMETRY
+        self.geometryReducer = self.image.geometry().bounds().getInfo()
+        self.geometry_download = self.geometryReducer['coordinates']
+
+        self.sun_elevation = ee.Number(ee.Image(image).get('SUN_ELEVATION'))
+
+        # METEOROLOGY PARAMETERS (ERA5-LAND HORÁRIO)
+        col_meteorology = get_meteorology(self.image, self.time_start)
+        self.T_air = col_meteorology.select('AirT_G')
+        self.ux = col_meteorology.select('ux_G')
+        self.UR = col_meteorology.select('RH_G')
+        self.Rn24hobs = col_meteorology.select('Rn24h_G')
+
+        # SRTM DATA ELEVATION
+        self.srtm = ee.Image('USGS/SRTMGL1_003').clip(self.geometryReducer)
+        self.z_alt = self.srtm.select('elevation')
+
+        # GET IMAGE
+        self.image = self.image.first()
+
+        # SPECTRAL IMAGES (NDVI, EVI, SAVI, LAI, T_LST, e_0, e_NB, long, lat)
+        self.image = fexp_spec_ind(self.image)
+
+        # LAND SURFACE TEMPERATURE
+        self.image = LST_DEM_correction(self.image, self.z_alt, self.T_air, self.UR,
+                                        self.sun_elevation, self._hour, self._minuts)
+
+        # COLD PIXEL
+        self.d_cold_pixel = fexp_cold_pixel(self.image, self.geometryReducer, self.p_top_NDVI, self.p_coldest_Ts)
+        self.n_Ts_cold = ee.Number(self.d_cold_pixel.get('temp').getInfo())
+
+        # INSTANTANEOUS RADIATION BALANCE AND SOIL HEAT FLUX
+        self.image = fexp_radlong_up(self.image)
+        self.image = fexp_radshort_down(self.image, self.z_alt, self.T_air, self.UR, self.sun_elevation)
+        self.image = fexp_radlong_down(self.image, self.n_Ts_cold)
+        self.image = fexp_radbalance(self.image)
+        self.image = fexp_soil_heat(self.image)
+
+        # HOT PIXEL
+        self.d_hot_pixel = fexp_hot_pixel(self.image, self.geometryReducer, self.p_lowest_NDVI, self.p_hottest_Ts)
+
+        # SENSIBLE HEAT FLUX (H) [W M-2]
+        self.image = fexp_sensible_heat_flux(self.image, self.ux, self.UR, self.Rn24hobs, self.n_Ts_cold,
+                                             self.d_hot_pixel, self.date_string, self.geometryReducer)
+
+        # DAILY EVAPOTRANSPIRATION (ET_24H) [MM DAY-1]
+        self.image = fexp_et(self.image, self.Rn24hobs)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/geesebal/masks.py}}]
+# Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE) para Landsat Collection 2.
+# https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/masks.py
+"""Máscara de nuvens e albedo para Landsat 8/9 Collection 2 Level 2.
+
+A máscara reproduz na QA_PIXEL da Collection 2 a do original na `pixel_qa` da Collection 1:
+só pixels claros ou de água, sem nuvem, sombra ou neve e com baixa confiança de nuvem e de cirro.
+"""
+import ee
+
+
+def _bits(qa, start, n):
+    return qa.rightShift(start).bitwiseAnd((1 << n) - 1)
+
+
+def f_cloudMaskL89_C2(image):
+    qa = image.select('pixel_qa')
+    no_flags = _bits(qa, 0, 6).eq(0)
+    clear_or_water = _bits(qa, 6, 1).eq(1).Or(_bits(qa, 7, 1).eq(1))
+    low_cloud_conf = _bits(qa, 8, 2).lte(1)
+    low_cirrus_conf = _bits(qa, 14, 2).lte(1)
+    mask = no_flags.And(clear_or_water).And(low_cloud_conf).And(low_cirrus_conf)
+    return image.updateMask(mask)
+
+
+# ALBEDO — TASUMI ET AL. (2008) COM COEFICIENTES DE KE ET AL. (2016) PARA O OLI.
+# O mesmo conjunto é usado para o OLI-2 (Landsat 9) pela versão Collection 2 dos próprios
+# autores (et-brasil/openet-geesebal, função albedo_l89).
+def f_albedoL8(image):
+    alfa = image.expression(
+      '(0.130*B1) + (0.115*B2) + (0.143*B3) + (0.180*B4) + (0.281*B5) + (0.108*B6) + (0.042*B7)', {
+        'B1': image.select(['UB']).divide(10000),
+        'B2': image.select(['B']).divide(10000),
+        'B3': image.select(['GR']).divide(10000),
+        'B4': image.select(['R']).divide(10000),
+        'B5': image.select(['NIR']).divide(10000),
+        'B6': image.select(['SWIR_1']).divide(10000),
+        'B7': image.select(['SWIR_2']).divide(10000)
+      }).rename('ALFA')
+    return image.addBands(alfa)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_irrigation/geesebal/meteorology.py}}]
+# Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE). Única alteração: ordenação da
+# imagem horária seguinte (ver comentário em NEXT_IMAGE).
+# https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/meteorology.py
+#----------------------------------------------------------------------------------------#
+#---------------------------------------//GEESEBAL//-------------------------------------#
+#GEESEBAL - GOOGLE EARTH ENGINE APP FOR SURFACE ENERGY BALANCE ALGORITHM FOR LAND (SEBAL)
+#CREATE BY: LEONARDO LAIPELT, RAFAEL KAYSER, ANDERSON RUHOFF AND AYAN FLEISCHMANN
+#PROJECT - ET BRASIL https://etbrasil.org/
+#LAB - HIDROLOGIA DE GRANDE ESCALA [HGE] website: https://www.ufrgs.br/hge/author/hge/
+#UNIVERSITY - UNIVERSIDADE FEDERAL DO RIO GRANDE DO SUL - UFRGS
+#RIO GRANDE DO SUL, BRAZIL
+
+#DOI
+#VERSION 0.1.1
+#CONTACT US: leonardo.laipelt@ufrgs.br
+
+#----------------------------------------------------------------------------------------#
+#----------------------------------------------------------------------------------------#
+#----------------------------------------------------------------------------------------#
+
+#PYTHON PACKAGES
+#Call EE
+import ee
+
+#GLOBAL LAND DATA ASSIMILATION SYSTEM (GLDAS)
+#1984 TO 1999-12-31 - GLDAS 2.0
+#2000 TO PRESENT - GLDAS 2.1
+#3h, 6h, 9h, 12h, 15h, 18h, 21h, 00h
+
+def get_meteorology(image,time_start):
+
+    meteo_inst_source = 'ECMWF/ERA5_LAND/HOURLY'
+
+    DATASET = ee.ImageCollection(meteo_inst_source)
+
+    #LINEAR INTERPOLATION
+    TIME_START_NUM=ee.Number(time_start)
+    PREVIOUS_TIME=TIME_START_NUM.subtract(3*60*60*1000)
+    NEXT_TIME=TIME_START_NUM.add(3*60*60*1000)
+
+
+    PREVIOUS_IMAGE=(DATASET.filter(ee.Filter.date(PREVIOUS_TIME,TIME_START_NUM))
+                          .limit(1, 'system:time_start', False).first())
+
+    # CORREÇÃO DA PORTAGEM: ORDEM CRESCENTE (True), PARA PEGAR A HORA MAIS PRÓXIMA APÓS A
+    # PASSAGEM; O ORIGINAL USAVA False E PEGAVA A ÚLTIMA DA JANELA DE 3 H. A INTERPOLAÇÃO
+    # LINEAR (DELTA_TIME) JÁ USA OS TEMPOS REAIS DAS DUAS IMAGENS, ENTÃO SÓ MUDA O PONTO.
+    NEXT_IMAGE=(DATASET.filter(ee.Filter.date(TIME_START_NUM,NEXT_TIME))
+                          .limit(1, 'system:time_start', True).first())
+
+    IMAGE_PREVIOUS_TIME= ee.Number(PREVIOUS_IMAGE.get('system:time_start'))
+
+    IMAGE_NEXT_TIME=ee.Number(NEXT_IMAGE.get('system:time_start'))
+
+    DELTA_TIME=(TIME_START_NUM.subtract(IMAGE_PREVIOUS_TIME)).divide(IMAGE_NEXT_TIME.subtract(IMAGE_PREVIOUS_TIME))
+
+    #DAY OF THE YEAR
+    dateStr = ee.Date(time_start);
+    doy = dateStr.getRelative('day', 'year');
+    Pi=ee.Number(3.14);
+
+    #INVERSE RELATIVE DISTANCE EARTH-SUN
+    #ALLEN ET AL.(1998)
+    d1 =  ee.Number(2).multiply(ee.Number(Pi)).divide(ee.Number(365));
+    d2 = d1.multiply(doy);
+    d3 = d2.cos();
+    dr = ee.Number(1).add(ee.Number(0.033).multiply(d3));
+
+    #SOLAR DECLINATION [RADIANS]
+    #ASCE REPORT (2005)
+    e1 =  ee.Number(2).multiply(ee.Number(Pi)).multiply(doy);
+    e2 = e1.divide(ee.Number(365));
+    e3 = e2.subtract(ee.Number(1.39));
+    e4 = e3.sin();
+    solar_dec = ee.Number(0.409).multiply(e4);
+
+    #GET COORDINATES
+    i_Rn24_coord =DATASET.first().addBands([ee.Image.pixelLonLat()]);
+
+    #SUNSET  HOUR ANGLE [RADIANS]
+    #ASCE REPORT (2005)
+    i_lat_rad = (i_Rn24_coord.select('latitude').multiply(ee.Number(Pi))).divide(ee.Number(180));
+    i_sun_hour = i_lat_rad.expression(
+    'acos(- tan(lat)* tan(solar_dec))', {
+          'lat' : i_lat_rad,
+          'solar_dec' : solar_dec}).rename('sun_hour');
+
+    #SOLAR CONSTANT
+    gsc = ee.Number(4.92); #[MJ M-2 H-1]
+
+    #EXTRATERRESTRIAL RADIATION 24H  [MJ M-2 D-1]
+    #ASCE REPORT (2005)
+    i_Ra_24h = i_sun_hour.expression(
+    '(24/pi)*Gcs * dr * ( (omega * sin(lat_rad)* sin(solar_dec)) +  (cos(lat_rad) * cos(solar_dec) * sin(omega)))*11.5740',{
+          'pi' : ee.Number(Pi),
+          'Gcs' : gsc,
+          'dr': dr,
+          'omega': i_sun_hour,
+          'solar_dec': solar_dec,
+          'lat_rad': i_lat_rad}).rename('Ra_24h');
+
+    i_Ra_24h=i_Ra_24h.select('Ra_24h').reduce(ee.Reducer.mean());
+
+    #INCOMING SHORT-WAVE RADIATION DAILY EAN [W M-2]
+    i_Rs_24h = ee.ImageCollection(meteo_inst_source)\
+                .filterDate(ee.Date(time_start).advance(-11,'hour'),ee.Date(time_start).advance(13,'hour'))\
+                .select("surface_solar_radiation_downwards_hourly")\
+                .sum()\
+                .divide(86400).rename('SW_Down')
+
+    # TASUMI
+    i_albedo_ls =image.select('ALFA').first()
+
+    #NET RADIATION 24H [W M-2]
+    #BRUIN (1982)
+    i_Rn_24h = i_Ra_24h.expression(
+    '((1 - albedo) * i_Rs_24h) - (Cs * (i_Rs_24h / i_Ra_24h))',{
+           'albedo' : i_albedo_ls,
+           'i_Rs_24h' : i_Rs_24h,
+           'Cs': ee.Number(110), #CONSTANT
+           'i_Ra_24h': i_Ra_24h}).rename('Rn24h_G');
+
+    # AIR TEMPERATURE [K]
+    tair_c = NEXT_IMAGE.select('temperature_2m')\
+        .subtract(PREVIOUS_IMAGE.select('temperature_2m'))\
+        .multiply(DELTA_TIME).add(PREVIOUS_IMAGE.select('temperature_2m'))\
+        .rename('AirT_G')
+
+    # WIND SPEED [M S-1]
+    wind_u = NEXT_IMAGE.select('u_component_of_wind_10m')\
+        .subtract(PREVIOUS_IMAGE.select('u_component_of_wind_10m'))\
+        .multiply(DELTA_TIME).add(PREVIOUS_IMAGE.select('u_component_of_wind_10m'))
+
+    wind_v = NEXT_IMAGE.select('v_component_of_wind_10m')\
+        .subtract(PREVIOUS_IMAGE.select('v_component_of_wind_10m'))\
+        .multiply(DELTA_TIME).add(PREVIOUS_IMAGE.select('v_component_of_wind_10m'))
+
+    # TODO: CGM check if the select calls are needed
+    wind_med = wind_u.expression(
+        'sqrt(ux_u ** 2 + ux_v ** 2)', {'ux_u': wind_u, 'ux_v': wind_v},
+    ).rename('ux_G')
+
+    wind_med = wind_med.expression(
+        'ux * (4.87) / log(67.8 * z - 5.42)', {'ux': wind_med, 'z': 10.0}).rename('ux_G')
+
+    # PRESSURE [PA] CONVERTED TO KPA
+    tdp = NEXT_IMAGE.select('dewpoint_temperature_2m')\
+        .subtract(PREVIOUS_IMAGE.select('dewpoint_temperature_2m'))\
+        .multiply(DELTA_TIME).add(PREVIOUS_IMAGE.select('dewpoint_temperature_2m'))\
+        .rename('tdp')
+
+    # ACTUAL VAPOR PRESSURE [KPA]
+    ea = tdp.expression(
+        '0.6108 * (exp((17.27 * T_air) / (T_air + 237.3)))',{
+        'T_air': tdp.subtract(273.15)})
+
+    # SATURATED VAPOR PRESSURE [KPA]
+    esat = tair_c.expression(
+        '0.6108 * (exp((17.27 * T_air) / (T_air + 237.3)))', {'T_air': tair_c.subtract(273.15)})
+
+    # RELATIVE HUMIDITY (%)
+    rh = ea.divide(esat).multiply(100).rename('RH_G')
+
+    # Resample
+    tair_c = tair_c.subtract(273.15).resample('bilinear')
+    wind_med = wind_med.resample('bilinear')
+    rh = rh.resample('bilinear')
+    swdown24h = i_Rs_24h.resample('bilinear')
+    rn24h = i_Rn_24h.resample('bilinear')
+
+
+    #CONCATENATES IMAGES
+    col_meteorology = ee.Image.cat(rn24h, tair_c, rh, wind_med, swdown24h)
+
+    return col_meteorology
+
+if __name__ == "__main__":
+    get_meteorology()
+\end{lstlisting}
+
+\chapter{Código do sistema IoT}
+\label{ap:codigo_iot}
+
+Este apêndice reúne o código do sistema IoT: o programa de envio e o programa de avaliação, escritos em Python 3.12, com o pacote \texttt{tcc\_bench}, e o firmware da placa NodeMCU, escrito em C++ sobre o \textit{framework} Arduino, com a extensão PlatformIO. O arquivo com o nome e a senha da rede Wi-Fi e o endereço do intermediário, \texttt{secrets.h}, não é reproduzido.
+
+\section{Programa de envio}
+
+\begin{lstlisting}[language=Python, title={\texttt{scripts/run\_replay.py}}]
+"""Envio das regas calculadas de um pivô para a bancada (sistema embarcado).
+
+Com --event K, envia só a rega K do arquivo, na hora (acionamento sob demanda). Sem --event,
+envia todas as regas da safra em tempo acelerado. Cada chamada é uma repetição e grava o registro
+bruto em <out-dir>/<estudo>/<pivô>/[event_<KK>/]run_<NN>.jsonl, sem sobrescrever repetições
+anteriores. O contrato das mensagens está em docs/others/contrato_mqtt.md.
+
+Exemplo (rega 13, repetição 1):
+    python scripts/run_replay.py --regas data/processed/oeste_baiano_inverno_2024/32439_regas.csv --event 13 --run 1
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from tcc_bench import replay  # noqa: E402
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--regas", required=True, type=Path, help="<pivô>_regas.csv gerado por run_study.py")
+    p.add_argument("--run", required=True, type=int, help="número da repetição (>= 1)")
+    p.add_argument("--event", type=int, help="envia só esta rega do arquivo, na hora")
+    p.add_argument("--day-seconds", type=float, default=60.0, help="segundos reais por dia da safra")
+    p.add_argument("--t-conf", type=float, default=5.0, help="prazo da confirmação, em s")
+    p.add_argument("--t-rel", type=float, default=300.0, help="prazo do relatório após a confirmação, em s")
+    p.add_argument("--attempts", type=int, default=3, help="tentativas por rega")
+    p.add_argument("--broker", default="localhost:1883", help="host:porta do broker MQTT")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "data" / "raw" / "replay")
+    args = p.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
+
+    if args.run < 1 or args.attempts < 1:
+        p.error("--run e --attempts devem ser >= 1")
+    study, pivot = args.regas.parent.name, args.regas.stem.removesuffix("_regas")
+    log_dir = args.out_dir / study / pivot
+    if args.event is not None:
+        log_dir = log_dir / f"event_{args.event:02d}"
+    log_path = log_dir / f"run_{args.run:02d}.jsonl"
+    # Verificado antes de conectar, para uma falha de conexão não deixar um registro vazio.
+    if log_path.exists():
+        p.error(f"a repetição {args.run} já existe: {log_path}")
+
+    irrigations = replay.load_irrigations(args.regas)
+    if args.event is not None:
+        try:
+            irrigations = replay.select_event(irrigations, args.event)
+        except ValueError as exc:
+            p.error(str(exc))
+    host, _, port = args.broker.rpartition(":")
+    header = {"run": args.run, "event": args.event, "study": study, "pivot": pivot,
+              "regas_csv": str(args.regas), "n_events": len(irrigations),
+              "day_seconds": args.day_seconds, "t_conf_s": args.t_conf, "t_rel_s": args.t_rel,
+              "attempts": args.attempts, "broker": args.broker}
+
+    transport = replay.MqttTransport(host, int(port))
+    try:
+        with replay.EventLog(log_path, header) as events:
+            outcomes = replay.run_replay(irrigations, args.run, transport, events,
+                                         day_seconds=args.day_seconds, t_conf=args.t_conf,
+                                         t_rel=args.t_rel, attempts=args.attempts)
+    finally:
+        transport.close()
+    logging.info("fim da repetição %d: %s", args.run, outcomes)
+    logging.info("registro: %s", log_path)
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_bench/replay.py}}]
+"""Replay acelerado das regas de um pivô na bancada, com as regras do PC do contrato (seção 3.2).
+
+A rega k é publicada em t0 + (data_k - data_1) × day_seconds. Todo evento vai para um registro
+JSON Lines. Os tempos vêm de time.perf_counter(): é monotônico e não muda com ajustes do relógio do
+sistema. Não se usa time.monotonic() porque no Windows, até o Python 3.12, ele tem resolução de
+15,6 ms, grossa demais para a latência.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import logging
+import queue
+import threading
+import time
+from dataclasses import dataclass
+from datetime import date, datetime
+from pathlib import Path
+from typing import Protocol
+
+import paho.mqtt.client as mqtt
+
+from . import protocol
+
+log = logging.getLogger(__name__)
+
+OUTCOMES = ("completed", "rejected", "not_confirmed", "no_report")
+
+
+@dataclass(frozen=True)
+class Irrigation:
+    event: int
+    date: date
+    gross_depth_mm: float
+
+
+def load_irrigations(csv_path: str | Path) -> list[Irrigation]:
+    """Lê o <pivô>_regas.csv do sistema 1; event é a posição da rega na safra, a partir de 1."""
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        rows = sorted(csv.DictReader(f), key=lambda r: r["date"])
+    return [Irrigation(i, date.fromisoformat(r["date"]), float(r["irr_gross"]))
+            for i, r in enumerate(rows, start=1)]
+
+
+def select_event(irrigations: list[Irrigation], event: int) -> list[Irrigation]:
+    """Só a rega de posição event, para o acionamento sob demanda; ela sai na hora."""
+    chosen = [irr for irr in irrigations if irr.event == event]
+    if not chosen:
+        raise ValueError(f"a rega {event} não existe; o arquivo tem {len(irrigations)} regas")
+    return chosen
+
+
+def schedule(irrigations: list[Irrigation], day_seconds: float) -> list[float]:
+    """Instante de publicação de cada rega, em segundos desde o início do replay."""
+    first = irrigations[0].date
+    return [(irr.date - first).days * day_seconds for irr in irrigations]
+
+
+class Transport(Protocol):
+    def publish(self, topic: str, payload: bytes, qos: int) -> None: ...
+
+    def get(self, timeout: float) -> tuple[str, bytes] | None:
+        """Próxima mensagem recebida, ou None se nada chegar dentro do prazo."""
+
+
+class MqttTransport:
+    """Cliente MQTT 3.1.1 do PC, com CleanSession = 1 (contrato, seção 4)."""
+
+    def __init__(self, host: str, port: int, client_id: str = "tcc-replay", timeout: float = 10.0):
+        self._inbox: queue.Queue[tuple[str, bytes]] = queue.Queue()
+        self._ready = threading.Event()
+        self._client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=client_id,
+                                   clean_session=True, protocol=mqtt.MQTTv311)
+        self._client.on_connect = self._on_connect
+        self._client.on_subscribe = lambda *_: self._ready.set()
+        self._client.on_message = lambda _c, _u, msg: self._inbox.put((msg.topic, msg.payload))
+        self._client.connect(host, port)
+        self._client.loop_start()
+        if not self._ready.wait(timeout):
+            self.close()
+            raise ConnectionError(f"sem resposta do broker em {host}:{port}")
+
+    def _on_connect(self, client, _userdata, _flags, reason_code, _properties):
+        if reason_code.is_failure:
+            log.error("o broker recusou a conexão: %s", reason_code)
+            return
+        # Com CleanSession = 1 o broker esquece as assinaturas; elas são refeitas a cada conexão.
+        client.subscribe([(protocol.TOPIC_ACK, protocol.QOS_FROM_BENCH),
+                          (protocol.TOPIC_REPORT, protocol.QOS_FROM_BENCH)])
+
+    def publish(self, topic: str, payload: bytes, qos: int) -> None:
+        self._client.publish(topic, payload, qos=qos)
+
+    def get(self, timeout: float) -> tuple[str, bytes] | None:
+        try:
+            return self._inbox.get(timeout=timeout)
+        except queue.Empty:
+            return None
+
+    def close(self) -> None:
+        self._client.disconnect()
+        self._client.loop_stop()
+
+
+class EventLog:
+    """Registro bruto de uma repetição: uma linha JSON por evento, com t_s desde a abertura."""
+
+    def __init__(self, path: str | Path, header: dict):
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # O modo "x" falha se o arquivo já existe, para não apagar uma repetição gravada.
+        self._file = open(path, "x", encoding="utf-8")
+        self._t0 = time.perf_counter()
+        self.write("header", started_at=datetime.now().astimezone().isoformat(timespec="seconds"),
+                   **header)
+
+    def elapsed(self) -> float:
+        return time.perf_counter() - self._t0
+
+    def write(self, kind: str, **fields) -> None:
+        line = {"t_s": round(self.elapsed(), 6), "kind": kind, **fields}
+        self._file.write(json.dumps(line, ensure_ascii=False) + "\n")
+        self._file.flush()
+
+    def close(self) -> None:
+        self._file.close()
+
+    def __enter__(self) -> EventLog:
+        return self
+
+    def __exit__(self, *_) -> None:
+        self.close()
+
+
+def _text(payload: bytes) -> str:
+    return payload.decode("utf-8", errors="replace")
+
+
+def _next_message(transport: Transport, events: EventLog, deadline: float):
+    """Próxima mensagem válida da bancada até o prazo (em t_s), ou None.
+
+    Tudo o que chega vai para o registro como chegou, inclusive o que não segue o contrato.
+    """
+    while (remaining := deadline - events.elapsed()) > 0:
+        item = transport.get(remaining)
+        if item is None:
+            return None
+        topic, payload = item
+        try:
+            msg = protocol.decode(topic, payload)
+        except ValueError as exc:
+            events.write("received", topic=topic, payload=_text(payload), error=str(exc))
+            continue
+        events.write("received", topic=topic, payload=_text(payload))
+        return msg
+    return None
+
+
+def _irrigate(irr: Irrigation, run: int, transport: Transport, events: EventLog,
+              scheduled_s: float, t_conf: float, t_rel: float, attempts: int) -> str:
+    key = (run, irr.event)
+    payload = protocol.encode_order(run, irr.event, irr.gross_depth_mm)
+    accepted = False
+    for attempt in range(1, attempts + 1):
+        # A nova tentativa reenvia a mesma chave; a bancada responde sem executar de novo.
+        transport.publish(protocol.TOPIC_ORDER, payload, protocol.QOS_ORDER)
+        events.write("sent", event=irr.event, attempt=attempt, date=irr.date.isoformat(),
+                     scheduled_s=scheduled_s, payload=_text(payload))
+        deadline = events.elapsed() + (t_rel if accepted else t_conf)
+        while (msg := _next_message(transport, events, deadline)) is not None:
+            if (msg.run, msg.event) != key:
+                continue
+            if isinstance(msg, protocol.Report):
+                return "completed"
+            if msg.status == protocol.REJECTED:
+                return "rejected"
+            if not accepted:
+                accepted = True
+                deadline = events.elapsed() + t_rel
+        events.write("timeout", event=irr.event, attempt=attempt,
+                     waiting="report" if accepted else "ack")
+    events.write("gave_up", event=irr.event, waiting="report" if accepted else "ack")
+    return "no_report" if accepted else "not_confirmed"
+
+
+def run_replay(irrigations: list[Irrigation], run: int, transport: Transport, events: EventLog, *,
+               day_seconds: float, t_conf: float, t_rel: float, attempts: int) -> dict[str, int]:
+    """Executa uma repetição e devolve quantas regas terminaram em cada desfecho."""
+    outcomes = dict.fromkeys(OUTCOMES, 0)
+    for irr, at in zip(irrigations, schedule(irrigations, day_seconds)):
+        # Até a hora da rega, só registra o que chegar atrasado da rega anterior.
+        while _next_message(transport, events, at) is not None:
+            pass
+        result = _irrigate(irr, run, transport, events, at, t_conf, t_rel, attempts)
+        outcomes[result] += 1
+        log.info("rega %d/%d (%s, %.2f mm): %s", irr.event, len(irrigations), irr.date,
+                 irr.gross_depth_mm, result)
+    events.write("end", outcomes=outcomes)
+    return outcomes
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_bench/protocol.py}}]
+"""Mensagens do contrato MQTT/JSON entre o PC e a bancada (docs/others/contrato_mqtt.md).
+
+JSON conforme a RFC 8259: UTF-8 e números finitos (sem NaN nem infinito).
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass
+
+TOPIC_ORDER = "irrigacao/bancada/ordem"
+TOPIC_ACK = "irrigacao/bancada/confirmacao"
+TOPIC_REPORT = "irrigacao/bancada/relatorio"
+
+QOS_ORDER = 1
+# A PubSubClient do firmware só publica em QoS 0, então a volta não passa disso.
+QOS_FROM_BENCH = 0
+
+ACCEPTED = "accepted"
+REJECTED = "rejected"
+REASONS = ("invalid_json", "invalid_field", "busy")
+
+
+@dataclass(frozen=True)
+class Ack:
+    run: int | None
+    event: int | None
+    status: str
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class Report:
+    run: int
+    event: int
+    area_m2: float
+    prescribed_volume_l: float
+    applied_volume_l: float
+    duration_ms: int
+
+
+def encode_order(run: int, event: int, gross_depth_mm: float) -> bytes:
+    if run < 1 or event < 1:
+        raise ValueError("run e event devem ser inteiros >= 1")
+    if not (math.isfinite(gross_depth_mm) and gross_depth_mm > 0):
+        raise ValueError("gross_depth_mm deve ser um número finito > 0")
+    body = {"run": run, "event": event, "gross_depth_mm": gross_depth_mm}
+    return json.dumps(body, separators=(",", ":"), allow_nan=False).encode("utf-8")
+
+
+def _is_int(v) -> bool:
+    # bool é subclasse de int em Python, mas true/false não são inteiros no JSON.
+    return isinstance(v, int) and not isinstance(v, bool)
+
+
+def _is_number(v) -> bool:
+    return (_is_int(v) or isinstance(v, float)) and math.isfinite(v)
+
+
+def decode(topic: str, payload: bytes) -> Ack | Report:
+    """Lê uma mensagem da bancada; ValueError se ela não segue o contrato."""
+    try:
+        body = json.loads(payload.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"JSON inválido: {exc}") from exc
+    if not isinstance(body, dict):
+        raise ValueError("a mensagem deve ser um objeto JSON")
+
+    if topic == TOPIC_ACK:
+        run, event = body.get("run"), body.get("event")
+        status, reason = body.get("status"), body.get("reason")
+        if not all(v is None or _is_int(v) for v in (run, event)):
+            raise ValueError("run e event devem ser inteiros ou null")
+        if status == ACCEPTED and reason is None:
+            return Ack(run, event, status)
+        if status == REJECTED and reason in REASONS:
+            return Ack(run, event, status, reason)
+        raise ValueError(f"status/reason fora do contrato: {status!r}/{reason!r}")
+
+    if topic == TOPIC_REPORT:
+        ints = ("run", "event", "duration_ms")
+        numbers = ("area_m2", "prescribed_volume_l", "applied_volume_l")
+        if not all(_is_int(body.get(k)) for k in ints):
+            raise ValueError(f"campos inteiros ausentes ou inválidos: {ints}")
+        if not all(_is_number(body.get(k)) for k in numbers):
+            raise ValueError(f"campos numéricos ausentes ou inválidos: {numbers}")
+        return Report(**{k: body[k] for k in ints + numbers})
+
+    raise ValueError(f"tópico fora do contrato: {topic}")
+\end{lstlisting}
+
+\section{Programa de avaliação}
+
+\begin{lstlisting}[language=Python, title={\texttt{scripts/evaluate\_bench.py}}]
+"""Avaliação da bancada a partir dos registros brutos do envio.
+
+Lê os run_<NN>.jsonl de uma pasta de registros e grava em <out-dir> duas tabelas:
+bancada_repeticoes_<rótulo>.csv (uma linha por rega) e bancada_resumo_<rótulo>.csv (métricas),
+com rótulo <estudo>_<pivô>[_event_<KK>].
+
+Exemplo:
+    python scripts/evaluate_bench.py --logs data/raw/replay/oeste_baiano_inverno_2024/32439/event_13
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import pandas as pd  # noqa: E402
+
+from tcc_bench import evaluation  # noqa: E402
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--logs", required=True, type=Path, help="pasta com os run_<NN>.jsonl")
+    p.add_argument("--out-dir", type=Path, default=ROOT / "results" / "metrics")
+    args = p.parse_args()
+
+    paths = list(args.logs.glob("run_*.jsonl"))
+    if not paths:
+        p.error(f"nenhum run_*.jsonl em {args.logs}")
+    pivot_dir = args.logs.parent if args.logs.name.startswith("event_") else args.logs
+    label = f"{pivot_dir.parent.name}_{pivot_dir.name}"
+    if args.logs.name.startswith("event_"):
+        label += f"_{args.logs.name}"
+
+    per_run, summary = evaluation.evaluate(paths)
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    per_run.to_csv(args.out_dir / f"bancada_repeticoes_{label}.csv", index=False, float_format="%.10g")
+    summary.to_csv(args.out_dir / f"bancada_resumo_{label}.csv", index=False, float_format="%.10g")
+    with pd.option_context("display.width", 200, "display.max_columns", None):
+        print(summary.round(4).to_string(index=False))
+    print(f"\ntabelas em {args.out_dir} ({label})")
+
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, title={\texttt{src/tcc\_bench/evaluation.py}}]
+"""Métricas da bancada a partir dos registros do envio (run_replay.py).
+
+Por rega: erro entre os volumes prescrito e aplicado, duração da aplicação e latência de ida e
+volta da confirmação, todas tiradas do registro do PC. No resumo: média, desvio padrão amostral,
+coeficiente de variação, mínimo e máximo de cada métrica, e as taxas de confirmação e de
+conclusão das regas.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import protocol
+
+METRICS = ("volume_error_ml", "volume_error_pct", "duration_s", "ack_latency_ms", "attempts")
+
+
+def run_rows(path: str | Path) -> list[dict]:
+    """Uma linha por rega enviada na repetição registrada em path."""
+    lines = [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines()]
+    run = lines[0]["run"]
+    rows: dict[int, dict] = {}
+    last_sent: dict[int, float] = {}
+    for line in lines[1:]:
+        if line["kind"] == "sent":
+            event = line["event"]
+            row = rows.setdefault(event, {
+                "run": run, "event": event, "date": line["date"],
+                "gross_depth_mm": json.loads(line["payload"])["gross_depth_mm"], "attempts": 0,
+                "confirmed": False, "completed": False, "rejected_reason": None,
+                "ack_latency_ms": np.nan, "prescribed_volume_l": np.nan,
+                "applied_volume_l": np.nan, "duration_s": np.nan,
+            })
+            row["attempts"] += 1
+            last_sent[event] = line["t_s"]
+        elif line["kind"] == "received":
+            try:
+                msg = protocol.decode(line["topic"], line["payload"].encode("utf-8"))
+            except ValueError:
+                continue
+            # Mensagens fora do contrato, de outra repetição ou de rega ainda não enviada não contam.
+            if msg.run != run or msg.event not in rows:
+                continue
+            row = rows[msg.event]
+            if isinstance(msg, protocol.Ack):
+                if msg.status == protocol.REJECTED:
+                    row["rejected_reason"] = msg.reason
+                elif np.isnan(row["ack_latency_ms"]):
+                    # Ida e volta medida a partir do envio que recebeu a resposta.
+                    row["ack_latency_ms"] = (line["t_s"] - last_sent[msg.event]) * 1000
+                    row["confirmed"] = True
+            elif not row["completed"]:
+                row.update(completed=True, confirmed=True,
+                           prescribed_volume_l=msg.prescribed_volume_l,
+                           applied_volume_l=msg.applied_volume_l,
+                           duration_s=msg.duration_ms / 1000)
+    for row in rows.values():
+        row["volume_error_ml"] = (row["applied_volume_l"] - row["prescribed_volume_l"]) * 1000
+        row["volume_error_pct"] = row["volume_error_ml"] / 10 / row["prescribed_volume_l"]
+    return list(rows.values())
+
+
+def evaluate(paths) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Tabela por rega e resumo das métricas para um conjunto de repetições."""
+    per_run = pd.DataFrame([row for path in sorted(paths) for row in run_rows(path)])
+    summary = []
+    for metric in METRICS:
+        values = per_run[metric].dropna().astype(float)
+        mean, std = values.mean(), values.std(ddof=1)
+        summary.append({"metric": metric, "n": len(values), "mean": mean, "std": std,
+                        "cv": std / mean if mean else np.nan, "min": values.min(), "max": values.max()})
+    for rate in ("confirmed", "completed"):
+        summary.append({"metric": f"{rate}_rate", "n": len(per_run), "mean": per_run[rate].mean()})
+    return per_run, pd.DataFrame(summary)
+\end{lstlisting}
+
+\section{Firmware}
+
+\begin{lstlisting}[title={\texttt{hardware/firmware/platformio.ini}}]
+; Firmware da bancada do sistema embarcado. Contrato das mensagens em docs/others/contrato_mqtt.md.
+; Versões fixas para o firmware ser reproduzível.
+
+[env:nodemcuv2]
+platform = espressif8266@4.2.1
+board = nodemcuv2
+framework = arduino
+monitor_speed = 115200
+lib_deps =
+    knolleary/PubSubClient@2.8
+    bblanchon/ArduinoJson@7.4.3
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/include/config.h}}]
+#pragma once
+
+#include <Arduino.h>
+
+// Tópicos e conexão conforme o contrato (docs/others/contrato_mqtt.md).
+constexpr char TOPIC_ORDER[] = "irrigacao/bancada/ordem";
+constexpr char TOPIC_ACK[] = "irrigacao/bancada/confirmacao";
+constexpr char TOPIC_REPORT[] = "irrigacao/bancada/relatorio";
+constexpr char MQTT_CLIENT_ID[] = "tcc-bancada";
+constexpr uint16_t MQTT_PORT = 1883;
+constexpr uint32_t MQTT_RETRY_MS = 5000;
+
+// Parâmetros da bancada sem valor na literatura: declarados como tais e ajustáveis aqui.
+// Com eles, as regas do pivô 32439 (55 a 67 mm) duram de 3,5 a 4,2 min.
+constexpr double BENCH_AREA_M2 = 0.25;
+constexpr double NOMINAL_FLOW_L_PER_MIN = 4.0;
+
+// Passo do controle por volume; a ultrapassagem máxima da meta é Q·Δt.
+constexpr uint32_t CONTROL_STEP_MS = 100;
+
+// D1, D2, D5 e D6 têm PWM e não interferem no boot (GPIO 0, 2 e 15); D0 não tem PWM.
+constexpr uint8_t LED_COUNT = 4;
+constexpr uint8_t LED_PINS[LED_COUNT] = {D1, D2, D5, D6};
+constexpr uint16_t PWM_MAX = 255;
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/src/main.cpp}}]
+#include <Arduino.h>
+#include <ESP8266WiFi.h>
+#include <PubSubClient.h>
+
+#include "config.h"
+#include "flow_source.h"
+#include "led_bar.h"
+#include "messages.h"
+#include "secrets.h"
+
+WiFiClient wifi;
+PubSubClient mqtt(wifi);
+EmulatedFlow emulated_flow(NOMINAL_FLOW_L_PER_MIN / 60.0);
+FlowSource& flow = emulated_flow;
+LedBar leds;
+
+// Estado da rega (contrato, seção 3.1): só a rega em execução e a última concluída ficam em RAM.
+bool running = false;
+uint32_t current_run = 0, current_event = 0;
+double target_l = 0.0, volume_l = 0.0;
+uint32_t start_ms = 0, last_step_ms = 0;
+uint32_t done_run = 0, done_event = 0;
+char last_report[200] = "";
+
+uint32_t last_mqtt_try_ms = 0;
+
+void publish_ack(uint32_t run, uint32_t event, const char* reason) {
+    char ack[128];
+    build_ack(ack, sizeof(ack), run, event, reason);
+    mqtt.publish(TOPIC_ACK, ack);
+    Serial.printf("rega %u/%u: %s\n", run, event, reason ? reason : "accepted");
+}
+
+void start_irrigation(const Order& order) {
+    running = true;
+    current_run = order.run;
+    current_event = order.event;
+    target_l = order.gross_depth_mm * BENCH_AREA_M2;  // 1 mm = 1 L/m²
+    volume_l = 0.0;
+    start_ms = last_step_ms = millis();
+    leds.show(0.0);
+    publish_ack(order.run, order.event, nullptr);
+}
+
+void finish_irrigation(uint32_t now) {
+    running = false;
+    leds.off();
+    Report report{current_run, current_event, BENCH_AREA_M2, target_l, volume_l, now - start_ms};
+    build_report(last_report, sizeof(last_report), report);
+    done_run = current_run;
+    done_event = current_event;
+    // Se esta publicação se perder, o PC reenvia a ordem e a placa reenvia este relatório.
+    mqtt.publish(TOPIC_REPORT, last_report);
+    Serial.printf("rega %u/%u concluida: %s\n", done_run, done_event, last_report);
+}
+
+void on_order(char*, uint8_t* payload, unsigned int length) {
+    // A PubSubClient reaproveita o buffer da mensagem recebida ao publicar, por isso a ordem é
+    // lida por completo antes de qualquer publicação.
+    Order order;
+    const char* reason = parse_order(payload, length, order);
+    if (reason) {
+        publish_ack(order.run, order.event, reason);
+        return;
+    }
+
+    if (running && order.run == current_run && order.event == current_event) {
+        publish_ack(order.run, order.event, nullptr);
+    } else if (order.run == done_run && order.event == done_event) {
+        mqtt.publish(TOPIC_REPORT, last_report);
+        Serial.printf("rega %u/%u: relatorio reenviado\n", order.run, order.event);
+    } else if (running) {
+        publish_ack(order.run, order.event, "busy");
+    } else {
+        start_irrigation(order);
+    }
+}
+
+void keep_mqtt_connected() {
+    if (mqtt.connected() || WiFi.status() != WL_CONNECTED) return;
+    uint32_t now = millis();
+    if (last_mqtt_try_ms != 0 && now - last_mqtt_try_ms < MQTT_RETRY_MS) return;
+    last_mqtt_try_ms = now;
+
+    // connect(id) usa CleanSession = 1 (contrato, seção 4), então a assinatura é refeita a cada conexão.
+    if (mqtt.connect(MQTT_CLIENT_ID)) {
+        mqtt.subscribe(TOPIC_ORDER, 1);
+        Serial.printf("MQTT conectado a %s\n", MQTT_HOST);
+    } else {
+        Serial.printf("MQTT sem conexao (estado %d)\n", mqtt.state());
+    }
+}
+
+void control_step() {
+    uint32_t now = millis();
+    if (now - last_step_ms < CONTROL_STEP_MS) return;
+    // Integra com o tempo real decorrido, que passa de Δt quando o laço atrasa.
+    volume_l += flow.flow_l_per_s() * (now - last_step_ms) / 1000.0;
+    last_step_ms = now;
+    if (volume_l >= target_l) {
+        finish_irrigation(now);
+    } else {
+        leds.show(volume_l / target_l);
+    }
+}
+
+void setup() {
+    Serial.begin(115200);
+    leds.begin();
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);  // o ESP8266 reconecta o Wi-Fi sozinho
+    mqtt.setServer(MQTT_HOST, MQTT_PORT);
+    mqtt.setCallback(on_order);
+}
+
+void loop() {
+    keep_mqtt_connected();
+    mqtt.loop();
+    if (running) control_step();
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/src/messages.h}}]
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+struct Order {
+    uint32_t run;
+    uint32_t event;
+    double gross_depth_mm;
+};
+
+struct Report {
+    uint32_t run;
+    uint32_t event;
+    double area_m2;
+    double prescribed_volume_l;
+    double applied_volume_l;
+    uint32_t duration_ms;
+};
+
+// Valida a ordem (contrato, seção 2.1). Devolve nullptr se ela é válida ou o motivo da rejeição.
+// run e event ficam em 0 quando não puderam ser lidos; na confirmação, 0 vira null.
+const char* parse_order(const uint8_t* payload, size_t length, Order& order);
+
+// Montam a confirmação (reason nullptr = "accepted") e o relatório; devolvem o tamanho do texto.
+size_t build_ack(char* out, size_t size, uint32_t run, uint32_t event, const char* reason);
+size_t build_report(char* out, size_t size, const Report& report);
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/src/messages.cpp}}]
+#include "messages.h"
+
+#include <ArduinoJson.h>
+#include <math.h>
+
+const char* parse_order(const uint8_t* payload, size_t length, Order& order) {
+    order = {0, 0, 0.0};
+    JsonDocument doc;
+    if (deserializeJson(doc, reinterpret_cast<const char*>(payload), length)) {
+        return "invalid_json";
+    }
+    if (!doc.is<JsonObject>()) {
+        return "invalid_field";
+    }
+
+    // is<uint32_t>() recusa números com parte fracionária, negativos e true/false.
+    if (doc["run"].is<uint32_t>()) order.run = doc["run"];
+    if (doc["event"].is<uint32_t>()) order.event = doc["event"];
+    if (order.run < 1 || order.event < 1 || !doc["gross_depth_mm"].is<double>()) {
+        return "invalid_field";
+    }
+    order.gross_depth_mm = doc["gross_depth_mm"];
+    if (!isfinite(order.gross_depth_mm) || order.gross_depth_mm <= 0) {
+        return "invalid_field";
+    }
+    return nullptr;
+}
+
+size_t build_ack(char* out, size_t size, uint32_t run, uint32_t event, const char* reason) {
+    JsonDocument doc;
+    if (run) doc["run"] = run; else doc["run"] = nullptr;
+    if (event) doc["event"] = event; else doc["event"] = nullptr;
+    doc["status"] = reason ? "rejected" : "accepted";
+    if (reason) doc["reason"] = reason;
+    return serializeJson(doc, out, size);
+}
+
+size_t build_report(char* out, size_t size, const Report& report) {
+    JsonDocument doc;
+    doc["run"] = report.run;
+    doc["event"] = report.event;
+    doc["area_m2"] = report.area_m2;
+    doc["prescribed_volume_l"] = report.prescribed_volume_l;
+    doc["applied_volume_l"] = report.applied_volume_l;
+    doc["duration_ms"] = report.duration_ms;
+    return serializeJson(doc, out, size);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/src/led\_bar.h}}]
+#pragma once
+
+#include <Arduino.h>
+
+#include "config.h"
+
+// Barra de nível: cada LED vale 25% do volume prescrito. O LED da faixa em curso aumenta o
+// brilho conforme a faixa enche, e os anteriores ficam no máximo.
+class LedBar {
+public:
+    void begin() {
+        // Explícito porque versões antigas do núcleo usavam 0 a 1023.
+        analogWriteRange(PWM_MAX);
+        for (uint8_t pin : LED_PINS) {
+            pinMode(pin, OUTPUT);
+            analogWrite(pin, 0);
+        }
+    }
+
+    void show(double fraction) {
+        for (uint8_t i = 0; i < LED_COUNT; i++) {
+            double level = constrain(LED_COUNT * fraction - i, 0.0, 1.0);
+            analogWrite(LED_PINS[i], lround(level * PWM_MAX));
+        }
+    }
+
+    void off() { show(0.0); }
+};
+\end{lstlisting}
+
+\begin{lstlisting}[language=C++, title={\texttt{hardware/firmware/src/flow\_source.h}}]
+#pragma once
+
+// Fonte da vazão usada pelo controle. Um sensor de vazão real pode substituir a emulada
+// implementando esta mesma interface.
+class FlowSource {
+public:
+    virtual ~FlowSource() = default;
+    virtual double flow_l_per_s() = 0;
+};
+
+// Vazão constante, igual à nominal, sem ruído.
+class EmulatedFlow : public FlowSource {
+public:
+    explicit EmulatedFlow(double nominal_l_per_s) : nominal_l_per_s_(nominal_l_per_s) {}
+    double flow_l_per_s() override { return nominal_l_per_s_; }
+
+private:
+    double nominal_l_per_s_;
+};
+\end{lstlisting}
