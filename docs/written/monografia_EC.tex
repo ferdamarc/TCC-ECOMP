@@ -453,7 +453,7 @@ ETc = K_c \cdot ETo .
 \end{equation}
 
 Na abordagem tabelada, o ciclo é dividido em quatro estágios definidos pela cobertura do solo \cite{allen1998fao56}: o inicial vai do plantio até cerca de 10\% de cobertura; o de desenvolvimento, até a cobertura efetiva, que corresponde a uma fração de cobertura $f_c$ de cerca de 0,7--0,8; o intermediário, até o início da maturação; e o final, até a colheita. O Kc é constante nos estágios inicial ($K_{c,ini}$) e intermediário ($K_{c,mid}$) e varia linearmente nos demais.
-Os valores tabelados de $K_{c,mid}$ (e o do estágio final, $K_{c,end}$, quando maior que 0,45) referem-se a umidade relativa mínima de 45\% e vento de 2~m/s e são ajustados ao clima local por \cite{allen1998fao56}:
+Os valores tabelados de $K_{c,mid}$ (e o do estágio final, $K_{c,end}$, quando maior que 0,45) referem-se à umidade relativa mínima ($UR_{min}$) de 45\% e ao vento de 2~m/s e são ajustados ao clima local por \cite{allen1998fao56}:
 
 \begin{equation}
 K_{c,mid} = K_{c,mid(Tab)} + \left[0{,}04\,(u_2 - 2) - 0{,}004\,(UR_{min} - 45)\right]\left(\frac{h}{3}\right)^{0{,}3}
@@ -562,7 +562,7 @@ LE = R_n - G - H ,
 \label{eq:be}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa ($EF$), suposta constante ao longo do dia,
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$, em que $\rho$ é a densidade do ar, $c_p$ o calor específico do ar à pressão constante e $r_{ah}$ a resistência aerodinâmica ao transporte de calor, depende da diferença de temperatura $dT$ próxima à superfície, modelada como $dT = a\,T_s + b$, em que $T_s$ é a temperatura da superfície. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa ($EF$), suposta constante ao longo do dia,
 
 \begin{equation}
 EF = \frac{LE}{R_n - G} ,
