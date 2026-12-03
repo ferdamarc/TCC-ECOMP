@@ -1,0 +1,8 @@
+metric,n,mean,std,cv,min,max
+volume_error_ml,3,4.16667,0,0,4.16667,4.16667
+volume_error_pct,3,0.02394293923,0,0,0.02394293923,0.02394293923
+duration_s,3,261.1,0,0,261.1,261.1
+ack_latency_ms,3,85.35433333,34.63948662,0.4058316112,48.531,117.291
+attempts,3,1,0,0,1,1
+confirmed_rate,3,1,,,,
+completed_rate,3,1,,,,
