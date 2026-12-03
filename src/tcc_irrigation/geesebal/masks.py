@@ -5,7 +5,6 @@
 A máscara reproduz na QA_PIXEL da Collection 2 a do original na `pixel_qa` da Collection 1:
 só pixels claros ou de água, sem nuvem, sombra ou neve e com baixa confiança de nuvem e de cirro.
 """
-import ee
 
 
 def _bits(qa, start, n):
