@@ -78,7 +78,7 @@ PREAMBLE = r"""%% Gerado por scripts/make_appendix.py a partir do código do rep
   basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries, commentstyle=\itshape,
   numbers=left, numberstyle=\tiny, numbersep=6pt, frame=tb, framesep=4pt, xleftmargin=1.5em,
   breaklines=true, postbreak=\mbox{$\hookrightarrow$\space}, columns=fixed, keepspaces=true,
-  showstringspaces=false, tabsize=4, extendedchars=true,
+  showstringspaces=false, tabsize=4, extendedchars=true, upquote=true,
   literate=%LITERATE%
 }
 """
