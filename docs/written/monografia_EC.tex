@@ -1277,7 +1277,7 @@ Como pode ser visto na Tabela~\ref{tab:res_balanco} e na Figura~\ref{fig:res_bal
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL, e a Figura~\ref{fig:res_etc_eta}, os pares de cada pivô. Nos três pivôs, o MBE foi positivo, ou seja, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O pivô 79545 teve a melhor concordância, com o menor viés e o menor erro. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, de duas a quatro vezes o erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL, o que sugere que a diferença não se deve apenas ao erro da referência. O MAE, menos sensível aos erros grandes, ficou entre cerca de 0,6 e 1,5~mm/dia.
+A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a ETc e a ETa do geeSEBAL. A Figura~\ref{fig:res_etc_eta} compara, em cada passagem do Landsat dentro do ciclo, a ETa do geeSEBAL, no eixo horizontal, com a ETc estimada para o mesmo dia, no eixo vertical, e a cor e a forma de cada ponto indicam o estágio da cultura na data da passagem. A reta 1:1 marca a igualdade entre as duas, e os pontos acima dela são passagens em que a ETc superou a ETa. Nos três pivôs, o MBE foi positivo, ou seja, a ETc ficou, em média, acima da ETa: o PBIAS nas datas das passagens variou de cerca de 9\% a 29\%, e, no acumulado do ciclo, a ETc superou a ETa em cerca de 3\% a 21\%. O pivô 79545 teve a melhor concordância, com o menor viés e o menor erro. O RMSE ficou entre cerca de 1,0 e 1,7~mm/dia, de duas a quatro vezes o erro de 0,46~mm/dia obtido por \citeonline{goncalves2022geesebal} para o próprio geeSEBAL, o que sugere que a diferença não se deve apenas ao erro da referência. O MAE, menos sensível aos erros grandes, ficou entre cerca de 0,6 e 1,5~mm/dia.
 
 \begin{table}[htb]
   \centering
@@ -1299,11 +1299,11 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-De acordo com os resultados mostrados na [CITAR AQUI, SEJA TABELA OU FIGURA] diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
+De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
 
 \begin{figure}[H]
   \centering
-  \caption{ETc estimada e ETa do geeSEBAL nas datas das passagens do Landsat}
+  \caption{ETc estimada e ETa do geeSEBAL em cada passagem do Landsat, por estágio da cultura}
   \label{fig:res_etc_eta}
   \begin{minipage}[t]{0.32\textwidth}
     \centering
@@ -1323,7 +1323,7 @@ De acordo com os resultados mostrados na [CITAR AQUI, SEJA TABELA OU FIGURA] dif
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545, como mostrado na [CITAR AQUI, SEJA TABELA OU FIGURA]. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
+No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545, como mostrado na Figura~\ref{fig:res_etc_eta}. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
 
 \section{Sistema IoT}
 \label{sec:res_embarcado}
@@ -1356,7 +1356,7 @@ As três repetições de cada rega foram acionadas em sequência por um único c
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, foi possível perceber o LED da faixa em curso acendendo aos poucos, efeito do controle de brilho por PWM que as figuras não registram bem. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
+Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, o LED da faixa em curso acendia aos poucos, efeito do controle de brilho por PWM. Nas fotos da Figura~\ref{fig:leds_rega}, essa diferença de brilho aparece pouco, mas ela é visível na Figura~\ref{fig:ligacao_leds}, em que o LED vermelho, de uma faixa já concluída, está no brilho máximo, e o primeiro amarelo, da faixa em curso, ainda tem brilho parcial. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
 
 \begin{figure}[H]
   \centering
@@ -1400,17 +1400,17 @@ A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e 
     \hline
     Pivô & Repetição & Erro (\%) & Duração (s) & Latência (ms) \\
     \hline
-    32439 & 1 & 0,0100 &  & 36 \\
-     & 2 & 0,0104 & 250,9 & 106 \\
-     & 3 & 0,0100 &  & 169 \\
+    32439 & 1 & 0,0100 & 250,900 & 36 \\
+     & 2 & 0,0104 & 250,901 & 106 \\
+     & 3 & 0,0100 & 250,900 & 169 \\
     \hline
-    93650 & 1 & 0,0002 &  & 39 \\
-     & 2 & 0,0000 & 457,8 & 74 \\
-     & 3 & 0,0000 &  & 92 \\
+    93650 & 1 & 0,0002 & 457,801 & 39 \\
+     & 2 & 0,0000 & 457,800 & 74 \\
+     & 3 & 0,0000 & 457,800 & 92 \\
     \hline
-    79545 & 1 & 0,0239 &  & 85 \\
-     & 2 & 0,0239 & 261,1 & 108 \\
-     & 3 & 0,0243 &  & 84 \\
+    79545 & 1 & 0,0239 & 261,100 & 85 \\
+     & 2 & 0,0239 & 261,100 & 108 \\
+     & 3 & 0,0243 & 261,101 & 84 \\
     \hline
   \end{tabular}
   \legend{Fonte: Autoria própria.}
@@ -1438,9 +1438,9 @@ A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e 
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-O volume prescrito informado pela placa NodeMCU foi exatamente o produto da lâmina calculada pela área da bancada, o que mostra que a lâmina chegou à placa sem alteração e foi convertida corretamente. Em todas as repetições, o volume aplicado foi igual ou maior que o prescrito, com erro máximo de cerca de 0,02\%, como mostrado na Tabela~\cite{tab:}. Esse excesso pode ser caracterizado pela discretização do controle: a rega termina no primeiro passo em que o volume acumulado alcança o prescrito, e cada passo aplica cerca de 6,7~mL. Na rega do pivô 32439, o volume prescrito é alcançado a três quartos de um passo e a rega só termina no fim desse passo, o que explica o erro de cerca de 0,01\%. Na do pivô 79545, ele é alcançado a pouco mais de um terço de um passo e o erro chega a cerca de 0,02\%, embora essa rega seja menor que a do pivô 93650, em que o volume coincide com o fim de um passo e o erro é praticamente nulo. Na Tabela~\ref{tab:}, nota-se que o coeficiente de variação do erro nesse pivô, de 173\%, o que não indica uma dispersão alta: como o erro médio dessa rega é praticamente nulo, uma diferença de cerca de 0,07~mL entre as repetições já representa uma fração grande da média. O erro, portanto, não cresce com o tamanho da rega e fica entre zero e o volume de um passo. Como a vazão é emulada e constante, esse erro reflete apenas a discretização; com um sensor de vazão real, a variação da vazão e o erro do sensor se somariam a ele.
+O volume prescrito, calculado pela placa NodeMCU e informado no relatório, foi exatamente o produto da lâmina calculada pela área da bancada, o que mostra que a lâmina chegou à placa sem alteração e foi convertida corretamente. Em todas as repetições, o volume aplicado foi igual ou maior que o prescrito, com erro máximo de cerca de 0,02\%, como mostrado na Tabela~\ref{tab:repeticoes_bancada}. Esse excesso pode ser caracterizado pela discretização do controle: a rega termina no primeiro passo em que o volume acumulado alcança o prescrito, e cada passo aplica cerca de 6,7~mL. Na rega do pivô 32439, o volume prescrito é alcançado a três quartos de um passo e a rega só termina no fim desse passo, o que explica o erro de cerca de 0,01\%. Na do pivô 79545, ele é alcançado a pouco mais de um terço de um passo e o erro chega a cerca de 0,02\%, embora essa rega seja menor que a do pivô 93650, em que o volume coincide com o fim de um passo e o erro é praticamente nulo. Na Tabela~\ref{tab:resumo_bancada}, o coeficiente de variação do erro no pivô 93650, de 173\%, não indica uma dispersão alta: como o erro médio dessa rega é praticamente nulo, uma diferença de cerca de 0,07~mL entre as repetições já representa uma fração grande da média. O erro, portanto, não cresce com o tamanho da rega e fica entre zero e o volume de um passo. Como a vazão é emulada e constante, esse erro reflete apenas a discretização; com um sensor de vazão real, a variação da vazão e o erro do sensor se somariam a ele.
 
-Pode-se observar também, na Tabela~\ref{tab:}, que a duração foi praticamente constante entre as repetições, com diferenças de no máximo 1~ms, e coincidiu com a esperada, a menos do arredondamento ao passo de 100~ms. Já a latência da confirmação ficou entre cerca de 35 e 170~ms, valores baixos. Ela inclui a passagem da prescrição e da confirmação pela rede Wi-Fi e o tratamento da prescrição pela placa. Como o programa de envio e o intermediário rodam no mesmo computador, a rede sem fio é o único trecho da comunicação fora dele. Nesta aplicação, a latência não é um ponto crítico, já que mesmo o maior valor é desprezível diante da duração de uma rega, de alguns minutos. O essencial é a integridade da prescrição, que chegou à placa sem alteração em todas as repetições.
+Pode-se observar também, na Tabela~\ref{tab:repeticoes_bancada}, que a duração foi praticamente constante entre as repetições, com diferenças de no máximo 1~ms, e coincidiu com a esperada, mostrada na Tabela~\ref{tab:regas_bancada}, a menos do arredondamento ao passo de 100~ms. Já a latência da confirmação ficou entre cerca de 35 e 170~ms, valores baixos. Ela inclui a passagem da prescrição e da confirmação pela rede Wi-Fi e o tratamento da prescrição pela placa. Como o programa de envio e o intermediário rodam no mesmo computador, a rede sem fio é o único trecho da comunicação fora dele. Nesta aplicação, a latência não é um ponto crítico, já que mesmo o maior valor é desprezível diante da duração de uma rega, de alguns minutos. O essencial é a integridade da prescrição, que chegou à placa sem alteração em todas as repetições.
 
 Na verificação da reconexão, a placa voltou a se conectar sozinha, sem reinício, nas duas vezes em que a rede foi desligada e religada. Na segunda, acompanhada pela saída serial, a placa ficou cerca de 1 minuto sem rede, voltou à rede antes do computador e passou a tentar a conexão com o intermediário a cada 5~s, refazendo-a poucos segundos depois de o computador voltar à rede.
 
