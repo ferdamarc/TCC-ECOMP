@@ -75,8 +75,7 @@ def main() -> None:
         pairs.round(3).to_csv(metrics_dir / f"pares_etc_eta_{name}.csv", index_label="date")
         m = sebal_metrics(pairs, summary)
         m.round(3).to_csv(metrics_dir / f"validacao_geesebal_{name}.csv", index=False)
-        print("\nETc × ETa geeSEBAL (referência: geeSEBAL × torre de fluxo, RMSE 0,46 mm/dia — "
-              "Gonçalves et al., 2022):")
+        print("\nETc × ETa geeSEBAL:")
         print(m.round(2).to_string(index=False))
 
 
