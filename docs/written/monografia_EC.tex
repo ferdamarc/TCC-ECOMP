@@ -24,6 +24,7 @@
 \usepackage{graphicx}			% Inclusão de gráficos
 \usepackage{float}				% Posição fixa das figuras com [H]
 \usepackage{listings}			% Código nos apêndices
+\setlength{\emergencystretch}{3em}	% Evita linhas que passam da margem
 \usepackage{amsmath}			% Equações matemáticas
 % ---
 
@@ -1048,7 +1049,8 @@ As mensagens são objetos em notação de objetos JavaScript (JSON, do inglês \
   \centering
   \caption{Campos das mensagens do sistema IoT}
   \label{tab:mensagens}
-  \begin{tabular}{lllll}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{@{}lllll@{}}
     \hline
     Mensagem & Campo & Tipo & Unidade & Conteúdo \\
     \hline
