@@ -41,7 +41,7 @@ def run_rows(path: str | Path) -> list[dict]:
                 msg = protocol.decode(line["topic"], line["payload"].encode("utf-8"))
             except ValueError:
                 continue
-            # Mensagens fora do contrato, de outra repetição ou de rega ainda não enviada não contam.
+            # Mensagens fora do protocolo, de outra repetição ou de rega ainda não enviada não contam.
             if msg.run != run or msg.event not in rows:
                 continue
             row = rows[msg.event]

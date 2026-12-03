@@ -43,7 +43,7 @@ def interpolate_daily(obs: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
     return s.reindex(index)
 
 
-# --------------------------------------------------------------------------- GEE
+# GEE
 
 def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> ee.ImageCollection:
     """Sentinel-2 SR com máscara Cloud Score+ e banda NDVI. """

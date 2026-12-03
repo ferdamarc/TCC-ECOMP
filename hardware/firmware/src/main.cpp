@@ -14,7 +14,7 @@ EmulatedFlow emulated_flow(NOMINAL_FLOW_L_PER_MIN / 60.0);
 FlowSource& flow = emulated_flow;
 LedBar leds;
 
-// Estado da rega (contrato, seção 3.1): só a rega em execução e a última concluída ficam em RAM.
+// Estado da rega: só a rega em execução e a última concluída ficam em RAM.
 bool running = false;
 uint32_t current_run = 0, current_event = 0;
 double target_l = 0.0, volume_l = 0.0;
@@ -82,7 +82,7 @@ void keep_mqtt_connected() {
     if (last_mqtt_try_ms != 0 && now - last_mqtt_try_ms < MQTT_RETRY_MS) return;
     last_mqtt_try_ms = now;
 
-    // connect(id) usa CleanSession = 1 (contrato, seção 4), então a assinatura é refeita a cada conexão.
+    // connect(id) usa CleanSession = 1, então a assinatura é refeita a cada conexão.
     if (mqtt.connect(MQTT_CLIENT_ID)) {
         mqtt.subscribe(TOPIC_ORDER, 1);
         Serial.printf("MQTT conectado a %s\n", MQTT_HOST);

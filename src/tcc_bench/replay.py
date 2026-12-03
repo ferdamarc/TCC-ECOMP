@@ -1,4 +1,4 @@
-"""Replay acelerado das regas de um pivô na bancada, com as regras do PC do contrato (seção 3.2).
+"""Replay acelerado das regas de um pivô na bancada, com as regras de envio do PC.
 
 A rega k é publicada em t0 + (data_k - data_1) × day_seconds. Todo evento vai para um registro
 JSON Lines. Os tempos vêm de time.perf_counter(): é monotônico e não muda com ajustes do relógio do
@@ -35,7 +35,7 @@ class Irrigation:
 
 
 def load_irrigations(csv_path: str | Path) -> list[Irrigation]:
-    """Lê o <pivô>_regas.csv do sistema 1; event é a posição da rega na safra, a partir de 1."""
+    """Lê o <pivô>_regas.csv do sistema de estimativa; event é a posição da rega na safra, a partir de 1."""
     with open(csv_path, newline="", encoding="utf-8") as f:
         rows = sorted(csv.DictReader(f), key=lambda r: r["date"])
     return [Irrigation(i, date.fromisoformat(r["date"]), float(r["irr_gross"]))
@@ -64,7 +64,7 @@ class Transport(Protocol):
 
 
 class MqttTransport:
-    """Cliente MQTT 3.1.1 do PC, com CleanSession = 1 (contrato, seção 4)."""
+    """Cliente MQTT 3.1.1 do PC, com CleanSession = 1."""
 
     def __init__(self, host: str, port: int, client_id: str = "tcc-replay", timeout: float = 10.0):
         self._inbox: queue.Queue[tuple[str, bytes]] = queue.Queue()
@@ -139,7 +139,7 @@ def _text(payload: bytes) -> str:
 def _next_message(transport: Transport, events: EventLog, deadline: float):
     """Próxima mensagem válida da bancada até o prazo (em t_s), ou None.
 
-    Tudo o que chega vai para o registro como chegou, inclusive o que não segue o contrato.
+    Tudo o que chega vai para o registro como chegou, inclusive o que não segue o protocolo.
     """
     while (remaining := deadline - events.elapsed()) > 0:
         item = transport.get(remaining)

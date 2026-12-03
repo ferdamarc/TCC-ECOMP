@@ -26,7 +26,7 @@ TOA_COLLECTION = {'LANDSAT_8': 'LANDSAT/LC08/C02/T1_TOA', 'LANDSAT_9': 'LANDSAT/
 
 class Image():
 
-    # ENDMEMBERS DEFAULT — ALLEN ET AL. (2013), COMO NO ORIGINAL
+    # ENDMEMBERS DEFAULT, COMO NO ORIGINAL
     def __init__(self,
                  image,
                  NDVI_cold=5,

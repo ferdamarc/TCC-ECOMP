@@ -1,9 +1,9 @@
-"""Envio das regas calculadas de um pivô para a bancada (sistema embarcado).
+"""Envio das regas calculadas de um pivô para a bancada.
 
 Com --event K, envia só a rega K do arquivo, na hora (acionamento sob demanda). Sem --event,
 envia todas as regas da safra em tempo acelerado. Cada chamada é uma repetição e grava o registro
 bruto em <out-dir>/<estudo>/<pivô>/[event_<KK>/]run_<NN>.jsonl, sem sobrescrever repetições
-anteriores. O contrato das mensagens está em docs/others/contrato_mqtt.md.
+anteriores.
 
 Exemplo (rega 13, repetição 1):
     python scripts/run_replay.py --regas data/processed/oeste_baiano_inverno_2024/32439_regas.csv --event 13 --run 1

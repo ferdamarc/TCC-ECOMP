@@ -19,7 +19,7 @@ def _dumps(body: dict) -> bytes:
 
 
 class FakeBench:
-    """Bancada instantânea que segue as regras do contrato (seção 3.1) e pode perder mensagens."""
+    """Bancada instantânea que segue as regras da placa e pode perder mensagens."""
 
     def __init__(self, drop_orders=0, drop_reports=0, reject=None, duplicate_reports=False):
         self.drop_orders = drop_orders

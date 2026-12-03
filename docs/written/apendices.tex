@@ -1020,7 +1020,7 @@ def interpolate_daily(obs: pd.Series, index: pd.DatetimeIndex) -> pd.Series:
     return s.reindex(index)
 
 
-# --------------------------------------------------------------------------- GEE
+# GEE
 
 def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> ee.ImageCollection:
     """Sentinel-2 SR com máscara Cloud Score+ e banda NDVI. """
@@ -1716,7 +1716,7 @@ TOA_COLLECTION = {'LANDSAT_8': 'LANDSAT/LC08/C02/T1_TOA', 'LANDSAT_9': 'LANDSAT/
 
 class Image():
 
-    # ENDMEMBERS DEFAULT — ALLEN ET AL. (2013), COMO NO ORIGINAL
+    # ENDMEMBERS DEFAULT, COMO NO ORIGINAL
     def __init__(self,
                  image,
                  NDVI_cold=5,
@@ -1837,7 +1837,7 @@ def f_cloudMaskL89_C2(image):
     return image.updateMask(mask)
 
 
-# ALBEDO — TASUMI ET AL. (2008) COM COEFICIENTES DE KE ET AL. (2016) PARA O OLI.
+# ALBEDO: COEFICIENTES DO ORIGINAL PARA O OLI.
 # O mesmo conjunto é usado para o OLI-2 (Landsat 9) pela versão Collection 2 dos próprios
 # autores (et-brasil/openet-geesebal, função albedo_l89).
 def f_albedoL8(image):
@@ -1858,8 +1858,8 @@ def f_albedoL8(image):
 # Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE). Única alteração: ordenação da
 # imagem horária seguinte (ver comentário em NEXT_IMAGE).
 # https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/meteorology.py
-#----------------------------------------------------------------------------------------#
-#---------------------------------------//GEESEBAL//-------------------------------------#
+#------------------------------------------------------------------------------#
+#---------------------------------//GEESEBAL//---------------------------------#
 #GEESEBAL - GOOGLE EARTH ENGINE APP FOR SURFACE ENERGY BALANCE ALGORITHM FOR LAND (SEBAL)
 #CREATE BY: LEONARDO LAIPELT, RAFAEL KAYSER, ANDERSON RUHOFF AND AYAN FLEISCHMANN
 #PROJECT - ET BRASIL https://etbrasil.org/
@@ -1871,9 +1871,9 @@ def f_albedoL8(image):
 #VERSION 0.1.1
 #CONTACT US: leonardo.laipelt@ufrgs.br
 
-#----------------------------------------------------------------------------------------#
-#----------------------------------------------------------------------------------------#
-#----------------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
 
 #PYTHON PACKAGES
 #Call EE
@@ -1899,7 +1899,7 @@ def get_meteorology(image,time_start):
     PREVIOUS_IMAGE=(DATASET.filter(ee.Filter.date(PREVIOUS_TIME,TIME_START_NUM))
                           .limit(1, 'system:time_start', False).first())
 
-    # CORREÇÃO DA PORTAGEM: ORDEM CRESCENTE (True), PARA PEGAR A HORA MAIS PRÓXIMA APÓS A
+    # CORREÇÃO DA ORDENAÇÃO: ORDEM CRESCENTE (True), PARA PEGAR A HORA MAIS PRÓXIMA APÓS A
     # PASSAGEM; O ORIGINAL USAVA False E PEGAVA A ÚLTIMA DA JANELA DE 3 H. A INTERPOLAÇÃO
     # LINEAR (DELTA_TIME) JÁ USA OS TEMPOS REAIS DAS DUAS IMAGENS, ENTÃO SÓ MUDA O PONTO.
     NEXT_IMAGE=(DATASET.filter(ee.Filter.date(TIME_START_NUM,NEXT_TIME))
@@ -2043,12 +2043,12 @@ Este apêndice reúne o código do sistema IoT: o programa de envio e o programa
 \section{Programa de envio}
 
 \begin{lstlisting}[language=Python, title={\texttt{scripts/run\_replay.py}}]
-"""Envio das regas calculadas de um pivô para a bancada (sistema embarcado).
+"""Envio das regas calculadas de um pivô para a bancada.
 
 Com --event K, envia só a rega K do arquivo, na hora (acionamento sob demanda). Sem --event,
 envia todas as regas da safra em tempo acelerado. Cada chamada é uma repetição e grava o registro
 bruto em <out-dir>/<estudo>/<pivô>/[event_<KK>/]run_<NN>.jsonl, sem sobrescrever repetições
-anteriores. O contrato das mensagens está em docs/others/contrato_mqtt.md.
+anteriores.
 
 Exemplo (rega 13, repetição 1):
     python scripts/run_replay.py --regas data/processed/oeste_baiano_inverno_2024/32439_regas.csv --event 13 --run 1
@@ -2120,7 +2120,7 @@ if __name__ == "__main__":
 \end{lstlisting}
 
 \begin{lstlisting}[language=Python, title={\texttt{src/tcc\_bench/replay.py}}]
-"""Replay acelerado das regas de um pivô na bancada, com as regras do PC do contrato (seção 3.2).
+"""Replay acelerado das regas de um pivô na bancada, com as regras de envio do PC.
 
 A rega k é publicada em t0 + (data_k - data_1) × day_seconds. Todo evento vai para um registro
 JSON Lines. Os tempos vêm de time.perf_counter(): é monotônico e não muda com ajustes do relógio do
@@ -2157,7 +2157,7 @@ class Irrigation:
 
 
 def load_irrigations(csv_path: str | Path) -> list[Irrigation]:
-    """Lê o <pivô>_regas.csv do sistema 1; event é a posição da rega na safra, a partir de 1."""
+    """Lê o <pivô>_regas.csv do sistema de estimativa; event é a posição da rega na safra, a partir de 1."""
     with open(csv_path, newline="", encoding="utf-8") as f:
         rows = sorted(csv.DictReader(f), key=lambda r: r["date"])
     return [Irrigation(i, date.fromisoformat(r["date"]), float(r["irr_gross"]))
@@ -2186,7 +2186,7 @@ class Transport(Protocol):
 
 
 class MqttTransport:
-    """Cliente MQTT 3.1.1 do PC, com CleanSession = 1 (contrato, seção 4)."""
+    """Cliente MQTT 3.1.1 do PC, com CleanSession = 1."""
 
     def __init__(self, host: str, port: int, client_id: str = "tcc-replay", timeout: float = 10.0):
         self._inbox: queue.Queue[tuple[str, bytes]] = queue.Queue()
@@ -2261,7 +2261,7 @@ def _text(payload: bytes) -> str:
 def _next_message(transport: Transport, events: EventLog, deadline: float):
     """Próxima mensagem válida da bancada até o prazo (em t_s), ou None.
 
-    Tudo o que chega vai para o registro como chegou, inclusive o que não segue o contrato.
+    Tudo o que chega vai para o registro como chegou, inclusive o que não segue o protocolo.
     """
     while (remaining := deadline - events.elapsed()) > 0:
         item = transport.get(remaining)
@@ -2322,7 +2322,7 @@ def run_replay(irrigations: list[Irrigation], run: int, transport: Transport, ev
 \end{lstlisting}
 
 \begin{lstlisting}[language=Python, title={\texttt{src/tcc\_bench/protocol.py}}]
-"""Mensagens do contrato MQTT/JSON entre o PC e a bancada (docs/others/contrato_mqtt.md).
+"""Mensagens MQTT/JSON do protocolo entre o PC e a bancada.
 
 JSON conforme a RFC 8259: UTF-8 e números finitos (sem NaN nem infinito).
 """
@@ -2382,7 +2382,7 @@ def _is_number(v) -> bool:
 
 
 def decode(topic: str, payload: bytes) -> Ack | Report:
-    """Lê uma mensagem da bancada; ValueError se ela não segue o contrato."""
+    """Lê uma mensagem da bancada; ValueError se ela não segue o protocolo."""
     try:
         body = json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -2399,7 +2399,7 @@ def decode(topic: str, payload: bytes) -> Ack | Report:
             return Ack(run, event, status)
         if status == REJECTED and reason in REASONS:
             return Ack(run, event, status, reason)
-        raise ValueError(f"status/reason fora do contrato: {status!r}/{reason!r}")
+        raise ValueError(f"status/reason fora do protocolo: {status!r}/{reason!r}")
 
     if topic == TOPIC_REPORT:
         ints = ("run", "event", "duration_ms")
@@ -2410,7 +2410,7 @@ def decode(topic: str, payload: bytes) -> Ack | Report:
             raise ValueError(f"campos numéricos ausentes ou inválidos: {numbers}")
         return Report(**{k: body[k] for k in ints + numbers})
 
-    raise ValueError(f"tópico fora do contrato: {topic}")
+    raise ValueError(f"tópico fora do protocolo: {topic}")
 \end{lstlisting}
 
 \section{Programa de avaliação}
@@ -2510,7 +2510,7 @@ def run_rows(path: str | Path) -> list[dict]:
                 msg = protocol.decode(line["topic"], line["payload"].encode("utf-8"))
             except ValueError:
                 continue
-            # Mensagens fora do contrato, de outra repetição ou de rega ainda não enviada não contam.
+            # Mensagens fora do protocolo, de outra repetição ou de rega ainda não enviada não contam.
             if msg.run != run or msg.event not in rows:
                 continue
             row = rows[msg.event]
@@ -2549,7 +2549,7 @@ def evaluate(paths) -> tuple[pd.DataFrame, pd.DataFrame]:
 \section{Firmware}
 
 \begin{lstlisting}[title={\texttt{hardware/firmware/platformio.ini}}]
-; Firmware da bancada do sistema embarcado. Contrato das mensagens em docs/others/contrato_mqtt.md.
+; Firmware da placa NodeMCU da bancada.
 ; Versões fixas para o firmware ser reproduzível.
 
 [env:nodemcuv2]
@@ -2567,7 +2567,7 @@ lib_deps =
 
 #include <Arduino.h>
 
-// Tópicos e conexão conforme o contrato (docs/others/contrato_mqtt.md).
+// Tópicos MQTT e parâmetros de conexão.
 constexpr char TOPIC_ORDER[] = "irrigacao/bancada/ordem";
 constexpr char TOPIC_ACK[] = "irrigacao/bancada/confirmacao";
 constexpr char TOPIC_REPORT[] = "irrigacao/bancada/relatorio";
@@ -2575,7 +2575,7 @@ constexpr char MQTT_CLIENT_ID[] = "tcc-bancada";
 constexpr uint16_t MQTT_PORT = 1883;
 constexpr uint32_t MQTT_RETRY_MS = 5000;
 
-// Parâmetros da bancada sem valor na literatura: declarados como tais e ajustáveis aqui.
+// Parâmetros da bancada em escala, ajustáveis aqui.
 // Com eles, as regas do pivô 32439 (55 a 67 mm) duram de 3,5 a 4,2 min.
 constexpr double BENCH_AREA_M2 = 0.25;
 constexpr double NOMINAL_FLOW_L_PER_MIN = 4.0;
@@ -2606,7 +2606,7 @@ EmulatedFlow emulated_flow(NOMINAL_FLOW_L_PER_MIN / 60.0);
 FlowSource& flow = emulated_flow;
 LedBar leds;
 
-// Estado da rega (contrato, seção 3.1): só a rega em execução e a última concluída ficam em RAM.
+// Estado da rega: só a rega em execução e a última concluída ficam em RAM.
 bool running = false;
 uint32_t current_run = 0, current_event = 0;
 double target_l = 0.0, volume_l = 0.0;
@@ -2674,7 +2674,7 @@ void keep_mqtt_connected() {
     if (last_mqtt_try_ms != 0 && now - last_mqtt_try_ms < MQTT_RETRY_MS) return;
     last_mqtt_try_ms = now;
 
-    // connect(id) usa CleanSession = 1 (contrato, seção 4), então a assinatura é refeita a cada conexão.
+    // connect(id) usa CleanSession = 1, então a assinatura é refeita a cada conexão.
     if (mqtt.connect(MQTT_CLIENT_ID)) {
         mqtt.subscribe(TOPIC_ORDER, 1);
         Serial.printf("MQTT conectado a %s\n", MQTT_HOST);
@@ -2733,7 +2733,7 @@ struct Report {
     uint32_t duration_ms;
 };
 
-// Valida a ordem (contrato, seção 2.1). Devolve nullptr se ela é válida ou o motivo da rejeição.
+// Valida a ordem. Devolve nullptr se ela é válida ou o motivo da rejeição.
 // run e event ficam em 0 quando não puderam ser lidos; na confirmação, 0 vira null.
 const char* parse_order(const uint8_t* payload, size_t length, Order& order);
 

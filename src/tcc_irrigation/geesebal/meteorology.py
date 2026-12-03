@@ -1,8 +1,8 @@
 # Adaptado de et-brasil/geeSEBAL v0.1.1 (MIT, ver LICENSE). Única alteração: ordenação da
 # imagem horária seguinte (ver comentário em NEXT_IMAGE).
 # https://github.com/et-brasil/geeSEBAL/blob/master/etbrasil/geesebal/meteorology.py
-#----------------------------------------------------------------------------------------#
-#---------------------------------------//GEESEBAL//-------------------------------------#
+#------------------------------------------------------------------------------#
+#---------------------------------//GEESEBAL//---------------------------------#
 #GEESEBAL - GOOGLE EARTH ENGINE APP FOR SURFACE ENERGY BALANCE ALGORITHM FOR LAND (SEBAL)
 #CREATE BY: LEONARDO LAIPELT, RAFAEL KAYSER, ANDERSON RUHOFF AND AYAN FLEISCHMANN
 #PROJECT - ET BRASIL https://etbrasil.org/
@@ -14,9 +14,9 @@
 #VERSION 0.1.1
 #CONTACT US: leonardo.laipelt@ufrgs.br
 
-#----------------------------------------------------------------------------------------#
-#----------------------------------------------------------------------------------------#
-#----------------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
+#------------------------------------------------------------------------------#
 
 #PYTHON PACKAGES
 #Call EE
@@ -42,7 +42,7 @@ def get_meteorology(image,time_start):
     PREVIOUS_IMAGE=(DATASET.filter(ee.Filter.date(PREVIOUS_TIME,TIME_START_NUM))
                           .limit(1, 'system:time_start', False).first())
 
-    # CORREÇÃO DA PORTAGEM: ORDEM CRESCENTE (True), PARA PEGAR A HORA MAIS PRÓXIMA APÓS A
+    # CORREÇÃO DA ORDENAÇÃO: ORDEM CRESCENTE (True), PARA PEGAR A HORA MAIS PRÓXIMA APÓS A
     # PASSAGEM; O ORIGINAL USAVA False E PEGAVA A ÚLTIMA DA JANELA DE 3 H. A INTERPOLAÇÃO
     # LINEAR (DELTA_TIME) JÁ USA OS TEMPOS REAIS DAS DUAS IMAGENS, ENTÃO SÓ MUDA O PONTO.
     NEXT_IMAGE=(DATASET.filter(ee.Filter.date(TIME_START_NUM,NEXT_TIME))

@@ -1,4 +1,4 @@
-"""Mensagens do contrato MQTT/JSON entre o PC e a bancada (docs/others/contrato_mqtt.md).
+"""Mensagens MQTT/JSON do protocolo entre o PC e a bancada.
 
 JSON conforme a RFC 8259: UTF-8 e números finitos (sem NaN nem infinito).
 """
@@ -58,7 +58,7 @@ def _is_number(v) -> bool:
 
 
 def decode(topic: str, payload: bytes) -> Ack | Report:
-    """Lê uma mensagem da bancada; ValueError se ela não segue o contrato."""
+    """Lê uma mensagem da bancada; ValueError se ela não segue o protocolo."""
     try:
         body = json.loads(payload.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
@@ -75,7 +75,7 @@ def decode(topic: str, payload: bytes) -> Ack | Report:
             return Ack(run, event, status)
         if status == REJECTED and reason in REASONS:
             return Ack(run, event, status, reason)
-        raise ValueError(f"status/reason fora do contrato: {status!r}/{reason!r}")
+        raise ValueError(f"status/reason fora do protocolo: {status!r}/{reason!r}")
 
     if topic == TOPIC_REPORT:
         ints = ("run", "event", "duration_ms")
@@ -86,4 +86,4 @@ def decode(topic: str, payload: bytes) -> Ack | Report:
             raise ValueError(f"campos numéricos ausentes ou inválidos: {numbers}")
         return Report(**{k: body[k] for k in ints + numbers})
 
-    raise ValueError(f"tópico fora do contrato: {topic}")
+    raise ValueError(f"tópico fora do protocolo: {topic}")

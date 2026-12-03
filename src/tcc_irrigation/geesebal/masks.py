@@ -22,7 +22,7 @@ def f_cloudMaskL89_C2(image):
     return image.updateMask(mask)
 
 
-# ALBEDO — TASUMI ET AL. (2008) COM COEFICIENTES DE KE ET AL. (2016) PARA O OLI.
+# ALBEDO: COEFICIENTES DO ORIGINAL PARA O OLI.
 # O mesmo conjunto é usado para o OLI-2 (Landsat 9) pela versão Collection 2 dos próprios
 # autores (et-brasil/openet-geesebal, função albedo_l89).
 def f_albedoL8(image):

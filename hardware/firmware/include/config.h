@@ -2,7 +2,7 @@
 
 #include <Arduino.h>
 
-// Tópicos e conexão conforme o contrato (docs/others/contrato_mqtt.md).
+// Tópicos MQTT e parâmetros de conexão.
 constexpr char TOPIC_ORDER[] = "irrigacao/bancada/ordem";
 constexpr char TOPIC_ACK[] = "irrigacao/bancada/confirmacao";
 constexpr char TOPIC_REPORT[] = "irrigacao/bancada/relatorio";
@@ -10,7 +10,7 @@ constexpr char MQTT_CLIENT_ID[] = "tcc-bancada";
 constexpr uint16_t MQTT_PORT = 1883;
 constexpr uint32_t MQTT_RETRY_MS = 5000;
 
-// Parâmetros da bancada sem valor na literatura: declarados como tais e ajustáveis aqui.
+// Parâmetros da bancada em escala, ajustáveis aqui.
 // Com eles, as regas do pivô 32439 (55 a 67 mm) duram de 3,5 a 4,2 min.
 constexpr double BENCH_AREA_M2 = 0.25;
 constexpr double NOMINAL_FLOW_L_PER_MIN = 4.0;

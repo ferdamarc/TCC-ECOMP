@@ -18,7 +18,7 @@ struct Report {
     uint32_t duration_ms;
 };
 
-// Valida a ordem (contrato, seção 2.1). Devolve nullptr se ela é válida ou o motivo da rejeição.
+// Valida a ordem. Devolve nullptr se ela é válida ou o motivo da rejeição.
 // run e event ficam em 0 quando não puderam ser lidos; na confirmação, 0 vira null.
 const char* parse_order(const uint8_t* payload, size_t length, Order& order);
 
