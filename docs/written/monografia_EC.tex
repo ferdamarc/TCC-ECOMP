@@ -720,7 +720,7 @@ Este capítulo descreve como foram desenvolvidos os dois sistemas que compõem o
 \section{Sistema de estimativa da lâmina}
 \label{sec:dev_estimativa}
 
-Nesta seção, são apresentados a arquitetura do sistema de estimativa da lâmina, a seleção dos pivôs, os dados usados e a sua extração no GEE, a obtenção das fases da cultura e do Kc a partir do NDVI, o cálculo da evapotranspiração e do balanço hídrico, que define as regas, e a validação da estimativa com o geeSEBAL. O código completo do sistema está no Apêndice~\ref{ap:codigo_estimativa}.
+Nesta seção, são apresentados a arquitetura do sistema de estimativa da lâmina, a seleção dos pivôs, os dados usados e a sua extração no GEE, a obtenção das fases da cultura e do Kc a partir do NDVI, o cálculo da evapotranspiração e do balanço hídrico, que define as regas, e a validação da estimativa com o geeSEBAL. O código completo do sistema está no Apêndice A.
 
 \subsection{Arquitetura}
 \label{subsec:dev_est_arquitetura}
@@ -990,7 +990,7 @@ A comparação é feita em duas escalas. Na diária, cada passagem dentro do cic
 \section{Sistema IoT}
 \label{sec:dev_embarcado}
 
-Nesta seção, são apresentados a arquitetura do sistema IoT, o protocolo de comunicação, o firmware da placa, a bancada e o procedimento de teste. O código completo do sistema está no Apêndice~\ref{ap:codigo_iot}.
+Nesta seção, são apresentados a arquitetura do sistema IoT, o protocolo de comunicação, o firmware da placa, a bancada e o procedimento de teste. O código completo do sistema está no Apêndice B.
 
 \subsection{Arquitetura}
 \label{subsec:dev_arquitetura}
@@ -1545,7 +1545,9 @@ Como trabalhos futuros, sugere-se substituir a vazão emulada por um sensor de v
 
 % ----------------------------------------------------------
 % Apêndices: código gerado por scripts/make_appendix.py
+% Entram só se apendices.tex estiver na pasta; no Overleaf grátis, o arquivo fica de fora
 % ----------------------------------------------------------
+\IfFileExists{apendices.tex}{%
 \begin{apendicesenv}
 
 % Imprime uma página indicando o início dos apêndices
@@ -1554,6 +1556,7 @@ Como trabalhos futuros, sugere-se substituir a vazão emulada por um sensor de v
 \input{apendices}
 
 \end{apendicesenv}
+}{}
 
 
 % ----------------------------------------------------------
