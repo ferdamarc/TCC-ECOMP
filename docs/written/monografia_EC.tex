@@ -289,11 +289,9 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[CIMEC] Calibração por Modelagem Inversa em Condições Extremas (\textit{Calibration using Inverse Modeling at Extreme Conditions})
   \item[CPU] Unidade Central de Processamento (\textit{Central Processing Unit})
   \item[ECMWF] Centro Europeu de Previsões Meteorológicas a Médio Prazo (\textit{European Centre for Medium-Range Weather Forecasts})
-  \item[EF] Fração Evaporativa (\textit{Evaporative Fraction})
   \item[Embrapa] Empresa Brasileira de Pesquisa Agropecuária
-  \item[ETa] Evapotranspiração Real (\textit{Actual Evapotranspiration})
+  \item[ETa] Evapotranspiração Real
   \item[ETc] Evapotranspiração da Cultura
-  \item[ETf] Fração de Evapotranspiração
   \item[ETo] Evapotranspiração de Referência
   \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization of the United Nations})
   \item[GEE] \textit{Google Earth Engine}
@@ -303,7 +301,6 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[IoT] Internet das Coisas (\textit{Internet of Things})
   \item[JSON] Notação de Objetos JavaScript (\textit{JavaScript Object Notation})
   \item[Kc] Coeficiente de Cultura
-  \item[Ks] Coeficiente de Estresse Hídrico
   \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
   \item[MATOPIBA]Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
@@ -325,10 +322,10 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[TAW] Água Total Disponível (\textit{Total Available Water})
   \item[TCP/IP] Protocolo de Controle de Transmissão/Protocolo de Internet (\textit{Transmission Control Protocol/Internet Protocol})
   \item[TIRS] Sensor Infravermelho Termal (\textit{Thermal Infrared Sensor})
-  \item[UR] Umidade Relativa
+  \item[USB] Barramento Serial Universal (\textit{Universal Serial Bus})
   \item[USDA] Departamento de Agricultura dos Estados Unidos (\textit{United States Department of Agriculture})
   \item[VRI] Irrigação a Taxa Variável (\textit{Variable Rate Irrigation})
-  \item[webGIS] Sistema de Informação Geográfica Baseado na Web (\textit{web-based Geographic Information Systems})
+  \item[webGIS] Sistema de Informação Geográfica Baseado na Web (\textit{web-based Geographic Information System})
 \end{siglas}
 % ---
 
@@ -565,7 +562,7 @@ LE = R_n - G - H ,
 \label{eq:be}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa, suposta constante ao longo do dia,
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$ depende da diferença de temperatura próxima à superfície, modelada como $dT = a\,T_s + b$. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa ($EF$), suposta constante ao longo do dia,
 
 \begin{equation}
 EF = \frac{LE}{R_n - G} ,
@@ -581,7 +578,7 @@ ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
 
 \noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$).
 
-O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
+O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração de evapotranspiração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
 
 \subsection{Google Earth Engine e produtos de dados}
 \label{sec:fontes_dados}
@@ -699,13 +696,13 @@ Este capítulo apresenta trabalhos sobre a estimativa da demanda hídrica por sa
 
 Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na web (webGIS, do inglês \textit{web-based Geographic Information Systems}). Em \citeonline{vuolo2015advisory}, são descritos serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
 
-Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. Em \citeonline{french2023yuma}, séries de NDVI do Sentinel-2 foram processadas no GEE, e delas foram derivados os estágios de crescimento no formato da FAO-56 e estimada, com coeficientes de cultura tabelados, a ETc diária de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. Em \citeonline{rouault2025simetaw}, o Kc fixo por cultura do modelo de balanço hídrico SIMETAW (do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) foi substituído por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Esses dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
+Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. Em \citeonline{french2023yuma}, séries de NDVI do Sentinel-2 foram processadas no GEE, e delas foram derivados os estágios de crescimento no formato da FAO-56 e estimada, com coeficientes de cultura tabelados, a ETc diária de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. Em \citeonline{rouault2025simetaw}, o Kc fixo por cultura do modelo de balanço hídrico de simulação da evapotranspiração de água aplicada (SIMETAW, do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) foi substituído por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Esses dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
 
 Para avaliar estimativas desse tipo sem medições de campo, em \citeonline{goncalves2022geesebal}, o geeSEBAL foi aplicado, com Landsat e ERA5-Land, em cana-de-açúcar irrigada no Brasil. Contra torres de covariância turbulenta, a ETa diária apresentou RMSE de 0,46~mm/dia e coeficiente de determinação ($R^2$) de 0,97. Os autores também usaram essa ETa em um balanço hídrico para identificar períodos de estresse hídrico na safra.
 
 Indo além da estimativa, em \citeonline{barker2018vri} a prescrição obtida por satélite foi levada até a aplicação da água. Um modelo de evapotranspiração e balanço hídrico alimentado por imagens Landsat, implementado na interface de modelagem espacial da evapotranspiração (SETMI, do inglês \textit{Spatial EvapoTranspiration Modeling Interface}), gerou prescrições de irrigação a taxa variável (VRI, do inglês \textit{Variable Rate Irrigation}) para pivôs centrais com milho e soja em Nebraska, nos Estados Unidos. O tratamento guiado pelo modelo foi o que mais aplicou água em todos os casos, sem produtividade superior à dos demais tratamentos. Os autores atribuíram o excesso ao acúmulo de erros no balanço hídrico, provavelmente pela superestimativa da evaporação do solo, e recomendaram imagens sem nuvens mais frequentes e o uso de medições de umidade do solo. O estudo indica que, quando a prescrição é executada automaticamente, os erros da estimativa chegam diretamente ao campo, o que reforça a necessidade de avaliá-la de forma independente.
 
-Entre os métodos de irrigação automática, \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. Já em \citeonline{kamienski2019swamp}, foi apresentada a plataforma SWAMP (do inglês \textit{Smart Water Management Platform}), de IoT, projetada a partir de quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia): um pivô central de 100~ha com irrigação a taxa variável, que alterna soja e algodão, e sondas que medem umidade, temperatura e condutividade elétrica do solo em três profundidades, com as leituras enviadas à plataforma por um intermediário (\textit{broker}) MQTT. O artigo não traz resultados de campo dos pilotos. A plataforma foi avaliada com dados sintéticos, gerados por um simulador de sensores, e a análise mostrou que ela suporta a carga prevista para os pilotos, desde que alguns componentes sejam ajustados. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
+Entre os métodos de irrigação automática, \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. Já em \citeonline{kamienski2019swamp}, foi apresentada a plataforma inteligente de gerenciamento de água (SWAMP, do inglês \textit{Smart Water Management Platform}), de IoT, projetada a partir de quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia): um pivô central de 100~ha com irrigação a taxa variável, que alterna soja e algodão, e sondas que medem umidade, temperatura e condutividade elétrica do solo em três profundidades, com as leituras enviadas à plataforma por um intermediário (\textit{broker}) MQTT. O artigo não traz resultados de campo dos pilotos. A plataforma foi avaliada com dados sintéticos, gerados por um simulador de sensores, e a análise mostrou que ela suporta a carga prevista para os pilotos, desde que alguns componentes sejam ajustados. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
 
 Como observado nesses trabalhos, geralmente os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Por outro lado, os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. O trabalho atual une as duas abordagens: estima a lâmina de irrigação apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume de água aplicado.
 
@@ -770,7 +767,7 @@ A cultura não é identificada pelas imagens e é adotada como premissa, conferi
   \label{tab:pivos_estudo}
   \begin{tabular}{cccc}
     \hline
-    Pivô & Município (UF) & Área (ha) & Janela de estudo \\
+    Pivô & Município & Área (ha) & Janela de estudo \\
     \hline
     32439 & Luís Eduardo Magalhães (BA) & 100 & 01/04/2024 a 31/10/2024 \\
     93650 & Cristalina (GO) & 119 & 01/03/2024 a 30/11/2024 \\
@@ -1002,7 +999,7 @@ O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega,
 
 O intermediário é o Mosquitto, na versão 2.1.4, uma implementação de código aberto do MQTT, executado como serviço no próprio computador. O programa de envio se conecta a ele pela biblioteca \textit{paho-mqtt}, na versão 2.2. O programa de envio e a placa não se comunicam diretamente: cada um publica e assina tópicos no intermediário, no modelo de publicação e assinatura do MQTT.
 
-A placa com o microcontrolador é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória flash do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta USB, usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
+A placa com o microcontrolador é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória flash do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta de barramento serial universal (USB, do inglês \textit{Universal Serial Bus}), usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
 
 \begin{figure}[H]
   \centering
