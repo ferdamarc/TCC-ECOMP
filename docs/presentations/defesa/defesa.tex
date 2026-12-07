@@ -19,6 +19,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{hyperref}
@@ -142,12 +143,15 @@
   \end{alertblock}
 \end{frame}
 
-\begin{frame}{Proposta}
-  Sistema de agricultura de precisão que \textbf{estima a lâmina de irrigação} de pivôs centrais apenas
-  com \textbf{dados orbitais e de reanálise climática gratuitos} e \textbf{executa a aplicação} dessa
-  lâmina por meio de um \textbf{sistema embarcado}
+\begin{frame}{Objetivo do trabalho}
+  \begin{block}{}
+    \textbf{Desenvolver e avaliar} um \textbf{sistema de agricultura de precisão} que \textbf{estime a lâmina
+    de irrigação} de áreas agrícolas a partir de \textbf{imagens de satélite e de dados climáticos} e que
+    \textbf{execute automaticamente a aplicação} dessa lâmina por meio de um \textbf{sistema embarcado},
+    contribuindo para o \textbf{manejo sustentável dos recursos hídricos}
+  \end{block}
 
-  \vspace{0.5cm}
+  \vspace{0.6cm}
 
   \begin{center}
     \begin{tikzpicture}[
@@ -162,7 +166,7 @@
 
       \node[box, fill=cyan!20, right=1.4cm of lamina] (envio) {Envio da \\ prescrição};
       \node[box, fill=blue!20, right=of envio] (placa) {Sistema \\ embarcado};
-      \node[box, fill=red!20, right=of placa] (agua) {Água \\ aplicada};
+      \node[box, fill=red!20, right=of placa] (agua) {Comando da \\ irrigação};
 
       \draw[arrow] (dados) -- (lamina);
       \draw[arrow, dashed, Stealth-Stealth] (lamina) -- (valid);
@@ -176,29 +180,6 @@
       \end{scope}
     \end{tikzpicture}
   \end{center}
-\end{frame}
-
-\begin{frame}{Objetivo geral}
-  \begin{block}{Objetivo geral}
-    \textbf{Desenvolver e avaliar} um \textbf{sistema de agricultura de precisão} que \textbf{estime a lâmina
-    de irrigação} de áreas agrícolas a partir de \textbf{imagens de satélite e de dados climáticos} e que
-    \textbf{execute automaticamente a aplicação} dessa lâmina por meio de um \textbf{sistema embarcado},
-    contribuindo para o \textbf{manejo sustentável dos recursos hídricos}.
-  \end{block}
-\end{frame}
-
-\begin{frame}{Objetivos específicos}
-  \begin{enumerate}
-    \item \textbf{Estimar a lâmina:} selecionar pivôs centrais do levantamento oficial da ANA e da Embrapa,
-          extrair índice de vegetação, clima e solo e calcular o coeficiente de cultura, a evapotranspiração,
-          o balanço hídrico e as regas do ciclo
-    \item \textbf{Validar a estimativa:} adaptar o geeSEBAL à coleção 2 do Landsat e comparar a
-          evapotranspiração estimada com a real
-    \item \textbf{Executar a rega:} definir o protocolo de comunicação e desenvolver o firmware de um
-          microcontrolador ESP8266 que controla o volume aplicado
-    \item \textbf{Integrar e avaliar:} executar em bancada regas calculadas para três pivôs e avaliar o erro
-          de volume, o tempo de aplicação e a entrega das mensagens
-  \end{enumerate}
 \end{frame}
 
 % ============================================================================
@@ -224,7 +205,7 @@
         \item A depleção ($D_r$) \textbf{aumenta com a ETc} e \textbf{diminui com a chuva e a irrigação}
         \item Irriga-se quando $D_r$ atinge a \textbf{água facilmente disponível} (RAW), e a lâmina
               líquida repõe a depleção
-        \item $L_{bruta} = L_{liq} / E_a$, com a eficiência de aplicação $E_a$
+        \item A \textbf{lâmina bruta} acrescenta as perdas na aplicação, pela \textbf{eficiência} do pivô
       \end{itemize}
     \end{column}
 
@@ -265,9 +246,8 @@
                 \[ NDVI = \frac{NIR - Red}{NIR + Red} \]
                 \vspace{-0.4cm}
           \item A vegetação absorve o vermelho ($Red$) e reflete o infravermelho próximo ($NIR$)
-          \item NDVI escalonado ($N^*$) entre solo exposto e vegetação densa: a fração de cobertura
-                $f_c \approx N^{*2}$ define os estágios
-          \item $K_c = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^*$
+          \item O NDVI escalonado ($N^*$), entre o solo exposto e a vegetação densa, define a
+                \textbf{cobertura do solo} e o \textbf{$K_c$} de cada dia
         \end{itemize}
       \end{block}
     \end{column}
@@ -277,8 +257,8 @@
         \footnotesize
         \begin{itemize}
           \item A banda termal fornece a \textbf{temperatura da superfície}
-          \item \textbf{Algoritmo de balanço de energia da superfície terrestre (SEBAL):} a ETa vem do
-                resíduo do balanço $LE = R_n - G - H$
+          \item \textbf{Algoritmo de balanço de energia da superfície terrestre (SEBAL):} a ETa é a parte
+                da energia disponível na superfície \textbf{usada para evaporar a água}
           \item \textbf{geeSEBAL:} SEBAL automatizado no Google Earth Engine
           \item Em áreas bem irrigadas, $ETa \approx ETc$: a ETa serve de \textbf{referência independente}
                 para a estimativa
@@ -288,35 +268,41 @@
   \end{columns}
 \end{frame}
 
-\begin{frame}{Sistemas embarcados e Internet das Coisas}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \small
-      \begin{itemize}
-        \item \textbf{Sistema embarcado:} processamento dedicado a uma função, com sensores e atuadores
-        \item \textbf{Microcontrolador:} processador, memória e periféricos em um único chip, como o
-              ESP8266
-        \item \textbf{Modulação por largura de pulso (PWM):} o tempo em nível alto define o brilho de
-              um diodo emissor de luz (LED)
-        \item \textbf{IoT:} dispositivos que trocam dados e atuam pela rede
-      \end{itemize}
-    \end{column}
-
-    \begin{column}{0.5\textwidth}
-      \small
-      \begin{itemize}
-        \item \textbf{MQTT} (transporte de telemetria por enfileiramento de mensagens): protocolo leve
-              de publicação e assinatura
-        \item Clientes publicam e assinam \textbf{tópicos}, e o \textbf{intermediário} (\textit{broker})
-              entrega as mensagens
-      \end{itemize}
-
+\begin{frame}{Sistema embarcado: placa utilizada}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}
       \begin{center}
-        \includegraphics[width=0.85\linewidth]{mqtt_pubsub.png} \\
-        {\tiny Fonte: HiveMQ (2026).}
+        \includegraphics[height=0.68\textheight]{pinagem_esp8266.png} \\
+        {\tiny Fonte: Souza (2019).}
       \end{center}
     \end{column}
+
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{NodeMCU V2}, com o módulo ESP-12E e o microcontrolador \textbf{ESP8266}
+        \item Processador de \textbf{32 bits}, até \textbf{160~MHz}, e \textbf{4~MB} de memória flash
+        \item \textbf{Wi-Fi integrado} (802.11 b/g/n, 2,4 GHz)
+        \item \textbf{GPIO} nos pinos D0 a D8, com \textbf{PWM} gerada por software para o brilho dos LEDs
+        \item \textbf{USB}: alimentação, gravação do firmware e saída serial
+        \item Programada em \textbf{C++}, com o PlatformIO e o \textit{framework} Arduino
+      \end{itemize}
+    \end{column}
   \end{columns}
+\end{frame}
+
+\begin{frame}{Protocolo MQTT}
+  \small
+  \begin{itemize}
+    \item Protocolo leve de \textbf{publicação e assinatura}, usado entre o computador e a placa
+    \item Os clientes publicam e assinam \textbf{tópicos}, e o \textbf{intermediário} (\textit{broker})
+          entrega cada mensagem aos assinantes: quem publica e quem assina não se comunicam diretamente
+  \end{itemize}
+
+  \begin{center}
+    \includegraphics[width=0.72\textwidth]{mqtt_pubsub.png} \\
+    {\tiny Fonte: HiveMQ (2026).}
+  \end{center}
 \end{frame}
 
 % ============================================================================
@@ -326,67 +312,51 @@
 
 \begin{frame}{Visão geral do sistema}
   \begin{center}
-    \includegraphics[width=\textwidth]{visao_geral_sistema.png}
+    \makebox[\textwidth]{\includegraphics[width=0.96\paperwidth]{visao_geral_sistema.png}}
   \end{center}
 
-  \vspace{0.1cm}
-  \small
-  O \textbf{arquivo de regas} liga os dois sistemas: a estimativa é feita \textbf{uma vez por pivô e
-  safra}, e o envio e a execução se repetem \textbf{a cada rega}
+  \footnotesize
+  O \textbf{arquivo de regas} liga os dois sistemas: estimativa \textbf{uma vez por safra}; envio e
+  execução \textbf{a cada rega}
 \end{frame}
 
 \subsection{Sistema de estimativa}
 
 \begin{frame}{Sistema de estimativa: fluxo}
-  \begin{columns}[c]
-    \begin{column}{0.72\textwidth}
-      \includegraphics[width=\linewidth]{fluxo_sistema_estimativa.png}
-    \end{column}
-
-    \begin{column}{0.26\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item \textbf{Extração} no Google Earth Engine (GEE), sobre o polígono do pivô
-        \item \textbf{Modelagem} no computador, em Python, pelo procedimento da FAO-56
-        \item \textbf{Saída:} data e lâminas líquida e bruta de cada rega
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \begin{center}
+    \includegraphics[height=0.84\textheight, trim={0 48bp 0 100bp}, clip]{fluxo_sistema_estimativa.png}
+  \end{center}
 \end{frame}
 
 \begin{frame}{Sistema de estimativa: seleção dos pivôs}
+  \begin{center}
+    \includegraphics[width=0.94\textwidth, trim={0 125bp 0 0}, clip]{estimativa_escolha_pivo_resultado.png}
+  \end{center}
+
+  \vspace{-0.15cm}
   \begin{columns}[T]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\linewidth]{estimativa_escolha_pivo_resultado.png}
-
-      \vspace{0.1cm}
-      {\scriptsize Ferramenta no editor de código do GEE: mosaico do Sentinel-2, textura do solo e
-      série de NDVI do pivô clicado\par}
-    \end{column}
-
-    \begin{column}{0.42\textwidth}
+    \begin{column}{0.55\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Critérios:} um único ciclo da cultura na janela e passagens do Landsat sem
-              nuvens ao longo dele
-        \item \textbf{Polígono} do levantamento de pivôs centrais da ANA e da Embrapa
-        \item \textbf{Cultura adotada:} milho, conferida pela duração do ciclo detectado
+        \item \textbf{Critérios:} um único ciclo na janela e passagens do Landsat sem nuvens
+        \item \textbf{Polígono} do levantamento da ANA e da Embrapa
+        \item \textbf{Cultura:} milho, conferida pela duração do ciclo
       \end{itemize}
+    \end{column}
 
-      \vspace{0.2cm}
-      \begin{center}
-        \scriptsize
-        \setlength{\tabcolsep}{3pt}
-        \begin{tabular}{ccc}
-          \toprule
-          \textbf{Pivô} & \textbf{Município} & \textbf{Área} \\
-          \midrule
-          32439 & Luís Eduardo Magalhães (BA) & 100 ha \\
-          93650 & Cristalina (GO) & 119 ha \\
-          79545 & Lagoa Grande (MG) & 99 ha \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{ccc}
+        \toprule
+        \textbf{Pivô} & \textbf{Município} & \textbf{Área} \\
+        \midrule
+        32439 & Luís Eduardo Magalhães (BA) & 100 ha \\
+        93650 & Cristalina (GO) & 119 ha \\
+        79545 & Lagoa Grande (MG) & 99 ha \\
+        \bottomrule
+      \end{tabular}
     \end{column}
   \end{columns}
 \end{frame}
@@ -506,8 +476,6 @@
               raízes crescem até o estágio intermediário
         \item \textbf{Rega} quando $D_r$ atinge a RAW: a lâmina líquida repõe $D_r$ e leva o solo à
               capacidade de campo
-        \item \textbf{Lâmina bruta} pela eficiência de aplicação do pivô e \textbf{volume} pela área do
-              polígono
         \item \textbf{Saída:} arquivo com a data e as lâminas de cada rega do ciclo
       \end{itemize}
     \end{column}
@@ -515,47 +483,23 @@
 \end{frame}
 
 \begin{frame}{Sistema de estimativa: validação com o geeSEBAL}
-  \begin{columns}[T]
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Adaptação à coleção 2 do Landsat}
-        \footnotesize
-        \begin{itemize}
-          \item O geeSEBAL foi desenvolvido para a coleção 1; o algoritmo e o clima do ERA5-Land foram
-                mantidos
-          \item \textbf{Reflectância} convertida pelos fatores de escala da coleção 2
-          \item \textbf{Temperatura de brilho} lida da banda termal do produto de topo da atmosfera
-          \item \textbf{Máscara de nuvens} pela banda de qualidade da coleção 2
-          \item \textbf{Clima} interpolado entre as duas horas que cercam a passagem
-        \end{itemize}
-      \end{block}
-    \end{column}
+  \begin{block}{Adaptação do geeSEBAL à coleção 2 do Landsat}
+    O geeSEBAL foi desenvolvido para a coleção 1. Para a coleção 2, houve adaptações na
+    \textbf{reflectância}, na \textbf{temperatura de brilho}, na \textbf{máscara de nuvens} e na
+    \textbf{interpolação do clima}, e o algoritmo foi mantido
+  \end{block}
 
-    \begin{column}{0.49\textwidth}
-      \begin{block}{Comparação ETc $\times$ ETa}
-        \footnotesize
-        \begin{itemize}
-          \item \textbf{Diária:} pares nas datas das passagens, avaliados pela raiz do erro quadrático médio
-                (RMSE), pelo erro absoluto médio (MAE) e pelo viés
-          \item \textbf{Ciclo:} ETc acumulada $\times$ ETa acumulada, com a ETa diária obtida pela
-                interpolação de $ETa/ETo$ entre as passagens
-        \end{itemize}
-        \[ PBIAS = 100 \cdot \frac{\sum (ETc - ETa)}{\sum ETa} \]
-        \vspace{-0.2cm}
-        {\centering\scriptsize $PBIAS > 0$: ETc acima da ETa\par}
-      \end{block}
-    \end{column}
-  \end{columns}
+  \vspace{0.4cm}
+  A ETa de cada passagem do Landsat é comparada com a \textbf{ETc estimada} no mesmo dia e no
+  \textbf{ciclo inteiro}
 \end{frame}
 
 \subsection{Sistema IoT}
 
 \begin{frame}{Sistema IoT: arquitetura}
   \begin{center}
-    \includegraphics[height=0.68\textheight]{arquitetura_sistema_embarcado.png}
+    \includegraphics[width=\textwidth]{arquitetura_sistema_embarcado.png}
   \end{center}
-
-  \small
-  Computador e placa NodeMCU (ESP8266) na mesma rede Wi-Fi, comunicando-se pelo \textbf{intermediário MQTT}
 \end{frame}
 
 \begin{frame}{Sistema IoT: protocolo de comunicação}
@@ -585,13 +529,10 @@
     \end{column}
 
     \begin{column}{0.44\textwidth}
-      \footnotesize
+      \small
       \begin{itemize}
-        \item Mensagens em JSON: a prescrição leva a \textbf{lâmina bruta}; o relatório, os
-              \textbf{volumes prescrito e aplicado} e a \textbf{duração}
         \item A confirmação é feita pela \textbf{aplicação}: o MQTT não garante que a rega foi executada
         \item Sem resposta, o programa \textbf{reenvia} a mesma prescrição, em até 3 tentativas
-        \item A \textbf{chave} (repetição e rega) evita executar a mesma rega duas vezes
         \item Sessão limpa e sem mensagens retidas: nenhuma prescrição antiga é executada fora de hora
       \end{itemize}
     \end{column}
@@ -621,14 +562,11 @@
     \end{column}
 
     \begin{column}{0.5\textwidth}
-      \footnotesize
+      \small
       \begin{itemize}
-        \item C++ com o PlatformIO, sobre o \textit{framework} Arduino para o ESP8266
         \item Laço \textbf{não bloqueante}: mantém a conexão, trata as mensagens e executa o passo de
               controle
         \item A lâmina é convertida em volume pela \textbf{área da bancada} ($A_b$)
-        \item A vazão vem de uma \textbf{interface}: nesta bancada, uma fonte \textbf{emulada}, de vazão
-              constante; um sensor real pode substituí-la sem mudar o controle
       \end{itemize}
     \end{column}
   \end{columns}
@@ -647,9 +585,9 @@
     \begin{column}{0.33\textwidth}
       \footnotesize
       \begin{itemize}
-        \item \textbf{Área} de 0,25 m$^2$ e \textbf{vazão nominal} emulada de 4 L/min
+        \item \textbf{Área} de 0,25 m$^2$ e \textbf{vazão nominal} emulada de 4~L/min
         \item \textbf{4 LEDs}, cada um correspondente a 25\% do volume prescrito
-        \item O LED da faixa em curso acende aos poucos, por \textbf{PWM}
+        \item O LED da faixa em curso acende \textbf{gradualmente}, por PWM
         \item Placa na protoboard, alimentada pelo cabo USB
       \end{itemize}
     \end{column}
@@ -658,24 +596,19 @@
 
 \begin{frame}{Sistema IoT: procedimento de teste}
   \begin{columns}[c]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.47\textwidth}
       \footnotesize
       \begin{itemize}
-        \item Rede Wi-Fi criada por um \textbf{celular}; intermediário no computador
-        \item O operador aciona cada \textbf{repetição}, registrada com o instante de cada mensagem
-        \item \textbf{Métricas:}
-          \begin{itemize}
-            \scriptsize
-            \item Erro de volume: aplicado $-$ prescrito, em \% do prescrito
-            \item Duração da aplicação $\times$ duração esperada (volume/vazão)
-            \item Latência da confirmação (ida e volta)
-            \item Taxas de repetições confirmadas e concluídas
-          \end{itemize}
-        \item \textbf{Reconexão:} a rede Wi-Fi é desligada e religada com a placa conectada
+        \item Computador, onde roda o intermediário, e placa conectados à \textbf{mesma rede Wi-Fi}
+        \item O nome e a senha da rede e o \textbf{endereço do computador} são gravados no firmware
+        \item Cada \textbf{repetição} é uma execução do programa de envio; as repetições de uma rega são
+              disparadas \textbf{em sequência, por um único comando}
+        \item O programa registra o \textbf{instante de cada mensagem}, e a saída serial da placa
+              acompanha o teste do lado dela
       \end{itemize}
     \end{column}
 
-    \begin{column}{0.48\textwidth}
+    \begin{column}{0.51\textwidth}
       \includegraphics[width=\linewidth]{sistema_montado_hd_3.jpeg}
     \end{column}
   \end{columns}
@@ -688,31 +621,29 @@
 
 \begin{frame}{Sistema de estimativa: fases da cultura}
   \begin{columns}[c]
-    \begin{column}{0.54\textwidth}
+    \begin{column}{0.62\textwidth}
+      \centering
       \includegraphics[width=\linewidth]{res_ndvi_32439.png}
+
+      \vspace{0.1cm}
+      \scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{Pivô} & \textbf{Plantio} & \textbf{Colheita} & \textbf{Ciclo} & $\mathbf{K_{c,mid}}$ \\
+        \midrule
+        32439 & 09/05/2024 & 28/09/2024 & 142 dias & 1,25 \\
+        93650 & 12/03/2024 & 25/08/2024 & 166 dias & 1,21 \\
+        79545 & 27/03/2025 & 20/08/2025 & 146 dias & 1,20 \\
+        \bottomrule
+      \end{tabular}
     \end{column}
 
-    \begin{column}{0.44\textwidth}
-      \begin{center}
-        \scriptsize
-        \setlength{\tabcolsep}{3pt}
-        \begin{tabular}{ccccc}
-          \toprule
-          \textbf{Pivô} & \textbf{Plantio} & \textbf{Colheita} & \textbf{Ciclo} & $\mathbf{K_{c,mid}}$ \\
-          \midrule
-          32439 & 09/05/2024 & 28/09/2024 & 142 dias & 1,25 \\
-          93650 & 12/03/2024 & 25/08/2024 & 166 dias & 1,21 \\
-          79545 & 27/03/2025 & 20/08/2025 & 146 dias & 1,20 \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-
-      \footnotesize
+    \begin{column}{0.36\textwidth}
+      \small
       \begin{itemize}
         \item Ciclos de cerca de \textbf{140 a 165 dias}, dentro da faixa da FAO-56 para o milho
               (125 a 180 dias)
-        \item Fase intermediária mais longa nos pivôs 32439 e 79545; no 79545, as nuvens deixaram um
-              intervalo sem observações no desenvolvimento
         \item $K_{c,mid}$ ajustado ao clima \textbf{em torno de 1,20}
       \end{itemize}
     \end{column}
@@ -721,61 +652,11 @@
 
 \begin{frame}{Sistema de estimativa: balanço hídrico e regas}
   \begin{columns}[c]
-    \begin{column}{0.46\textwidth}
+    \begin{column}{0.58\textwidth}
       \includegraphics[width=\linewidth]{res_balanco_93650.png}
     \end{column}
 
-    \begin{column}{0.52\textwidth}
-      \begin{center}
-        \scriptsize
-        \setlength{\tabcolsep}{4pt}
-        \begin{tabular}{lccc}
-          \toprule
-          \textbf{Pivô} & \textbf{32439} & \textbf{93650} & \textbf{79545} \\
-          \midrule
-          ETc do ciclo (mm) & 703 & 553 & 480 \\
-          Chuva (mm) & 2 & 180 & 82 \\
-          Número de regas & 13 & 5 & 7 \\
-          Lâmina bruta por rega (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
-          Volume total (mil m$^3$) & 810 & 688 & 477 \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-
-      \footnotesize
-      \begin{itemize}
-        \item \textbf{Solo argiloso} (93650), com mais água disponível que o franco-argiloso dos outros dois:
-              regas \textbf{maiores e menos frequentes}
-        \item \textbf{Ciclo quase sem chuva} (32439): toda a ETc suprida pela irrigação, no
-              \textbf{maior número de regas}
-        \item Volume do ciclo entre cerca de \textbf{480 mil e 810 mil m$^3$} por pivô
-      \end{itemize}
-    \end{column}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Sistema de estimativa: ETc $\times$ ETa do geeSEBAL}
-  \begin{columns}[T]
-    \begin{column}{0.64\textwidth}
-      \centering
-      \begin{minipage}[t]{0.32\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{res_etc_eta_32439.png} \\
-        {\scriptsize Pivô 32439}
-      \end{minipage}\hfill
-      \begin{minipage}[t]{0.32\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{res_etc_eta_93650.png} \\
-        {\scriptsize Pivô 93650}
-      \end{minipage}\hfill
-      \begin{minipage}[t]{0.32\linewidth}
-        \centering
-        \includegraphics[width=\linewidth]{res_etc_eta_79545.png} \\
-        {\scriptsize Pivô 79545}
-      \end{minipage}
-    \end{column}
-
-    \begin{column}{0.34\textwidth}
+    \begin{column}{0.4\textwidth}
       \begin{center}
         \scriptsize
         \setlength{\tabcolsep}{3pt}
@@ -783,26 +664,72 @@
           \toprule
           \textbf{Pivô} & \textbf{32439} & \textbf{93650} & \textbf{79545} \\
           \midrule
-          Pares & 15 & 15 & 12 \\
-          RMSE (mm/dia) & 1,66 & 1,01 & 0,97 \\
-          PBIAS (\%) & 20,1 & 28,7 & 9,4 \\
           ETc do ciclo (mm) & 703 & 553 & 480 \\
-          ETa do ciclo (mm) & 579 & 479 & 465 \\
+          Chuva (mm) & 2 & 180 & 82 \\
+          Regas & 13 & 5 & 7 \\
+          Lâmina bruta (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
+          Volume (mil m$^3$) & 810 & 688 & 477 \\
           \bottomrule
         \end{tabular}
       \end{center}
+
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Solo argiloso} (93650): mais água disponível, regas \textbf{maiores e menos
+              frequentes}
+        \item \textbf{Ciclo quase sem chuva} (32439): o \textbf{maior número de regas}
+      \end{itemize}
     \end{column}
   \end{columns}
+\end{frame}
 
-  \vspace{0.2cm}
-  \footnotesize
-  \begin{itemize}
-    \item \textbf{ETc acima da ETa nos três pivôs}: viés de cerca de 9\% a 29\% nas passagens e de 3\% a 21\%
-          no ciclo; o 79545 teve a melhor concordância
-    \item Diferença concentrada no \textbf{estágio intermediário}; no início do ciclo, a ETa superou a ETc
-          ($K_{c,ini}$ fixo, sem a evaporação do solo molhado)
-    \item A ETc é a demanda \textbf{sem restrição de água}; a ETa reflete a lavoura \textbf{como foi manejada}
-  \end{itemize}
+\begin{frame}{Sistema de estimativa: ETc $\times$ ETa do geeSEBAL}
+  \centering
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_32439.png} \\
+    {\scriptsize Pivô 32439}
+  \end{minipage}\hspace{0.05\textwidth}
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_93650.png} \\
+    {\scriptsize Pivô 93650}
+  \end{minipage}\hspace{0.05\textwidth}
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_79545.png} \\
+    {\scriptsize Pivô 79545}
+  \end{minipage}
+
+  \vspace{0.1cm}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{Pivô} & \textbf{RMSE} & \textbf{PBIAS} & \textbf{ETc do ciclo} & \textbf{ETa do ciclo} \\
+        & (mm/dia) & (\%) & (mm) & (mm) \\
+        \midrule
+        32439 & 1,66 & 20,1 & 703 & 579 \\
+        93650 & 1,01 & 28,7 & 553 & 479 \\
+        79545 & 0,97 & 9,4 & 480 & 465 \\
+        \bottomrule
+      \end{tabular}
+
+      {\tiny PBIAS: diferença ETc $-$ ETa somada nas passagens, em \% da ETa\par}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{ETc acima da ETa nos três pivôs}: 9\% a 29\% nas passagens e 3\% a 21\% no ciclo
+        \item Diferença concentrada no \textbf{estágio intermediário}; no início do ciclo, ETa acima
+              da ETc
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}{Sistema IoT: regas na bancada}
@@ -862,42 +789,31 @@
 \end{frame}
 
 \begin{frame}{Sistema IoT: desempenho}
-  \begin{columns}[c]
-    \begin{column}{0.44\textwidth}
-      \begin{center}
-        \scriptsize
-        \setlength{\tabcolsep}{4pt}
-        \begin{tabular}{cccc}
-          \toprule
-          \textbf{Pivô} & \textbf{Erro de volume} & \textbf{Duração} & \textbf{Latência} \\
-          \midrule
-          32439 & 0,0100 a 0,0104\% & 250,9 s & 36 a 169 ms \\
-          93650 & 0,0000 a 0,0002\% & 457,8 s & 34 a 122 ms \\
-          79545 & 0,0239 a 0,0243\% & 261,1 s & 49 a 117 ms \\
-          \bottomrule
-        \end{tabular}
+  \begin{center}
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{cccc}
+      \toprule
+      \textbf{Pivô} & \textbf{Erro de volume} & \textbf{Duração} & \textbf{Latência} \\
+      \midrule
+      32439 & 0,0100 a 0,0104\% & 250,9 s & 36 a 169 ms \\
+      93650 & 0,0000 a 0,0002\% & 457,8 s & 34 a 122 ms \\
+      79545 & 0,0239 a 0,0243\% & 261,1 s & 49 a 117 ms \\
+      \bottomrule
+    \end{tabular}
 
-        \vspace{0.1cm}
-        {\tiny Faixas das 6 repetições de cada rega, nas duas baterias\par}
-      \end{center}
-    \end{column}
+    \vspace{0.05cm}
+    {\scriptsize Faixas das 6 repetições de cada rega, nas duas baterias\par}
+  \end{center}
 
-    \begin{column}{0.54\textwidth}
-      \footnotesize
-      \begin{itemize}
-        \item O volume prescrito foi exatamente lâmina $\times$ área: a \textbf{lâmina chegou à placa sem
-              alteração}
-        \item Volume aplicado \textbf{igual ou maior} que o prescrito, com erro máximo de cerca de
-              \textbf{0,02\%}, devido à discretização do controle
-        \item Duração igual à esperada, a menos do passo de 100 ms, com variação de até 1 ms
-        \item Latência de confirmação de cerca de \textbf{35 a 170 ms}, desprezível diante de regas de
-              minutos
-        \item A placa \textbf{voltou a se conectar sozinha} depois das quedas da rede
-        \item Com o endereço do intermediário desatualizado na placa, o protocolo detectou a falha e
-              \textbf{nenhuma rega foi executada}
-      \end{itemize}
-    \end{column}
-  \end{columns}
+  \small
+  \begin{itemize}
+    \item Volume aplicado \textbf{igual ou maior} que o prescrito, com erro máximo de cerca de
+          \textbf{0,02\%}, pela discretização do controle, e duração igual à esperada
+    \item Latência de confirmação de cerca de \textbf{35 a 170 ms}, desprezível diante de regas de minutos
+    \item A placa \textbf{voltou a se conectar sozinha} depois das quedas da rede; com o endereço do
+          intermediário desatualizado, \textbf{nenhuma rega foi executada}
+  \end{itemize}
 \end{frame}
 
 % ============================================================================
@@ -906,41 +822,41 @@
 \section{Conclusão}
 
 \begin{frame}{Conclusões}
+  Neste trabalho, foi desenvolvido um \textbf{sistema de agricultura de precisão} que estima a lâmina
+  de irrigação de pivôs centrais com \textbf{dados orbitais e de reanálise climática gratuitos} e envia
+  a prescrição a um \textbf{sistema embarcado}, que controla a rega pelo volume
+
+  \vspace{0.4cm}
   \small
   \begin{itemize}
-    \item A \textbf{cadeia completa} da irrigação de precisão funcionou: da imagem de satélite à água
-          aplicada na bancada
-    \item A demanda foi estimada \textbf{sem sensores na lavoura}, com dados gratuitos disponíveis para
-          qualquer pivô do levantamento da ANA e da Embrapa, inclusive em safras passadas
+    \item A demanda foi estimada \textbf{sem sensores na lavoura}, com dados disponíveis para qualquer
+          pivô do levantamento da ANA e da Embrapa, inclusive em safras passadas
     \item As regas responderam ao \textbf{solo} e à \textbf{chuva} de cada pivô, e a ETa do geeSEBAL
-          permitiu \textbf{verificar a estimativa} antes que ela chegue ao campo
-    \item O sistema IoT executou a prescrição com \textbf{controle preciso do volume} e com o
-          \textbf{registro de cada etapa} da comunicação
+          permitiu \textbf{verificar a estimativa}
+    \item Na bancada, o sistema IoT executou a prescrição com \textbf{controle preciso do volume} e com
+          o \textbf{registro de cada etapa} da comunicação
   \end{itemize}
-
-  \begin{block}{Principais limitações}
-    \footnotesize
-    \begin{itemize}
-      \item Cultura adotada como premissa e sem medições de campo: a diferença entre ETc e ETa não pode
-            ser separada entre a estimativa, o geeSEBAL e o manejo real da lavoura
-      \item Vazão emulada e constante, uma rega por pivô e rede de um celular, com a placa ao lado do
-            computador
-    \end{itemize}
-  \end{block}
 \end{frame}
 
-\begin{frame}{Trabalhos futuros}
-  \begin{itemize}
-    \item \textbf{Sensor de vazão real e válvula} $\rightarrow$ controlar a própria aplicação da água
-    \item \textbf{Identificar a cultura pelas imagens} $\rightarrow$ aplicar a qualquer pivô sem informação
-          do produtor
-    \item \textbf{Ajustar o $K_{c,ini}$} à frequência de molhamento do solo $\rightarrow$ estimar melhor o
-          início do ciclo
-    \item \textbf{Validar com medições de campo} e registros de irrigação $\rightarrow$ quantificar a
-          exatidão e separar as fontes de erro
-    \item \textbf{Fixar o endereço do intermediário} na rede $\rightarrow$ operar continuamente, sem
-          gravar a placa de novo
-  \end{itemize}
+\begin{frame}{Sugestões para trabalhos futuros}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.4\textwidth}c>{\raggedright\arraybackslash}p{0.46\textwidth}}
+      \toprule
+      \textbf{Limitação} & & \textbf{Sugestão} \\
+      \midrule
+      Vazão emulada e constante & $\rightarrow$ & \textbf{Sensor de vazão real e válvula} \\
+      Cultura adotada como premissa & $\rightarrow$ & \textbf{Identificar a cultura pelas imagens} \\
+      $K_{c,ini}$ fixo, sem a evaporação do solo molhado & $\rightarrow$ &
+        \textbf{Ajustar o $K_{c,ini}$} à frequência de molhamento \\
+      Sem medições de campo & $\rightarrow$ & \textbf{Validar com medições de campo} e registros de
+        irrigação \\
+      Endereço do intermediário gravado na placa & $\rightarrow$ & \textbf{Endereço fixo ou nome} do
+        intermediário na rede \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
 \end{frame}
 
 % ============================================================================
@@ -982,6 +898,9 @@
     \bibitem{rouse1974} ROUSE, J. W. et al. Monitoring vegetation systems in the Great Plains with ERTS.
     In: EARTH RESOURCES TECHNOLOGY SATELLITE-1 SYMPOSIUM, 3., 1974, Washington. \textbf{Proceedings}
     [...]. Washington: NASA, 1974. v. 1, p. 309--317.
+
+    \bibitem{souza2019} SOUZA, F. Entradas e saídas digitais no MicroPython com ESP8266.
+    \textbf{Embarcados}, 2019.
   \end{thebibliography}
 \end{frame}
 
