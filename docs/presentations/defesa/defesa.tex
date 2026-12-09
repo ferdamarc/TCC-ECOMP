@@ -1,14 +1,15 @@
 % ============================================================================
 % Apresentação de Defesa - TCC UNIFESP
-% Sistema de Agricultura de Precisão para Manejo Hídrico Sustentável
+% Sistema de Agricultura de Precisão para o Manejo Sustentável de Recursos
+% Hídricos baseado em Imagens de Satélite
 % ============================================================================
 % Autor: Fernando Daniel Marcelino
 % Orientadora: Profa. Dra. Fernanda Quelho Rossi
-% Data: Dezembro de 2025
+% Data: Dezembro de 2026
 % ============================================================================
 
 \documentclass[aspectratio=169]{beamer}
-% Opções de aspect ratio: 169 (16:9), 43 (4:3), 1610 (16:10)
+% Opções: 169 (16:9), 43 (4:3), 1610 (16:10)
 
 % ============================================================================
 % PACOTES
@@ -18,48 +19,46 @@
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{hyperref}
 \usepackage{tikz}
-\usetikzlibrary{positioning, arrows.meta, shapes}
+\usetikzlibrary{positioning, arrows.meta, shapes, fit, backgrounds}
+
+% Figuras da monografia, sem cópia para esta pasta
+\graphicspath{{../../written/figures/}{../../written/}}
 
 % ============================================================================
-% CONFIGURAÇÕES DO TEMA
+% TEMA E CORES
 % ============================================================================
-\usetheme{Madrid}
-% Outros temas: Boadilla, CambridgeUS, Warsaw, Berlin, Copenhagen
+\usetheme{Frankfurt} % Berlin, CambridgeUS, Darmstadt, Frankfurt, Madrid, Singapore
+\usecolortheme{structure} % seahorse, dolphin, crane, beaver
 
-\usecolortheme{default}
-% Outros esquemas: beaver, crane, dolphin, dove, seahorse, whale, wolverine
-
-% Cores personalizadas UNIFESP (azul e verde)
+% Cores UNIFESP
 \definecolor{unifespblue}{RGB}{0,51,102}
 \definecolor{unifespgreen}{RGB}{0,153,102}
 
 \setbeamercolor{structure}{fg=unifespblue}
 \setbeamercolor{palette primary}{bg=unifespblue,fg=white}
 \setbeamercolor{palette secondary}{bg=unifespgreen,fg=white}
-\setbeamercolor{palette tertiary}{bg=unifespblue!80,fg=white}
-\setbeamercolor{palette quaternary}{bg=unifespgreen!80,fg=white}
 
-% Remover ícones de navegação
+% Remover navegação
 \setbeamertemplate{navigation symbols}{}
-
-% Número de slide no rodapé
 \setbeamertemplate{footline}[frame number]
 
 % ============================================================================
-% INFORMAÇÕES DO DOCUMENTO
+% INFORMAÇÕES
 % ============================================================================
 \title[Agricultura de Precisão e Manejo Hídrico]{%
-  Sistema de Agricultura de Precisão para o Manejo Sustentável \\
-  de Recursos Hídricos baseado na Fusão de Dados \\
-  de Sensores IoT e Imagens de Satélite
+  Sistema de Agricultura de Precisão para o Manejo Sustentável
+  de Recursos Hídricos baseado em Imagens de Satélite
 }
 
+\subtitle{Trabalho de Conclusão de Curso}
+
 \author[F. D. Marcelino]{%
-  Fernando Daniel Marcelino \\[2mm]
+  Fernando Daniel Marcelino \\[1mm]
   {\small Orientadora: Profa. Dra. Fernanda Quelho Rossi}
 }
 
@@ -69,12 +68,12 @@
   Bacharelado em Engenharia de Computação
 }
 
-\date{Dezembro de 2025}
+\date{São José dos Campos, 2026}
 
-% Logo da UNIFESP
-\titlegraphic{%
-  \includegraphics[width=2.5cm]{logo-unifesp.pdf}
-}
+% Colocando o logo da UNIFESP ao lado direito do título
+% \titlegraphic{%
+%   \includegraphics[width=2.5cm]{logo-unifesp.pdf}
+% }
 
 % ============================================================================
 % INÍCIO DO DOCUMENTO
@@ -88,521 +87,837 @@
   \titlepage
 \end{frame}
 
-% ----------------------------------------------------------------------------
-% SUMÁRIO
-% ----------------------------------------------------------------------------
-\begin{frame}{Sumário}
-  \tableofcontents
-\end{frame}
-
 % ============================================================================
-% SEÇÃO 1: INTRODUÇÃO
+% SEÇÃO 1: INTRODUÇÃO (5 min)
 % ============================================================================
 \section{Introdução}
 
-\begin{frame}{Contextualização}
+\begin{frame}{Contexto e motivação}
   \begin{itemize}
-    \item Aumento da demanda global por alimentos
-    \item Pressão crescente sobre recursos hídricos
-    \item Necessidade de uso racional e sustentável da água na agricultura
-    \item Alinhamento com os Objetivos de Desenvolvimento Sustentável (ODS)
-      \begin{itemize}
-        \item ODS 2: Fome Zero e Agricultura Sustentável
-        \item ODS 6: Água Potável e Saneamento
-        \item ODS 12: Consumo e Produção Responsáveis
-      \end{itemize}
+    \item A agricultura responde por \textbf{mais de 70\% das retiradas globais de água doce} (FAO, 2020)
+    \item No Brasil, a \textbf{irrigação} corresponde a \textbf{cerca de metade} da água retirada,
+          e na Bahia e em Minas Gerais destaca-se a demanda dos \textbf{pivôs centrais} (ANA, 2024)
+    \item Com o aumento da demanda, a irregularidade das chuvas e a competição pela água, a decisão de
+          irrigar \textbf{não pode se limitar a calendários fixos} ou à \textbf{percepção visual} do produtor
+    \item É preciso \textbf{estimar quanta água a cultura consome} e \textbf{repor apenas essa quantidade}
   \end{itemize}
-\end{frame}
 
-\begin{frame}{Motivação}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \textbf{Desafios:}
-    \begin{itemize}
-      \item Escassez de água
-      \item Desperdício na irrigação
-      \item Falta de informação em tempo real
-      \item Adoção fragmentada de tecnologias
-    \end{itemize}
-    
-    \column{0.5\textwidth}
-    \textbf{Oportunidades:}
-    \begin{itemize}
-      \item IoT e sensoriamento remoto
-      \item Machine learning
-      \item Dados abertos (Sentinel, Landsat)
-      \item Agricultura de precisão
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Objetivos}
-  \begin{block}{Objetivo Geral}
-    Propor e desenvolver um sistema de agricultura de precisão focado no manejo hídrico sustentável, baseado na fusão de dados de sensores IoT e imagens de satélite.
-  \end{block}
-  
-  \vspace{0.5cm}
-  
-  \begin{block}{Objetivos Específicos}
-    \begin{enumerate}
-      \item Revisar literatura sobre IoT e sensoriamento remoto
-      \item Definir arquitetura do sistema
-      \item Estabelecer metodologia de aquisição e processamento de dados
-      \item Desenvolver modelo de machine learning para fusão de dados
-      \item Implementar protótipo de dashboard
-      \item Analisar eficácia na redução do desperdício de água
-    \end{enumerate}
+  \begin{block}{Irrigação de precisão}
+    Exige duas capacidades complementares: \textbf{estimar a necessidade de água} da cultura e
+    \textbf{executar a aplicação} da lâmina de irrigação recomendada no campo
   \end{block}
 \end{frame}
 
-% ============================================================================
-% SEÇÃO 2: FUNDAMENTAÇÃO TEÓRICA
-% ============================================================================
-\section{Fundamentação Teórica}
+\begin{frame}{Trabalhos existentes}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Satélite -- French et al. (2023)}
+        \footnotesize
+        \begin{itemize}
+          \item Séries de índice de vegetação do \textbf{Sentinel-2} processadas no \textbf{Google Earth Engine}
+          \item Estágios da cultura e evapotranspiração diária de 4 lavouras irrigadas nos EUA
+          \item Diferença de 1\% a 14\% em relação a medições de campo
+          \item \textbf{Termina na estimativa}: a lâmina não chega a um equipamento
+        \end{itemize}
+      \end{block}
+    \end{column}
 
-\begin{frame}{Internet das Coisas (IoT)}
-  \begin{columns}
-    \column{0.6\textwidth}
-    \textbf{Conceitos-chave:}
-    \begin{itemize}
-      \item Comunicação máquina-a-máquina (M2M)
-      \item Redes de sensores sem fio
-      \item Tecnologias LPWAN (LoRaWAN, NB-IoT)
-      \item Telemetria e monitoramento remoto
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Aplicações na agricultura:}
-    \begin{itemize}
-      \item Monitoramento de umidade do solo
-      \item Sensores climáticos
-      \item Automação de irrigação
-      \item Decisões baseadas em dados
-    \end{itemize}
-    
-    \column{0.4\textwidth}
-    \begin{center}
-      % Placeholder para figura de arquitetura IoT
-      \includegraphics[width=\textwidth]{figures/iot_architecture.png}
-      \\[2mm]
-      {\tiny Arquitetura de rede IoT}
-    \end{center}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{IoT -- Kamienski et al. (2019)}
+        \footnotesize
+        \begin{itemize}
+          \item Plataforma de \textbf{Internet das Coisas (IoT)} para irrigação de precisão
+          \item Piloto em \textbf{Luís Eduardo Magalhães (BA)}: pivô central de 100 ha
+          \item Decisão baseada em sondas de umidade do solo
+          \item \textbf{Depende de sensores} instalados, calibrados e mantidos em cada área
+        \end{itemize}
+      \end{block}
+    \end{column}
   \end{columns}
+
+  \vspace{0.2cm}
+
+  \begin{alertblock}{Lacuna}
+    A estimativa da demanda por satélite e a execução automática da irrigação
+    costumam ser tratadas \textbf{separadamente}
+  \end{alertblock}
 \end{frame}
 
-\begin{frame}{Sensoriamento Remoto}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \textbf{Sensores Ópticos:}
-    \begin{itemize}
-      \item Sentinel-2 (MSI): 10-60m, 5 dias
-      \item Landsat-8/9 (OLI/TIRS): 30m, 8 dias
-      \item Índices espectrais: NDVI, NDWI, NDMI
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Sensores SAR:}
-    \begin{itemize}
-      \item Sentinel-1: banda C, VV/VH
-      \item Independente de nuvens
-      \item Estimativa de umidade do solo
-    \end{itemize}
-    
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para composição RGB
-      \includegraphics[width=\textwidth]{figures/sentinel2_rgb.png}
-      \\[2mm]
-      {\tiny Imagem Sentinel-2}
-    \end{center}
-  \end{columns}
-\end{frame}
+\begin{frame}{Objetivo do trabalho}
+  \begin{block}{}
+    \textbf{Desenvolver e avaliar} um \textbf{sistema de agricultura de precisão} que \textbf{estime a lâmina
+    de irrigação} de áreas agrícolas a partir de \textbf{imagens de satélite e de dados climáticos} e que
+    \textbf{execute automaticamente a aplicação} dessa lâmina por meio de um \textbf{sistema embarcado},
+    contribuindo para o \textbf{manejo sustentável dos recursos hídricos}
+  \end{block}
 
-\begin{frame}{Fusão de Dados}
+  \vspace{0.6cm}
+
   \begin{center}
     \begin{tikzpicture}[
-      node distance=1.5cm,
-      box/.style={rectangle, draw, minimum width=2.5cm, minimum height=1cm, align=center},
-      arrow/.style={-Stealth, thick}
+      node distance=0.6cm,
+      box/.style={rectangle, draw, rounded corners, minimum width=1.9cm, minimum height=0.95cm, align=center, font=\scriptsize},
+      arrow/.style={-Stealth, thick},
+      grupo/.style={draw, dashed, rounded corners, inner sep=0.2cm}
     ]
-      % Nível 1: Fontes de dados
-      \node[box, fill=blue!20] (iot) {Sensores IoT \\ (Alta freq.)};
-      \node[box, fill=green!20, right=of iot] (sat) {Satélite \\ (Cobertura espacial)};
-      
-      % Nível 2: Pré-processamento
-      \node[box, below=of iot] (prep1) {QA/QC \\ Agregação};
-      \node[box, below=of sat] (prep2) {Correção Atm. \\ Índices};
-      
-      % Nível 3: Fusão
-      \node[box, below=2cm of prep1, xshift=3cm, fill=yellow!20] (fusion) {Fusão \\ (Feature-level)};
-      
-      % Nível 4: Modelo
-      \node[box, below=of fusion, fill=orange!20] (ml) {Machine Learning};
-      
-      % Nível 5: Produto
-      \node[box, below=of ml, fill=red!20] (output) {Mapa de Irrigação};
-      
-      % Setas
-      \draw[arrow] (iot) -- (prep1);
-      \draw[arrow] (sat) -- (prep2);
-      \draw[arrow] (prep1) -- (fusion);
-      \draw[arrow] (prep2) -- (fusion);
-      \draw[arrow] (fusion) -- (ml);
-      \draw[arrow] (ml) -- (output);
+      \node[box, fill=green!20] (dados) {Imagens de satélite \\ e clima};
+      \node[box, fill=yellow!20, right=of dados] (lamina) {Estimativa \\ da lâmina};
+      \node[box, fill=orange!20, below=0.6cm of lamina] (valid) {Validação \\ independente};
+
+      \node[box, fill=cyan!20, right=1.4cm of lamina] (envio) {Envio da \\ prescrição};
+      \node[box, fill=blue!20, right=of envio] (placa) {Sistema \\ embarcado};
+      \node[box, fill=red!20, right=of placa] (agua) {Comando da \\ irrigação};
+
+      \draw[arrow] (dados) -- (lamina);
+      \draw[arrow, dashed, Stealth-Stealth] (lamina) -- (valid);
+      \draw[arrow] (lamina) -- (envio);
+      \draw[arrow] (envio) -- (placa);
+      \draw[arrow] (placa) -- (agua);
+
+      \begin{scope}[on background layer]
+        \node[grupo, fit=(dados)(lamina)(valid), label={[font=\scriptsize\bfseries]above:Sistema de estimativa}] {};
+        \node[grupo, fit=(envio)(placa)(agua), label={[font=\scriptsize\bfseries]above:Sistema IoT}] {};
+      \end{scope}
     \end{tikzpicture}
   \end{center}
 \end{frame}
 
 % ============================================================================
-% SEÇÃO 3: METODOLOGIA
+% SEÇÃO 2: FUNDAMENTAÇÃO (3 min)
 % ============================================================================
-\section{Metodologia}
+\section{Fundamentação}
 
-\begin{frame}{Área de Estudo e Dados}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \textbf{Dois caminhos:}
-    \begin{itemize}
-      \item \textbf{Caminho A:} Uso de datasets existentes
-      \item \textbf{Caminho B:} Coleta em campo (ESP32 + LoRaWAN)
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Fontes de dados:}
-    \begin{itemize}
-      \item Sensores IoT (umidade, temp., etc.)
-      \item Sentinel-2, Landsat-8/9, Sentinel-1
-      \item Meteorologia (INMET/SIMEPAR)
-      \item Vetoriais (talhões, solos)
-    \end{itemize}
-    
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para mapa da área de estudo
-      \includegraphics[width=\textwidth]{figures/study_area.png}
-      \\[2mm]
-      {\tiny Área de estudo}
-    \end{center}
+\begin{frame}{Manejo da irrigação}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \footnotesize
+      \textbf{Demanda hídrica da cultura}
+      \begin{itemize}
+        \item \textbf{Evapotranspiração de referência (ETo):} demanda da atmosfera, pela equação de
+              Penman-Monteith
+        \item \textbf{Evapotranspiração da cultura (ETc):} $ETc = K_c \cdot ETo$, com o coeficiente de
+              cultura ($K_c$) variando em 4 estágios
+      \end{itemize}
+
+      \vspace{0.15cm}
+      \textbf{Balanço hídrico da zona radicular}
+      \begin{itemize}
+        \item A depleção ($D_r$) \textbf{aumenta com a ETc} e \textbf{diminui com a chuva e a irrigação}
+        \item Irriga-se quando $D_r$ atinge a \textbf{água facilmente disponível} (RAW), e a lâmina
+              líquida repõe a depleção
+        \item A \textbf{lâmina bruta} acrescenta as perdas na aplicação, pela \textbf{eficiência} do pivô
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[x=0.9cm, y=1.6cm, font=\scriptsize]
+          \draw[-Stealth] (0,0) -- (5.3,0) node[below left, yshift=-2pt] {Dias após o plantio};
+          \draw[-Stealth] (0,0) -- (0,1.65) node[above] {$K_c$};
+          \foreach \x in {1.0,2.3,3.9,5.0}
+            \draw[dashed, gray] (\x,0) -- (\x,1.45);
+          \node[font=\tiny] at (0.5,1.4) {Inicial};
+          \node[font=\tiny] at (1.65,1.4) {Desenv.};
+          \node[font=\tiny] at (3.1,1.4) {Intermediário};
+          \node[font=\tiny] at (4.45,1.4) {Final};
+          \draw[very thick, unifespgreen] (0,0.3) -- (1.0,0.3) -- (2.3,1.15) -- (3.9,1.15) -- (5.0,0.5);
+          \node[left] at (0,0.3) {$K_{c,ini}$};
+          \node[left] at (0,1.15) {$K_{c,mid}$};
+          \node[below] at (5.0,0.45) {$K_{c,end}$};
+        \end{tikzpicture}
+
+        \vspace{0.1cm}
+        {\tiny Fonte: adaptada de Allen et al. (1998).}
+
+        \vspace{0.3cm}
+        {\scriptsize Lâmina de 1 mm $=$ 1 L/m$^2$ $=$ 10 m$^3$/ha}
+      \end{center}
+    \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Pipeline de Processamento}
-  \begin{enumerate}
-    \item \textbf{Aquisição de dados}
-      \begin{itemize}
-        \item Download de imagens (cloud cover < 20\%)
-        \item Coleta de sensores IoT (agregação 15min)
-      \end{itemize}
-    
-    \item \textbf{Pré-processamento}
-      \begin{itemize}
-        \item Correção atmosférica (Sen2Cor)
-        \item Máscara de nuvem/sombra
-        \item QA/QC de sensores (outliers, gaps)
-      \end{itemize}
-    
-    \item \textbf{Fusão espaço-temporal}
-      \begin{itemize}
-        \item Alinhamento temporal (DOY/hora local)
-        \item Registro espacial (EPSG:32722)
-        \item Criação de feature set integrado
-      \end{itemize}
-    
-    \item \textbf{Modelagem}
-      \begin{itemize}
-        \item Treinamento de modelos (RF, XGBoost)
-        \item Validação cruzada espaço-temporal
-      \end{itemize}
-  \end{enumerate}
-\end{frame}
+\begin{frame}{Sensoriamento remoto}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Sentinel-2 $\rightarrow$ coeficiente de cultura}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{Índice de vegetação por diferença normalizada (NDVI):}
+                \[ NDVI = \frac{NIR - Red}{NIR + Red} \]
+                \vspace{-0.4cm}
+          \item A vegetação absorve o vermelho ($Red$) e reflete o infravermelho próximo ($NIR$)
+          \item O NDVI escalonado ($N^*$), entre o solo exposto e a vegetação densa, define a
+                \textbf{cobertura do solo} e o \textbf{$K_c$} de cada dia
+        \end{itemize}
+      \end{block}
+    \end{column}
 
-\begin{frame}{Arquitetura do Sistema (Hardware - Caminho B)}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \textbf{Nó Sensor:}
-    \begin{itemize}
-      \item ESP32 + módulo LoRa
-      \item Sensor de umidade do solo (capacitivo)
-      \item DHT22 (temp./umidade ar)
-      \item Bateria + painel solar
-      \item Caixa IP65
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Gateway:}
-    \begin{itemize}
-      \item The Things Network (TTN)
-      \item MQTT/HTTP webhook
-      \item Ingestão em banco de dados
-    \end{itemize}
-    
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para foto/esquema do nó sensor
-      \includegraphics[width=0.8\textwidth]{figures/sensor_node.png}
-      \\[2mm]
-      {\tiny Nó sensor IoT}
-    \end{center}
+    \begin{column}{0.49\textwidth}
+      \begin{block}{Landsat $\rightarrow$ evapotranspiração real (ETa)}
+        \footnotesize
+        \begin{itemize}
+          \item A banda termal fornece a \textbf{temperatura da superfície}
+          \item \textbf{Algoritmo de balanço de energia da superfície terrestre (SEBAL):} a ETa é a parte
+                da energia disponível na superfície \textbf{usada para evaporar a água}
+          \item \textbf{geeSEBAL:} SEBAL automatizado no Google Earth Engine
+          \item Em áreas bem irrigadas, $ETa \approx ETc$: a ETa serve de \textbf{referência independente}
+                para a estimativa
+        \end{itemize}
+      \end{block}
+    \end{column}
   \end{columns}
 \end{frame}
 
-% ============================================================================
-% SEÇÃO 4: RESULTADOS (PRELIMINARES/ESPERADOS)
-% ============================================================================
-\section{Resultados}
+\begin{frame}{Sistema embarcado: placa utilizada}
+  \begin{columns}[c]
+    \begin{column}{0.44\textwidth}
+      \begin{center}
+        \includegraphics[height=0.68\textheight]{pinagem_esp8266.png} \\
+        {\tiny Fonte: Souza (2019).}
+      \end{center}
+    \end{column}
 
-\begin{frame}{Análise Exploratória de Dados}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para série temporal de sensores
-      \includegraphics[width=\textwidth]{figures/timeseries_iot.png}
-      \\[2mm]
-      {\tiny Série temporal - umidade do solo}
-    \end{center}
-    
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para série temporal de índices
-      \includegraphics[width=\textwidth]{figures/timeseries_ndvi.png}
-      \\[2mm]
-      {\tiny Série temporal - NDVI}
-    \end{center}
+    \begin{column}{0.54\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{NodeMCU V2}, com o módulo ESP-12E e o microcontrolador \textbf{ESP8266}
+        \item Processador de \textbf{32 bits}, até \textbf{160~MHz}, e \textbf{4~MB} de memória flash
+        \item \textbf{Wi-Fi integrado} (802.11 b/g/n, 2,4 GHz)
+        \item \textbf{GPIO} nos pinos D0 a D8, com \textbf{PWM} gerada por software para o brilho dos LEDs
+        \item \textbf{USB}: alimentação, gravação do firmware e saída serial
+        \item Programada em \textbf{C++}, com o PlatformIO e o \textit{framework} Arduino
+      \end{itemize}
+    \end{column}
   \end{columns}
-  
-  \vspace{0.3cm}
-  
+\end{frame}
+
+\begin{frame}{Protocolo MQTT}
+  \small
   \begin{itemize}
-    \item Correlação entre umidade do solo e índices espectrais
-    \item Identificação de padrões sazonais
-    \item Detecção de eventos de irrigação
+    \item Protocolo leve de \textbf{publicação e assinatura}, usado entre o computador e a placa
+    \item Os clientes publicam e assinam \textbf{tópicos}, e o \textbf{intermediário} (\textit{broker})
+          entrega cada mensagem aos assinantes: quem publica e quem assina não se comunicam diretamente
   \end{itemize}
-\end{frame}
 
-\begin{frame}{Desempenho dos Modelos}
-  \begin{table}
-    \centering
-    \caption{Métricas de validação dos modelos}
-    \begin{tabular}{lccc}
-      \toprule
-      \textbf{Modelo} & \textbf{RMSE} & \textbf{MAE} & \textbf{R²} \\
-      \midrule
-      Random Forest   & 0.234 & 0.189 & 0.87 \\
-      XGBoost         & 0.221 & 0.176 & 0.89 \\
-      LightGBM        & 0.218 & 0.172 & 0.90 \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
-  
-  \vspace{0.3cm}
-  
-  \begin{itemize}
-    \item Melhor desempenho: LightGBM
-    \item Features mais importantes: NDMI, umidade\_solo\_t-1, LST
-    \item Validação espacial: boa generalização entre talhões
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Mapas de Recomendação de Irrigação}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \begin{center}
-      % Placeholder para mapa de irrigação
-      \includegraphics[width=\textwidth]{figures/irrigation_map.png}
-      \\[2mm]
-      {\tiny Mapa de recomendação - 08/12/2025}
-    \end{center}
-    
-    \column{0.5\textwidth}
-    \textbf{Interpretação:}
-    \begin{itemize}
-      \item \textcolor{blue}{Azul}: Não irrigar
-      \item \textcolor{yellow}{Amarelo}: Irrigação moderada
-      \item \textcolor{red}{Vermelho}: Irrigação intensa
-    \end{itemize}
-    
-    \vspace{0.3cm}
-    
-    \textbf{Benefícios:}
-    \begin{itemize}
-      \item Economia estimada: 20-30\% de água
-      \item Redução de custos operacionais
-      \item Melhoria na uniformidade da irrigação
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Dashboard de Apoio à Decisão}
   \begin{center}
-    % Placeholder para screenshot do dashboard
-    \includegraphics[width=0.85\textwidth]{figures/dashboard.png}
-    \\[2mm]
-    {\tiny Interface web do sistema}
+    \includegraphics[width=0.72\textwidth]{mqtt_pubsub.png} \\
+    {\tiny Fonte: HiveMQ (2026).}
   \end{center}
 \end{frame}
 
 % ============================================================================
-% SEÇÃO 5: DISCUSSÃO
+% SEÇÃO 3: DESENVOLVIMENTO (15 min)
 % ============================================================================
-\section{Discussão}
+\section{Desenvolvimento}
 
-\begin{frame}{Principais Contribuições}
-  \begin{enumerate}
-    \item \textbf{Metodologia de fusão IoT-Satélite}
-      \begin{itemize}
-        \item Combina alta frequência temporal com cobertura espacial
-        \item Abordagem replicável em outras regiões
-      \end{itemize}
-    
-    \item \textbf{Sistema operacional}
-      \begin{itemize}
-        \item Pipeline automatizado de dados
-        \item Dashboard intuitivo para produtores
-      \end{itemize}
-    
-    \item \textbf{Redução de desperdício de água}
-      \begin{itemize}
-        \item Estimativa de economia de 20-30\%
-        \item Alinhamento com ODS 2, 6 e 12
-      \end{itemize}
-    
-    \item \textbf{Documentação completa}
-      \begin{itemize}
-        \item Hardware open-source
-        \item Código e dados disponíveis (quando possível)
-      \end{itemize}
-  \end{enumerate}
+\begin{frame}{Visão geral do sistema}
+  \begin{center}
+    \makebox[\textwidth]{\includegraphics[width=0.96\paperwidth]{visao_geral_sistema.png}}
+  \end{center}
+
+  \footnotesize
+  O \textbf{arquivo de regas} liga os dois sistemas: estimativa \textbf{uma vez por safra}; envio e
+  execução \textbf{a cada rega}
 \end{frame}
 
-\begin{frame}{Limitações e Trabalhos Futuros}
-  \begin{columns}
-    \column{0.5\textwidth}
-    \textbf{Limitações:}
-    \begin{itemize}
-      \item Dependência de conectividade (LoRaWAN)
-      \item Cobertura de nuvens (sensores ópticos)
-      \item Calibração de sensores
-      \item Validação em campo limitada
-    \end{itemize}
-    
-    \column{0.5\textwidth}
-    \textbf{Trabalhos Futuros:}
-    \begin{itemize}
-      \item Expansão para outras culturas
-      \item Previsão de necessidades futuras (LSTM)
-      \item Integração com sistemas de automação
-      \item App mobile para agricultores
-      \item Análise de custo-benefício
-    \end{itemize}
+\subsection{Sistema de estimativa}
+
+\begin{frame}{Sistema de estimativa: fluxo}
+  \begin{center}
+    \includegraphics[height=0.84\textheight, trim={0 48bp 0 100bp}, clip]{fluxo_sistema_estimativa.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: seleção dos pivôs}
+  \begin{center}
+    \includegraphics[width=0.94\textwidth, trim={0 125bp 0 0}, clip]{estimativa_escolha_pivo_resultado.png}
+  \end{center}
+
+  \vspace{-0.15cm}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Critérios:} um único ciclo na janela e passagens do Landsat sem nuvens
+        \item \textbf{Polígono} do levantamento da ANA e da Embrapa
+        \item \textbf{Cultura:} milho, conferida pela duração do ciclo
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.43\textwidth}
+      \centering
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{ccc}
+        \toprule
+        \textbf{Pivô} & \textbf{Município} & \textbf{Área} \\
+        \midrule
+        32439 & Luís Eduardo Magalhães (BA) & 100 ha \\
+        93650 & Cristalina (GO) & 119 ha \\
+        79545 & Lagoa Grande (MG) & 99 ha \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: dados e extração}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \scriptsize
+        \begin{tabular}{ll}
+          \toprule
+          \textbf{Produto} & \textbf{Dado extraído} \\
+          \midrule
+          Sentinel-2 & NDVI de cada passagem \\
+          Landsat 8 e 9 + geeSEBAL & ETa de cada passagem \\
+          ERA5-Land & Clima diário \\
+          SoilGrids & Areia, silte e argila \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+
+      \vspace{0.2cm}
+      \footnotesize
+      \begin{itemize}
+        \item Média no polígono do pivô; o clima vem do pixel do centro
+        \item Dados gravados em \textbf{arquivos locais}: a modelagem roda sem novas consultas ao GEE
+        \item Textura do solo $\rightarrow$ classe textural $\rightarrow$ $\theta_{CC}$ e $\theta_{PMP}$
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \includegraphics[width=0.48\linewidth]{mascara_sem.png}
+        \hfill
+        \includegraphics[width=0.48\linewidth]{mascara_com.png} \\
+        {\scriptsize Passagem do Sentinel-2 sem e com a máscara de nuvens (Cloud Score+)\par}
+      \end{center}
+
+      \footnotesize
+      \begin{itemize}
+        \item Passagens com poucos pixels válidos no pivô são \textbf{descartadas}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: fenologia e coeficiente de cultura}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[x=0.6cm, y=3cm, font=\scriptsize]
+          \fill[green!8] (0.9,0) rectangle (1.9,1.05);
+          \fill[green!18] (1.9,0) rectangle (3.8,1.05);
+          \fill[green!30] (3.8,0) rectangle (7.1,1.05);
+          \fill[green!18] (7.1,0) rectangle (9.0,1.05);
+          \node[font=\tiny, rotate=90] at (1.4,0.55) {Inicial};
+          \node[font=\tiny] at (2.85,1.0) {Desenv.};
+          \node[font=\tiny] at (5.45,1.0) {Intermediário};
+          \node[font=\tiny] at (8.05,1.0) {Final};
+
+          \draw[-Stealth] (0,0) -- (10.2,0) node[right] {Dias};
+          \draw[-Stealth] (0,0) -- (0,1.12) node[above] {$f_c$};
+          \draw[dashed, gray] (0,0.10) -- (10,0.10);
+          \draw[dashed, gray] (0,0.75) -- (10,0.75);
+          \node[left] at (0,0.10) {0,10};
+          \node[left] at (0,0.75) {0,75};
+
+          \draw[very thick, unifespgreen] plot[smooth, tension=0.6] coordinates
+            {(0,0.03) (0.9,0.04) (1.9,0.10) (2.8,0.35) (3.8,0.75) (4.6,0.91) (5.5,0.94)
+             (6.3,0.89) (7.1,0.75) (8.1,0.35) (9.0,0.10) (9.8,0.05)};
+
+          \draw[<->, thick] (0.9,-0.08) -- node[below] {25 dias} (1.9,-0.08);
+          \node[below] at (0.9,-0.2) {Plantio};
+          \node[below] at (9.0,-0.2) {Colheita};
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{NDVI diário} por interpolação linear entre as passagens limpas
+        \item \textbf{Fração de cobertura} $f_c \approx N^{*2}$, com o NDVI escalonado pela própria série
+        \item \textbf{Estágios:} cruzamentos de $f_c = 0{,}10$ e $f_c = 0{,}75$ na subida e na descida do
+              maior pico
+        \item \textbf{Plantio:} 25 dias antes do fim do estágio inicial, ponto médio da FAO-56 para o milho
+        \item \textbf{Kc diário} escalonado pelo NDVI entre $K_{c,ini}$ e o $K_{c,mid}$ ajustado ao clima
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: evapotranspiração e balanço hídrico}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[x=0.6cm, y=2.6cm, font=\scriptsize]
+          \draw[-Stealth] (0,0) -- (10.2,0) node[below left, yshift=-2pt] {Dias do ciclo};
+          \draw[-Stealth] (0,0) -- (0,1.2) node[above] {Depleção $D_r$};
+          \draw[dashed, red, thick] (0,0.35) -- (4,1.0) -- (10,1.0) node[above left] {RAW};
+          \draw[thick, unifespblue] (0,0) -- (2.55,0.765) -- (2.55,0) -- (4.5,0.68) -- (4.5,0.30)
+            -- (6.5,1.0) -- (6.5,0) -- (9.6,0.93);
+          \draw[-Stealth, thick, cyan!70!black] (2.55,0.98) -- (2.55,0.80);
+          \node[above, cyan!70!black] at (2.55,0.98) {rega};
+          \draw[-Stealth, thick, cyan!70!black] (6.5,1.2) -- (6.5,1.03);
+          \node[above, cyan!70!black] at (6.5,1.2) {rega};
+          \node[below, gray] at (4.5,0.28) {chuva};
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{ETo diária} por Penman-Monteith com o ERA5-Land, e $ETc = K_c \cdot ETo$
+        \item \textbf{Balanço diário} da zona radicular: a água disponível vem da textura do solo, e as
+              raízes crescem até o estágio intermediário
+        \item \textbf{Rega} quando $D_r$ atinge a RAW: a lâmina líquida repõe $D_r$ e leva o solo à
+              capacidade de campo
+        \item \textbf{Saída:} arquivo com a data e as lâminas de cada rega do ciclo
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: validação com o geeSEBAL}
+  \begin{block}{Adaptação do geeSEBAL à coleção 2 do Landsat}
+    O geeSEBAL foi desenvolvido para a coleção 1. Para a coleção 2, houve adaptações na
+    \textbf{reflectância}, na \textbf{temperatura de brilho}, na \textbf{máscara de nuvens} e na
+    \textbf{interpolação do clima}, e o algoritmo foi mantido
+  \end{block}
+
+  \vspace{0.4cm}
+  A ETa de cada passagem do Landsat é comparada com a \textbf{ETc estimada} no mesmo dia e no
+  \textbf{ciclo inteiro}
+\end{frame}
+
+\subsection{Sistema IoT}
+
+\begin{frame}{Sistema IoT: arquitetura}
+  \begin{center}
+    \includegraphics[width=\textwidth]{arquitetura_sistema_embarcado.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sistema IoT: protocolo de comunicação}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[font=\scriptsize,
+          ator/.style={rectangle, draw, rounded corners, fill=blue!15, minimum width=1.9cm,
+                       minimum height=0.7cm, align=center},
+          msg/.style={-Stealth, thick}]
+          \node[ator] (envio) at (0,0) {Programa \\ de envio};
+          \node[ator, fill=yellow!25] (broker) at (3,0) {Intermediário \\ (Mosquitto)};
+          \node[ator, fill=green!20] (placa) at (6,0) {Placa \\ NodeMCU};
+          \foreach \x in {0,3,6}
+            \draw[dashed, gray] (\x,-0.4) -- (\x,-4.3);
+
+          \draw[msg] (0,-0.9) -- node[above, pos=0.25] {prescrição} (6,-0.9);
+          \node[below, font=\tiny] at (4.5,-0.9) {\texttt{.../ordem}};
+          \draw[msg] (6,-1.6) -- node[above, pos=0.75] {confirmação} (0,-1.6);
+          \node[below, font=\tiny] at (4.5,-1.6) {\texttt{.../confirmacao}};
+          \draw[fill=green!20] (5.85,-1.9) rectangle (6.15,-3.2);
+          \node[left] at (5.8,-2.55) {rega};
+          \draw[msg] (6,-3.6) -- node[above, pos=0.75] {relatório} (0,-3.6);
+          \node[below, font=\tiny] at (4.5,-3.6) {\texttt{.../relatorio}};
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+
+    \begin{column}{0.44\textwidth}
+      \small
+      \begin{itemize}
+        \item A confirmação é feita pela \textbf{aplicação}: o MQTT não garante que a rega foi executada
+        \item Sem resposta, o programa \textbf{reenvia} a mesma prescrição, em até 3 tentativas
+        \item Sessão limpa e sem mensagens retidas: nenhuma prescrição antiga é executada fora de hora
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema IoT: firmware}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \begin{center}
+        \begin{tikzpicture}[font=\scriptsize, node distance=0.35cm,
+          passo/.style={rectangle, draw, rounded corners, fill=green!15, text width=4.4cm,
+                        minimum height=0.6cm, align=center},
+          seta/.style={-Stealth, thick}]
+          \node[passo] (rec) {Prescrição recebida};
+          \node[passo, below=of rec] (val) {Validação e regras de duplicata};
+          \node[passo, below=of val] (vol) {Volume prescrito: $V_p = L_{bruta} \cdot A_b$};
+          \node[passo, below=of vol, fill=yellow!25] (ctl) {A cada 100 ms: \\ $V_k = V_{k-1} + Q_k \cdot \Delta t_k$ \\ e atualização dos LEDs};
+          \node[passo, below=of ctl, fill=red!15] (fim) {$V_k \geq V_p$: apaga os LEDs \\ e publica o relatório};
+          \draw[seta] (rec) -- (val);
+          \draw[seta] (val) -- (vol);
+          \draw[seta] (vol) -- (ctl);
+          \draw[seta] (ctl) -- (fim);
+          \draw[seta] (ctl.east) -- ++(0.35,0) |- node[right, pos=0.25, font=\tiny] {$V_k < V_p$} ([yshift=0.2cm]ctl.north east);
+        \end{tikzpicture}
+      \end{center}
+    \end{column}
+
+    \begin{column}{0.5\textwidth}
+      \small
+      \begin{itemize}
+        \item Laço \textbf{não bloqueante}: mantém a conexão, trata as mensagens e executa o passo de
+              controle
+        \item A lâmina é convertida em volume pela \textbf{área da bancada} ($A_b$)
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema IoT: bancada}
+  \begin{columns}[c]
+    \begin{column}{0.25\textwidth}
+      \includegraphics[width=\linewidth]{bancada_montada.jpeg}
+    \end{column}
+
+    \begin{column}{0.4\textwidth}
+      \includegraphics[width=\linewidth]{ligacao_leds.jpeg}
+    \end{column}
+
+    \begin{column}{0.33\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Área} de 0,25 m$^2$ e \textbf{vazão nominal} emulada de 4~L/min
+        \item \textbf{4 LEDs}, cada um correspondente a 25\% do volume prescrito
+        \item O LED da faixa em curso acende \textbf{gradualmente}, por PWM
+        \item Placa na protoboard, alimentada pelo cabo USB
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema IoT: procedimento de teste}
+  \begin{columns}[c]
+    \begin{column}{0.47\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Computador, onde roda o intermediário, e placa conectados à \textbf{mesma rede Wi-Fi}
+        \item O nome e a senha da rede e o \textbf{endereço do computador} são gravados no firmware
+        \item Cada \textbf{repetição} é uma execução do programa de envio; as repetições de uma rega são
+              disparadas \textbf{em sequência, por um único comando}
+        \item O programa registra o \textbf{instante de cada mensagem}, e a saída serial da placa
+              acompanha o teste do lado dela
+      \end{itemize}
+    \end{column}
+
+    \begin{column}{0.51\textwidth}
+      \includegraphics[width=\linewidth]{sistema_montado_hd_3.jpeg}
+    \end{column}
   \end{columns}
 \end{frame}
 
 % ============================================================================
-% SEÇÃO 6: CONCLUSÃO
+% SEÇÃO 4: RESULTADOS (5 min)
+% ============================================================================
+\section{Resultados}
+
+\begin{frame}{Sistema de estimativa: fases da cultura}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{res_ndvi_32439.png}
+
+      \vspace{0.1cm}
+      \scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{Pivô} & \textbf{Plantio} & \textbf{Colheita} & \textbf{Ciclo} & $\mathbf{K_{c,mid}}$ \\
+        \midrule
+        32439 & 09/05/2024 & 28/09/2024 & 142 dias & 1,25 \\
+        93650 & 12/03/2024 & 25/08/2024 & 166 dias & 1,21 \\
+        79545 & 27/03/2025 & 20/08/2025 & 146 dias & 1,20 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \item Ciclos de cerca de \textbf{140 a 165 dias}, dentro da faixa da FAO-56 para o milho
+              (125 a 180 dias)
+        \item $K_{c,mid}$ ajustado ao clima \textbf{em torno de 1,20}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: balanço hídrico e regas}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{res_balanco_93650.png}
+    \end{column}
+
+    \begin{column}{0.4\textwidth}
+      \begin{center}
+        \scriptsize
+        \setlength{\tabcolsep}{3pt}
+        \begin{tabular}{lccc}
+          \toprule
+          \textbf{Pivô} & \textbf{32439} & \textbf{93650} & \textbf{79545} \\
+          \midrule
+          ETc do ciclo (mm) & 703 & 553 & 480 \\
+          Chuva (mm) & 2 & 180 & 82 \\
+          Regas & 13 & 5 & 7 \\
+          Lâmina bruta (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
+          Volume (mil m$^3$) & 810 & 688 & 477 \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{Solo argiloso} (93650): mais água disponível, regas \textbf{maiores e menos
+              frequentes}
+        \item \textbf{Ciclo quase sem chuva} (32439): o \textbf{maior número de regas}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema de estimativa: ETc $\times$ ETa do geeSEBAL}
+  \centering
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_32439.png} \\
+    {\scriptsize Pivô 32439}
+  \end{minipage}\hspace{0.05\textwidth}
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_93650.png} \\
+    {\scriptsize Pivô 93650}
+  \end{minipage}\hspace{0.05\textwidth}
+  \begin{minipage}[b]{0.23\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{res_etc_eta_79545.png} \\
+    {\scriptsize Pivô 79545}
+  \end{minipage}
+
+  \vspace{0.1cm}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \centering
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{ccccc}
+        \toprule
+        \textbf{Pivô} & \textbf{RMSE} & \textbf{PBIAS} & \textbf{ETc do ciclo} & \textbf{ETa do ciclo} \\
+        & (mm/dia) & (\%) & (mm) & (mm) \\
+        \midrule
+        32439 & 1,66 & 20,1 & 703 & 579 \\
+        93650 & 1,01 & 28,7 & 553 & 479 \\
+        79545 & 0,97 & 9,4 & 480 & 465 \\
+        \bottomrule
+      \end{tabular}
+
+      {\tiny PBIAS: diferença ETc $-$ ETa somada nas passagens, em \% da ETa\par}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item \textbf{ETc acima da ETa nos três pivôs}: 9\% a 29\% nas passagens e 3\% a 21\% no ciclo
+        \item Diferença concentrada no \textbf{estágio intermediário}; no início do ciclo, ETa acima
+              da ETc
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Sistema IoT: regas na bancada}
+  \begin{columns}[c]
+    \begin{column}{0.5\textwidth}
+      \begin{center}
+        \scriptsize
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{ccccc}
+          \toprule
+          \textbf{Pivô} & \textbf{Rega} & \textbf{Lâmina bruta} & $\mathbf{V_p}$ & \textbf{Duração esperada} \\
+          \midrule
+          32439 & 13 & 66,90 mm & 16,73 L & 250,9 s \\
+          93650 & 4 & 122,08 mm & 30,52 L & 457,8 s \\
+          79545 & 2 & 69,61 mm & 17,40 L & 261,0 s \\
+          \bottomrule
+        \end{tabular}
+      \end{center}
+    \end{column}
+
+    \begin{column}{0.48\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \item Uma rega por pivô, em \textbf{3 repetições}, e a bateria \textbf{refeita dias depois}
+        \item As \textbf{18 repetições} foram confirmadas na primeira tentativa e concluídas, sem
+              retransmissão
+      \end{itemize}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.3cm}
+  \begin{center}
+    \begin{minipage}[b]{0.19\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{rega_1_1LED_93650.jpeg} \\ {\scriptsize 1 LED}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.19\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{rega_1_2LED_93650.jpeg} \\ {\scriptsize 2 LEDs}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.19\textwidth}
+      \centering
+      \includegraphics[angle=90,width=\linewidth]{rega_1_3LED_93650.jpeg} \\ {\scriptsize 3 LEDs}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.19\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{rega_1_4LED_93650.jpeg} \\ {\scriptsize 4 LEDs}
+    \end{minipage}\hfill
+    \begin{minipage}[b]{0.19\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{rega_1_final_93650.jpeg} \\ {\scriptsize Fim da rega}
+    \end{minipage}
+
+    \vspace{0.1cm}
+    {\scriptsize Primeira repetição da rega do pivô 93650: cada LED corresponde a cerca de 2 minutos\par}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Sistema IoT: desempenho}
+  \begin{center}
+    \footnotesize
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{cccc}
+      \toprule
+      \textbf{Pivô} & \textbf{Erro de volume} & \textbf{Duração} & \textbf{Latência} \\
+      \midrule
+      32439 & 0,0100 a 0,0104\% & 250,9 s & 36 a 169 ms \\
+      93650 & 0,0000 a 0,0002\% & 457,8 s & 34 a 122 ms \\
+      79545 & 0,0239 a 0,0243\% & 261,1 s & 49 a 117 ms \\
+      \bottomrule
+    \end{tabular}
+
+    \vspace{0.05cm}
+    {\scriptsize Faixas das 6 repetições de cada rega, nas duas baterias\par}
+  \end{center}
+
+  \small
+  \begin{itemize}
+    \item Volume aplicado \textbf{igual ou maior} que o prescrito, com erro máximo de cerca de
+          \textbf{0,02\%}, pela discretização do controle, e duração igual à esperada
+    \item Latência de confirmação de cerca de \textbf{35 a 170 ms}, desprezível diante de regas de minutos
+    \item A placa \textbf{voltou a se conectar sozinha} depois das quedas da rede; com o endereço do
+          intermediário desatualizado, \textbf{nenhuma rega foi executada}
+  \end{itemize}
+\end{frame}
+
+% ============================================================================
+% SEÇÃO 5: CONCLUSÃO (2 min)
 % ============================================================================
 \section{Conclusão}
 
-\begin{frame}{Conclusão}
-  \begin{block}{Resumo}
-    Este trabalho propôs e desenvolveu um sistema de agricultura de precisão para manejo hídrico sustentável, integrando dados de sensores IoT e imagens de satélite através de técnicas de machine learning.
-  \end{block}
-  
-  \vspace{0.5cm}
-  
+\begin{frame}{Conclusões}
+  Neste trabalho, foi desenvolvido um \textbf{sistema de agricultura de precisão} que estima a lâmina
+  de irrigação de pivôs centrais com \textbf{dados orbitais e de reanálise climática gratuitos} e envia
+  a prescrição a um \textbf{sistema embarcado}, que controla a rega pelo volume
+
+  \vspace{0.4cm}
+  \small
   \begin{itemize}
-    \item \textbf{Objetivos alcançados:}
-      \begin{itemize}
-        \item Arquitetura de sistema funcional
-        \item Metodologia de fusão validada
-        \item Modelo com boa acurácia (R² = 0.90)
-        \item Produtos operacionais (mapas, dashboard)
-      \end{itemize}
-    
-    \item \textbf{Impacto potencial:}
-      \begin{itemize}
-        \item Redução de desperdício de água
-        \item Suporte à tomada de decisão
-        \item Contribuição para agricultura sustentável
-      \end{itemize}
+    \item A demanda foi estimada \textbf{sem sensores na lavoura}, com dados disponíveis para qualquer
+          pivô do levantamento da ANA e da Embrapa, inclusive em safras passadas
+    \item As regas responderam ao \textbf{solo} e à \textbf{chuva} de cada pivô, e a ETa do geeSEBAL
+          permitiu \textbf{verificar a estimativa}
+    \item Na bancada, o sistema IoT executou a prescrição com \textbf{controle preciso do volume} e com
+          o \textbf{registro de cada etapa} da comunicação
   \end{itemize}
+\end{frame}
+
+\begin{frame}{Sugestões para trabalhos futuros}
+  \begin{center}
+    \small
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.4\textwidth}c>{\raggedright\arraybackslash}p{0.46\textwidth}}
+      \toprule
+      \textbf{Limitação} & & \textbf{Sugestão} \\
+      \midrule
+      Vazão emulada e constante & $\rightarrow$ & \textbf{Sensor de vazão real e válvula} \\
+      Cultura adotada como premissa & $\rightarrow$ & \textbf{Identificar a cultura pelas imagens} \\
+      $K_{c,ini}$ fixo, sem a evaporação do solo molhado & $\rightarrow$ &
+        \textbf{Ajustar o $K_{c,ini}$} à frequência de molhamento \\
+      Sem medições de campo & $\rightarrow$ & \textbf{Validar com medições de campo} e registros de
+        irrigação \\
+      Endereço do intermediário gravado na placa & $\rightarrow$ & \textbf{Endereço fixo ou nome} do
+        intermediário na rede \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+\end{frame}
+
+% ============================================================================
+% REFERÊNCIAS
+% ============================================================================
+\begin{frame}[allowframebreaks]{Referências}
+  \scriptsize
+  \begin{thebibliography}{99}
+    \bibitem{ana2024} AGÊNCIA NACIONAL DE ÁGUAS E SANEAMENTO BÁSICO (ANA).
+    \textbf{Conjuntura dos recursos hídricos no Brasil 2023}: informe anual. Brasília: ANA, 2024.
+
+    \bibitem{allen1998} ALLEN, R. G. et al. \textbf{Crop evapotranspiration}: guidelines for computing crop
+    water requirements. Rome: FAO, 1998. (FAO Irrigation and Drainage Paper, 56).
+
+    \bibitem{banks2014} BANKS, A.; GUPTA, R. \textbf{MQTT version 3.1.1}. OASIS, 2014. OASIS Standard.
+
+    \bibitem{bastiaanssen1998} BASTIAANSSEN, W. G. M. et al. A remote sensing surface energy balance
+    algorithm for land (SEBAL). 1. Formulation. \textbf{Journal of Hydrology}, v. 212--213, p. 198--212, 1998.
+
+    \bibitem{bausch1987} BAUSCH, W. C.; NEALE, C. M. U. Crop coefficients derived from reflected canopy
+    radiation: a concept. \textbf{Transactions of the ASAE}, v. 30, n. 3, p. 703--709, 1987.
+
+    \bibitem{fao2020} FAO. \textbf{The state of food and agriculture 2020}: overcoming water challenges
+    in agriculture. Rome: FAO, 2020.
+
+    \bibitem{french2023} FRENCH, A. N. et al. Remote sensing of evapotranspiration for irrigated crops
+    at Yuma, Arizona, USA. \textbf{Agricultural Water Management}, v. 290, p. 108582, 2023.
+
+    \bibitem{hivemq2026} HIVEMQ. MQTT publish/subscribe architecture (Pub/Sub): MQTT Essentials: part 2.
+    \textbf{HiveMQ Blog}, 2026.
+
+    \bibitem{kamienski2019} KAMIENSKI, C. et al. Smart Water Management Platform: IoT-based precision
+    irrigation for agriculture. \textbf{Sensors}, v. 19, n. 2, p. 276, 2019.
+
+    \bibitem{laipelt2021} LAIPELT, L. et al. Long-term monitoring of evapotranspiration using the SEBAL
+    algorithm and Google Earth Engine cloud computing. \textbf{ISPRS Journal of Photogrammetry and Remote
+    Sensing}, v. 178, p. 81--96, 2021.
+
+    \bibitem{rouse1974} ROUSE, J. W. et al. Monitoring vegetation systems in the Great Plains with ERTS.
+    In: EARTH RESOURCES TECHNOLOGY SATELLITE-1 SYMPOSIUM, 3., 1974, Washington. \textbf{Proceedings}
+    [...]. Washington: NASA, 1974. v. 1, p. 309--317.
+
+    \bibitem{souza2019} SOUZA, F. Entradas e saídas digitais no MicroPython com ESP8266.
+    \textbf{Embarcados}, 2019.
+  \end{thebibliography}
 \end{frame}
 
 % ============================================================================
 % SLIDE FINAL
 % ============================================================================
-\begin{frame}[plain]
+\begin{frame}{Agradecimentos e contato}
   \begin{center}
-    {\Huge Obrigado!}
-    
-    \vspace{1cm}
-    
-    {\Large Perguntas?}
-    
-    \vspace{1.5cm}
-    
-    \begin{columns}
-      \column{0.5\textwidth}
-      \begin{center}
-        \textbf{Fernando Daniel Marcelino} \\
-        fernando.marcelino@unifesp.br \\[3mm]
-        \includegraphics[width=0.3\textwidth]{logo-unifesp.pdf}
-      \end{center}
-      
-      \column{0.5\textwidth}
-      \begin{center}
-        \textbf{Código no GitHub:} \\
-        \url{github.com/ferdamarc/TCC-UNIFESP} \\[3mm]
-        % Opcional: QR Code
-      \end{center}
-    \end{columns}
+    \Large Obrigado pela atenção! \\[5mm]
+    \normalsize
+    \textbf{Fernando Daniel Marcelino} \\[2mm]
+    \href{mailto:fernando.marcelino@unifesp.br}{fernando.marcelino@unifesp.br} \\[3mm]
+    \includegraphics[width=0.25\textwidth]{logo-unifesp.pdf} \\[3mm]
+    \small
+    Repositório do projeto: \\
+    \href{https://github.com/ferdamarc/TCC-ECOMP}{github.com/ferdamarc/TCC-ECOMP}
   \end{center}
-\end{frame}
-
-% ============================================================================
-% BACKUP SLIDES (Opcional)
-% ============================================================================
-\appendix
-
-\begin{frame}[allowframebreaks]{Referências}
-  \tiny
-  \begin{thebibliography}{99}
-    \bibitem{kumar2024smart}
-    Kumar et al. (2024). Smart Agriculture Using IoT.
-    
-    \bibitem{wang2024integration}
-    Wang et al. (2024). Integration of Remote Sensing and Machine Learning.
-    
-    \bibitem{rodrigues2024digitaltwins}
-    Rodrigues et al. (2024). Digital Twins in Precision Agriculture.
-    
-    % Adicionar outras referências relevantes
-  \end{thebibliography}
-\end{frame}
-
-\begin{frame}{Hardware - Lista de Materiais Completa}
-  \begin{table}
-    \tiny
-    \centering
-    \begin{tabular}{llr}
-      \toprule
-      \textbf{Componente} & \textbf{Especificação} & \textbf{Custo (R\$)} \\
-      \midrule
-      ESP32 & WROOM-32 & 30,00 \\
-      Módulo LoRa & RFM95W 915MHz & 45,00 \\
-      Sensor Umidade & Capacitivo v1.2 & 15,00 \\
-      DHT22 & Temp/Umidade & 25,00 \\
-      Bateria & Li-ion 18650 (x2) & 40,00 \\
-      Painel Solar & 6V 1W & 35,00 \\
-      Caixa IP65 & 150x100x70mm & 40,00 \\
-      \midrule
-      \textbf{Total} & & \textbf{~260,00} \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
 \end{frame}
 
 \end{document}

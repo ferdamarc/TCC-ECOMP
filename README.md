@@ -1,4 +1,4 @@
-# TCC-UNIFESP
+# TCC-ECOMP
 
 **Sistema de Agricultura de Precisão para o Manejo Sustentável de Recursos Hídricos baseado em Imagens de Satélite**
 
@@ -64,7 +64,7 @@ O primeiro estudo está em `config/config.yaml`; os demais em `config/estudos/`.
 ## Estrutura do Repositório
 
 ```
-TCC-UNIFESP/
+TCC-ECOMP/
 ├── config/            # config.yaml (parâmetros com fonte), estudos/ e credentials.env (GEE, não versionado)
 ├── data/              # não versionado: pivôs ANA, cache do GEE, balanço e regas, registros da bancada
 ├── docs/
@@ -100,8 +100,8 @@ TCC-UNIFESP/
 ### Instalação
 
 ```bash
-git clone https://github.com/ferdamarc/TCC-UNIFESP.git
-cd TCC-UNIFESP
+git clone https://github.com/ferdamarc/TCC-ECOMP.git
+cd TCC-ECOMP
 python -m venv .venv
 .venv\Scripts\activate            # Windows  (Linux/macOS: source .venv/bin/activate)
 pip install -e ".[dev]"
