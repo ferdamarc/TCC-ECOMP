@@ -381,18 +381,11 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 Os objetivos específicos deste trabalho são:
 
 \begin{itemize}
-    \item Revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
-    \item Selecionar pivôs centrais irrigados a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
-    \item Obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
-    \item Calcular a ETo a partir do ERA5-Land;
-    \item Detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
-    \item Calcular a evapotranspiração da cultura (ETc), o balanço hídrico da zona radicular, as lâminas líquida e bruta e o volume de irrigação;
-    \item Adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
-    \item Definir um protocolo de comunicação baseado no protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}), para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
-    \item Desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada;
-    \item Simular o manejo sustentável de recursos hídricos em bancada por meio de um sistema embarcado que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega;
-    \item Integrar o sistema de estimativa da lâmina ao sistema IoT e simular, em bancada, regas calculadas para os três pivôs estudados;
-    \item Avaliar o sistema IoT pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
+    \item Revisar a literatura sobre a estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre a irrigação automatizada, para definir o método e os critérios de avaliação;
+    \item Estimar a evapotranspiração da cultura (ETc) e a data e as lâminas líquida e bruta de cada rega para pivôs centrais do levantamento da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa), com o Kc obtido das séries de NDVI do Sentinel-2, a ETo calculada com os dados do ERA5-Land e o balanço hídrico da zona radicular, com a água disponível obtida da textura do solo do SoilGrids;
+    \item Validar o método do cálculo da ETc;
+    \item Desenvolver um sistema IoT, com um protocolo de comunicação baseado no protocolo de transporte de telemetria por enfileiramento de mensagens e o firmware de um microcontrolador ESP8266, que receba a prescrição e simule a sua aplicação em uma bancada em escala, com vazão emulada, controle pelo volume acumulado e o andamento indicado por LEDs;
+    \item Avaliar o sistema IoT em bancada, com regas calculadas para os três pivôs estudados, pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
 \section{Organização do Trabalho}
@@ -407,7 +400,7 @@ O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{c
 \chapter{Fundamentação Teórica}
 \label{cap_fund_teorica}
 
-Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados e os microcontroladores, e a quarta, a Internet das Coisas e o protocolo MQTT.
+Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados e os microcontroladores, e a quarta, a Internet das Coisas e o protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}).
 
 \section{Agricultura de precisão e manejo da irrigação}
 \label{sec:agricultura_precisao}
