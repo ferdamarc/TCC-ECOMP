@@ -426,7 +426,7 @@ O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{c
 \chapter{Fundamentação Teórica}
 \label{cap_fund_teorica}
 
-Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados e os microcontroladores, e a quarta, a Internet das Coisas e o protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}).
+Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados, os microcontroladores e a placa NodeMCU, e a quarta, a Internet das Coisas e o protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}).
 
 \section{Agricultura de precisão e manejo da irrigação}
 \label{sec:agricultura_precisao}
@@ -672,6 +672,19 @@ Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada e
 Muitos microcontroladores têm pinos de entrada e saída de uso geral (GPIO, do inglês \textit{General Purpose Input/Output}), pelos quais o programa lê ou escreve níveis de tensão que representam os valores lógicos zero e um. Configurado como saída, um pino GPIO tem a sua tensão definida pela escrita em um registrador, e assim o programa controla diretamente dispositivos externos, desde que respeitados os limites de tensão e de corrente especificados para o pino \cite{leeseshia2017embedded}.
 
 Como os circuitos digitais produzem apenas dois níveis de tensão, um valor intermediário, como o brilho de um LED, é obtido por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}). O sinal PWM alterna entre os níveis alto e baixo em uma frequência fixa, e a fração do período em que fica em nível alto, chamada ciclo de trabalho, define a potência entregue à carga. LEDs, lâmpadas e motores de corrente contínua toleram esse chaveamento rápido e podem ser controlados dessa forma \cite{leeseshia2017embedded}. Por usar apenas circuitos digitais, a PWM é fácil de integrar ao microcontrolador, e o sinal pode ser gerado pela comparação de um contador com um valor gravado em um registrador \cite{marwedel2021embedded}.
+
+\subsection{Placa NodeMCU}
+\label{subsec:nodemcu}
+
+A NodeMCU V2 é uma placa de desenvolvimento com o módulo ESP-12E e 4~MB de memória \textit{flash}, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória \textit{flash} do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta de barramento serial universal (USB, do inglês \textit{Universal Serial Bus}), usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}.
+
+\begin{figure}[H]
+  \centering
+  \caption{Pinagem da placa NodeMCU com o ESP8266}
+  \label{fig:pinagem}
+  \includegraphics[width=0.7\textwidth]{figures/pinagem_esp8266.png}
+  \legend{Fonte: \citeonline{souza2019micropython}.}
+\end{figure}
 
 \section{Internet das Coisas}
 \label{sec:iot}
@@ -1217,15 +1230,7 @@ O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega,
 
 O intermediário é o Mosquitto, na versão 2.1.4, uma implementação de código aberto do MQTT, executado como serviço no próprio computador. O programa de envio se conecta a ele pela biblioteca \textit{paho-mqtt}, na versão 2.2. O programa de envio e a placa não se comunicam diretamente: cada um publica e assina tópicos no intermediário, no modelo de publicação e assinatura do MQTT.
 
-A placa com o microcontrolador é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória \textit{flash}, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória \textit{flash} do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta de barramento serial universal (USB, do inglês \textit{Universal Serial Bus}), usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
-
-\begin{figure}[H]
-  \centering
-  \caption{Pinagem da placa NodeMCU com o ESP8266}
-  \label{fig:pinagem}
-  \includegraphics[width=0.7\textwidth]{figures/pinagem_esp8266.png}
-  \legend{Fonte: \citeonline{souza2019micropython}.}
-\end{figure}
+O sistema embarcado usa a placa NodeMCU V2, com o microcontrolador ESP8266. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
 
 Cada rega segue a mesma sequência de mensagens, mostrada na Figura~\ref{fig:arquitetura}. O programa de envio publica a prescrição; a placa responde com uma confirmação de recebimento, executa a rega e, ao atingir o volume prescrito, publica um relatório com o volume aplicado e a duração da aplicação. O conteúdo das mensagens e o tratamento de perdas e duplicatas são definidos pelo protocolo de comunicação.
 
