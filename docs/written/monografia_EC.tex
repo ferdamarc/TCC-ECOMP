@@ -607,20 +607,16 @@ No balanço hídrico, a água disponível depende da textura do solo, que define
 \subsection{Métricas de avaliação}
 \label{sec:avaliacao}
 
-A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \cite{willmott1981validation}
+A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \citeonline{willmott1981validation}, e o viés percentual (PBIAS, do inglês \textit{Percent Bias}), por \citeonline{moriasi2007guidelines}, com o sinal invertido para acompanhar o do MBE,
 
-\begin{align}
-RMSE &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \label{eq:rmse} \\
-MAE &= \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:mae} \\
-MBE &= \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) . \label{eq:mbe}
-\end{align}
+\begin{gather}
+RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \qquad
+MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:metricas} \\
+MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) , \qquad
+PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} . \label{eq:pbias}
+\end{gather}
 
-O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência. Ele é dado por \citeonline{moriasi2007guidelines} com o sinal invertido; aqui, para acompanhar o do MBE, é calculado por:
-
-\begin{equation}
-PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} .
-\label{eq:pbias}
-\end{equation}
+O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O PBIAS expressa esse erro sistemático em relação ao total de referência.
 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
@@ -968,7 +964,7 @@ Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o
 
 São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
 
-A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:rmse} a \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:metricas} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
 
 \begin{figure}[H]
   \centering
