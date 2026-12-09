@@ -519,17 +519,17 @@ NDVI = \frac{NIR - Red}{NIR + Red} ,
 \label{eq:ndvi}
 \end{equation}
 
-\noindent em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+\noindent em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado ($N^*$) entre o solo exposto e a vegetação densa,
 
 \begin{equation}
 N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}} ,
 \label{eq:nstar}
 \end{equation}
 
-\noindent com os extremos obtidos da própria imagem ou série, e mostram que a fração do solo coberta pela vegetação, $f_c$, pode ser aproximada por
+\noindent com os extremos obtidos da própria imagem ou série, e mostram que a fração do solo coberta pela vegetação, $f_c$, pode ser aproximada pelo quadrado do NDVI escalonado,
 
 \begin{equation}
-f_c \approx N^{*2} .
+f_c \approx \left(N^*\right)^2 .
 \label{eq:fc}
 \end{equation}
 
