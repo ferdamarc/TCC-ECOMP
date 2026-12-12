@@ -93,7 +93,7 @@ ENTRY
     booktitle booksubtitle
     chapter conference-number conference-year conference-location
     edition editor editortype
-    dimensions furtherresp
+    dimensions doi furtherresp
     howpublished illustrated institution
     isbn issn journal key month note marginnote number organization
     org-short pages pagename
@@ -1048,8 +1048,17 @@ FUNCTION {compose.url}
      {"$<$" * filter.url.tex * "$>$" *}
      'skip$ if$} 'skip$ if$
 }
+
+% DOI como elemento complementar da NBR 6023:2018, com link para doi.org
+FUNCTION {format.doi}
+{ doi empty$ 'skip$
+    { "DOI: \href{https://doi.org/" doi * "}{\nolinkurl{" * doi * "}}" * output new.sentence }
+  if$
+}
+
 FUNCTION {format.url}
-{ url empty$ 'skip$
+{ format.doi
+  url empty$ 'skip$
     {url compose.url output new.sentence }
   if$
  urlaccessdate duplicate$ empty$ 'skip$
