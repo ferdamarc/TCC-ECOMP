@@ -662,7 +662,7 @@ A Figura~\ref{fig:gee_catalogo} mostra a página inicial do catálogo de dados, 
 
 Uma reanálise climática combina observações históricas com um modelo numérico de previsão do tempo, por meio de assimilação de dados, e produz um registro contínuo e consistente das condições da atmosfera e da superfície \cite{hersbach2020era5}. O ERA5-Land é o componente de superfície terrestre da quinta geração de reanálises do Centro Europeu de Previsões Meteorológicas a Médio Prazo (ECMWF, do inglês \textit{European Centre for Medium-Range Weather Forecasts}). Ele fornece dados horários desde 1950, com cerca de 9~km de resolução espacial \cite{munozsabater2021era5land}, e pode substituir as medições de uma estação meteorológica no cálculo da ETo.
 
-No balanço hídrico, a água disponível depende da textura do solo, que define as umidades na capacidade de campo e no ponto de murcha. O SoilGrids 2.0 fornece mapas globais dos teores de areia, silte e argila até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. Com esses teores, o solo pode ser enquadrado em uma classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}), para a qual a FAO-56 indica faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$. Para as classes que a FAO-56 não tabela, podem ser usadas as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}.
+No balanço hídrico, a água disponível depende da textura do solo, que define as umidades na capacidade de campo e no ponto de murcha. O SoilGrids 2.0 fornece mapas globais dos teores de areia, silte e argila até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. Com esses teores, o solo pode ser enquadrado em uma classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}), para a qual a FAO-56 indica faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$. Para as classes que a FAO-56 não tabela, podem ser usadas as médias do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}.
 
 \subsection{Métricas de avaliação}
 \label{sec:avaliacao}
@@ -681,9 +681,9 @@ O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
 
-Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica, em geral sujeito a restrições de custo, energia e tempo de resposta. Ele interage com o ambiente físico por meio de sensores, que medem grandezas do ambiente, e de atuadores, que agem sobre ele \cite{marwedel2021embedded}.
+Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica. Ele interage com o ambiente físico por meio de sensores, que medem grandezas do ambiente, e de atuadores, que agem sobre ele \cite{marwedel2021embedded}.
 
-Os sistemas embarcados têm características comuns que os distinguem dos computadores de uso geral. Eles são dedicados a uma aplicação, precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, lendo grandezas físicas por meio de sensores e agindo sobre ele por meio de atuadores, no ritmo que o ambiente determina \cite{marwedel2021embedded}.
+Diferentemente dos computadores de uso geral, os sistemas embarcados precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, no ritmo que ele determina \cite{marwedel2021embedded}.
 
 \subsection{Microcontroladores}
 \label{subsec:microcontroladores}
@@ -785,7 +785,7 @@ Nesta seção, são apresentados a arquitetura do sistema de estimativa da lâmi
 \subsection{Arquitetura}
 \label{subsec:dev_est_arquitetura}
 
-O sistema de estimativa calcula, para um pivô central, a data e a lâmina de cada rega ao longo do ciclo da cultura, usando apenas dados orbitais e de reanálise climática. O processamento é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
+O processamento do sistema de estimativa é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
 
 \begin{figure}[H]
   \centering
@@ -1056,7 +1056,7 @@ NDVI(t) = NDVI(t_1) + \left[NDVI(t_2) - NDVI(t_1)\right]\frac{t - t_1}{t_2 - t_1
 
 \noindent ou seja, o valor varia em linha reta entre as duas passagens, o que dá um NDVI para cada dia da janela de estudo. Antes da primeira passagem e depois da última, é repetido o valor da passagem mais próxima.
 
-Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária dos pivôs do estudo, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
+Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária de NDVI de cada pivô, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
 
 O Código~\ref{cod:estagios} mostra a detecção dos estágios na série diária de $f_c$, feita a partir do maior pico da janela, que separa o ramo ascendente do descendente. Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
 
@@ -1161,7 +1161,7 @@ def compute_eto(met: pd.DataFrame, lat_deg: float, elevation_m: float) -> pd.Ser
   \legend{Fonte: Autoria própria.}
 \end{codigo}
 
-O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$, fração de TAW que a cultura extrai sem estresse, é ajustado a cada dia pela Equação~\ref{eq:p}, com a ETc do dia. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
+O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$, fração da TAW que a cultura extrai sem estresse, é ajustado a cada dia pela Equação~\ref{eq:p}, com a ETc do dia. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
 
 \begin{table}[htb]
   \centering
@@ -1628,7 +1628,7 @@ A duração das fases, porém, variou entre os pivôs, como mostram a Tabela~\re
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm. O intervalo entre as regas foi de 7 a 13 dias no 32439, de 14 a 16 dias no 79545 e de 24 a 30 dias no 93650.
+A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm, e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm. O intervalo entre as regas foi de 7 a 13 dias no 32439, de 14 a 16 dias no 79545 e de 24 a 30 dias no 93650.
 
 \begin{table}[htb]
   \centering
@@ -1783,7 +1783,7 @@ Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
+A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição na primeira bateria de testes, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
 
 \begin{table}[htb]
   \centering
