@@ -329,6 +329,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[Kc] Coeficiente de Cultura
   \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
+  \item[MAPA] Ministério da Agricultura e Pecuária
   \item[MATOPIBA]Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
   \item[MBE] Erro Médio de Viés (\textit{Mean Bias Error})
   \item[MQTT] Transporte de Telemetria por Enfileiramento de Mensagens (\textit{Message Queuing Telemetry Transport})
@@ -352,6 +353,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[USDA] Departamento de Agricultura dos Estados Unidos (\textit{United States Department of Agriculture})
   \item[VRI] Irrigação a Taxa Variável (\textit{Variable Rate Irrigation})
   \item[webGIS] Sistema de Informação Geográfica Baseado na \textit{Web} (\textit{web-based Geographic Information System})
+  \item[ZARC] Zoneamento Agrícola de Risco Climático
 \end{siglas}
 % ---
 
@@ -787,7 +789,9 @@ Dois critérios orientam a escolha. O primeiro é que a janela contenha um únic
 
 O polígono do pivô escolhido vem do levantamento da ANA e da Embrapa, que mapeou os pivôs centrais do país \cite{ana2019pivos}. Ele é baixado, com a biblioteca \textit{Requests} do Python, do serviço público de dados geográficos do Sistema Nacional de Informações sobre Recursos Hídricos, mantido pela ANA, que devolve em formato \textit{GeoJSON} \cite{butler2016geojson} os polígonos dos pivôs que intersectam um retângulo definido em volta da área escolhida. Cada pivô é identificado pelo número do seu polígono no levantamento.
 
-A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. Para a avaliação do sistema, foram usados três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, são indicados ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}. Como a tabela não inclui regiões brasileiras, a premissa é conferida apenas pela faixa total de duração do ciclo, e não pela duração de cada fase.
+A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. Para a avaliação do sistema, foram usados três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, são indicados ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}.
+
+Já no Brasil, o Zoneamento Agrícola de Risco Climático (ZARC), do Ministério da Agricultura e Pecuária (MAPA), agrupa as cultivares de milho pela duração do ciclo e divide o ciclo nas fases de germinação e emergência (I), crescimento e desenvolvimento (II), florescimento e enchimento de grãos (III) e maturação (IV). A Tabela~\ref{tab:fases_milho_zarc} mostra essas durações para o milho 1ª safra em Minas Gerais. Essas fases, porém, são delimitadas por eventos da planta, como o florescimento, e não pela cobertura do solo, como as da FAO-56, usadas no cálculo do Kc. Com isso, a Tabela~\ref{tab:fases_milho_zarc} é mostrada apenas para evidenciar o ciclo médio da cultura do milho.
 
 \begin{table}[htb]
   \centering
@@ -822,6 +826,22 @@ A cultura não é identificada pelas imagens e é adotada como premissa, conferi
     \hline
   \end{tabular}
   \legend{Fonte: adaptada de \citeonline{allen1998fao56}.}
+\end{table}
+
+\begin{table}[htb]
+  \centering
+  \caption{Duração do ciclo e das fases do milho por grupo de cultivares no ZARC, em dias}
+  \label{tab:fases_milho_zarc}
+  \begin{tabular}{ccccccc}
+    \hline
+    Grupo & Ciclo médio & Faixa do ciclo & Fase I & Fase II & Fase III & Fase IV \\
+    \hline
+    I & 100 & $<$ 110 & 15 & 35 & 30 & 20 \\
+    II & 120 & 110 a 130 & 15 & 45 & 40 & 20 \\
+    III & 140 & $>$ 130 & 15 & 55 & 50 & 20 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: adaptada de \citeonline{brasil2025zarcmilho}.}
 \end{table}
 
 \subsection{Dados e extração}
@@ -1540,7 +1560,7 @@ Este capítulo apresenta e discute os resultados dos dois sistemas projetados. P
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
 
-A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho na Tabela~\ref{tab:fases_milho}, o que confere com a cultura adotada como premissa nos três pivôs.
+A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho na Tabela~\ref{tab:fases_milho}, o que confere com a cultura adotada como premissa nos três pivôs. Essas durações também são compatíveis com as das cultivares de ciclo mais longo do ZARC, o Grupo III, com mais de 130 dias, na Tabela~\ref{tab:fases_milho_zarc}.
 
 \begin{table}[htb]
   \centering
