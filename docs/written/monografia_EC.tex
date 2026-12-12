@@ -1245,7 +1245,7 @@ Cada rega segue a mesma sequência de mensagens, mostrada na Figura~\ref{fig:arq
 \subsection{Protocolo de comunicação}
 \label{subsec:dev_protocolo}
 
-O protocolo de comunicação usa três tópicos MQTT, um para cada mensagem, apresentados na Tabela~\ref{tab:topicos}. Nenhuma mensagem é retida pelo intermediário: uma mensagem retida é entregue a cada nova assinatura, e a placa receberia de novo a última prescrição a cada reconexão.
+O protocolo de comunicação usa três tópicos MQTT, um para cada mensagem, apresentados na Tabela~\ref{tab:topicos}. Nenhuma mensagem é retida pelo intermediário, porque uma mensagem retida seria entregue a cada nova assinatura, e a placa receberia de novo a última prescrição a cada reconexão.
 
 \begin{table}[htb]
   \centering
