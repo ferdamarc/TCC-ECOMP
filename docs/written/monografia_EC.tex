@@ -1316,6 +1316,8 @@ O MQTT pode confirmar a entrega de uma mensagem ao intermediário, mas essa conf
 
 Como a mesma prescrição pode chegar mais de uma vez, a placa decide pela chave. Se a rega está em execução, ela reenvia a confirmação; se a rega já foi concluída, reenvia o relatório, sem executar a rega de novo; se a rega é nova e outra está em execução, rejeita a prescrição como ocupada; nos demais casos, confirma a prescrição e executa a rega. Para isso, a placa guarda apenas a chave da rega em execução e a da última rega concluída. Os dois lados se conectam com sessão limpa, de modo que o intermediário não guarda prescrições para a placa enquanto ela está desconectada. A retransmissão do programa de envio cobre essa situação e impede que uma prescrição antiga seja executada fora de hora.
 
+A placa executa uma rega por vez e não guarda uma fila de prescrições. Por isso, o programa de envio só publica uma nova prescrição depois de encerrar a anterior, com o relatório, a rejeição ou o fim das tentativas. Se uma prescrição for rejeitada como ocupada, a rejeição e o seu motivo ficam no registro do envio, e a rega pode ser enviada de novo pelo operador. Assim, mesmo com várias regas solicitadas em sequência, nenhuma é descartada sem registro.
+
 \subsection{\texorpdfstring{\textit{Firmware}}{Firmware}}
 \label{subsec:dev_firmware}
 
@@ -1594,7 +1596,7 @@ A duração das fases, porém, variou entre os pivôs, como mostram a Tabela~\re
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm.
+A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm. O intervalo entre as regas foi de 7 a 13 dias no 32439, de 14 a 16 dias no 79545 e de 24 a 30 dias no 93650.
 
 \begin{table}[htb]
   \centering
@@ -1612,6 +1614,7 @@ A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\r
     Chuva considerada no balanço (mm) & 0 & 173 & 76 \\
     Percolação (mm) & 0 & 129 & 35 \\
     Número de regas & 13 & 5 & 7 \\
+    Intervalo entre regas (dias) & 7 a 13 & 24 a 30 & 14 a 16 \\
     Lâmina bruta por rega (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
     Lâmina bruta total (mm) & 806 & 577 & 479 \\
     Volume total (mil m$^3$) & 810 & 688 & 477 \\
@@ -1704,7 +1707,7 @@ A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na 
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas.
+As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas. Como o programa de envio aguarda o relatório de uma rega para enviar a seguinte, nenhuma prescrição chegou com a placa ocupada. Em uma operação contínua, as prescrições seriam bem mais espaçadas, já que as regas calculadas ficaram separadas por 7 a 30 dias, enquanto cada rega na bancada durou de cerca de 4 a 8 minutos.
 
 \begin{figure}[H]
   \centering
