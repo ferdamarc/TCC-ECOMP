@@ -321,7 +321,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[ETa] Evapotranspiração Real
   \item[ETc] Evapotranspiração da Cultura
   \item[ETo] Evapotranspiração de Referência
-  \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization of the United Nations})
+  \item[FAO] Organização das Nações Unidas para a Alimentação e a Agricultura (\textit{Food and Agriculture Organization of the United Nations})
   \item[GEE] \textit{Google Earth Engine}
   \item[GPIO] Entrada e Saída de Uso Geral (\textit{General Purpose Input/Output})
   \item[GPRS] Serviço Geral de Rádio por Pacotes (\textit{General Packet Radio Service})
@@ -332,7 +332,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
   \item[MAPA] Ministério da Agricultura e Pecuária
-  \item[MATOPIBA]Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
+  \item[MATOPIBA] Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
   \item[MBE] Erro Médio de Viés (\textit{Mean Bias Error})
   \item[MQTT] Transporte de Telemetria por Enfileiramento de Mensagens (\textit{Message Queuing Telemetry Transport})
   \item[MSI] Instrumento Multiespectral (\textit{MultiSpectral Instrument})
@@ -346,7 +346,6 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[SEBAL] Algoritmo de Balanço de Energia da Superfície Terrestre (\textit{Surface Energy Balance Algorithm for Land})
   \item[SETMI] Interface de Modelagem Espacial da Evapotranspiração (\textit{Spatial EvapoTranspiration Modeling Interface})
   \item[SIMETAW] Simulação da Evapotranspiração de Água Aplicada (\textit{Simulation of Evapo-Transpiration of Applied Water})
-  \item[SR] Sensoriamento Remoto
   \item[SWAMP] Plataforma Inteligente de Gerenciamento de Água (\textit{Smart Water Management Platform})
   \item[TAW] Água Total Disponível (\textit{Total Available Water})
   \item[TCP/IP] Protocolo de Controle de Transmissão/Protocolo de Internet (\textit{Transmission Control Protocol/Internet Protocol})
@@ -384,7 +383,7 @@ Diante do aumento da demanda, da irregularidade das chuvas e da competição pel
 
 A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares, a estimativa da necessidade de água da cultura e a execução dessa decisão no campo, com a aplicação da lâmina de irrigação recomendada. A lâmina de irrigação é a quantidade de água aplicada por unidade de área, expressa como a altura de uma camada de água, em milímetros. Uma lâmina de 1~mm corresponde a 1~L de água por metro quadrado, ou 10~m$^3$ por hectare \cite{allen1998fao56}.
 
-Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal dos satélites da série Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
+Para a primeira capacidade, o sensoriamento remoto permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal dos satélites da série Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
 
 Para a segunda capacidade, sistemas embarcados e a Internet das Coisas (IoT, do inglês \textit{Internet of Things}) permitem executar a irrigação sem intervenção manual, com dispositivos conectados que recebem comandos pela rede, acionam o sistema de irrigação e informam o que foi aplicado. Sistemas desse tipo já automatizam a irrigação, mas em geral a partir de sensores de umidade do solo instalados na lavoura \cite{gutierrez2014wsn,kamienski2019swamp}.
 
@@ -600,7 +599,7 @@ K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 \label{eq:kcsr}
 \end{equation}
 
-\noindent que reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
+\noindent em que o índice SR indica que o coeficiente é obtido por sensoriamento remoto. O $K_{c,SR}$ reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
 
 Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos \textit{pixels} válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
 
