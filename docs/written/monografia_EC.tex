@@ -438,7 +438,38 @@ A agricultura de precisão ajusta o uso de insumos à variabilidade espacial e t
 \subsection{Irrigação por pivô central}
 \label{sec:irrigacao}
 
-A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada, que inclui o gotejamento. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da ANA e da Embrapa, que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
+A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada, que inclui o gotejamento. Na irrigação por superfície, o próprio solo conduz a água, que escoa por gravidade em sulcos, faixas ou tabuleiros e se infiltra à medida que se distribui pela área. Nos sulcos, a água corre até que a lâmina desejada chegue ao fim da área, o que aplica água em excesso no início dos sulcos e pode causar perdas por escoamento. Na irrigação subterrânea, ou subirrigação, a profundidade do lençol freático é controlada para que a água chegue às raízes por capilaridade, o que exige condições especiais de topografia, solo e clima. Na aspersão, a água é lançada ao ar por aspersores e cai sobre a cultura como chuva, e as tubulações que levam os aspersores podem ficar fixas ou se mover pela área. Na irrigação localizada, emissores de baixa vazão, como os gotejadores, aplicam a água com frequência apenas junto às plantas \cite{andrade2021selecao}.
+
+A Figura~\ref{fig:metodos_irrigacao} mostra um exemplo de cada método. Na Figura~\ref{fig:metodos_irrigacao}(a), a água corre entre os camalhões de uma área preparada em sulcos. Na (b), um esquema mostra a subirrigação, em que a água dos drenos abertos se infiltra no solo e eleva o lençol freático até perto das raízes. Na (c), um pivô central aplica a água por aspersores pendurados ao longo da tubulação. Na (d), um gotejador libera a água no solo junto a uma muda, sem molhar o restante da superfície.
+
+\begin{figure}[H]
+  \centering
+  \caption{Métodos de irrigação}
+  \label{fig:metodos_irrigacao}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_superficie.jpg}\\
+    (a) por superfície, em sulcos
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_subterranea.jpg}\\
+    (b) subterrânea, pelo lençol freático
+  \end{minipage}\\[1ex]
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_aspersao.jpg}\\
+    (c) por aspersão, com pivô central
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_localizada.jpg}\\
+    (d) localizada, por gotejamento
+  \end{minipage}
+  \legend{Fonte: adaptada de \citeonline{andrade2021selecao}.}
+\end{figure}
+
+O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da ANA e da Embrapa, que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
 
 O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros, e uma lâmina de 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
