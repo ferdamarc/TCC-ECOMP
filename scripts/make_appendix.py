@@ -28,7 +28,7 @@ INTRO_GEESEBAL = (
 )
 INTRO_IOT = (
     "Este apêndice reúne o código do sistema IoT: o programa de envio e o programa de avaliação, "
-    "escritos em Python 3.12, com o pacote \\texttt{tcc\\_bench}, e o firmware da placa NodeMCU, "
+    "escritos em Python 3.12, com o pacote \\texttt{tcc\\_bench}, e o \\textit{firmware} da placa NodeMCU, "
     "escrito em C++ sobre o \\textit{framework} Arduino, com a extensão PlatformIO. "
     "O arquivo com o nome e a senha da rede Wi-Fi e o endereço do intermediário, \\texttt{secrets.h}, "
     "não é reproduzido."
@@ -50,10 +50,11 @@ APPENDICES = [
     ("Código do sistema IoT", "ap:codigo_iot", INTRO_IOT, [
         ("Programa de envio", "", ["scripts/run_replay.py", "src/tcc_bench/replay.py", "src/tcc_bench/protocol.py"]),
         ("Programa de avaliação", "", ["scripts/evaluate_bench.py", "src/tcc_bench/evaluation.py"]),
-        ("Firmware", "", ["hardware/firmware/platformio.ini", "hardware/firmware/include/config.h",
-                          "hardware/firmware/src/main.cpp", "hardware/firmware/src/messages.h",
-                          "hardware/firmware/src/messages.cpp", "hardware/firmware/src/led_bar.h",
-                          "hardware/firmware/src/flow_source.h"]),
+        ("\\texorpdfstring{\\textit{Firmware}}{Firmware}", "",
+         ["hardware/firmware/platformio.ini", "hardware/firmware/include/config.h",
+          "hardware/firmware/src/main.cpp", "hardware/firmware/src/messages.h",
+          "hardware/firmware/src/messages.cpp", "hardware/firmware/src/led_bar.h",
+          "hardware/firmware/src/flow_source.h"]),
     ]),
 ]
 
