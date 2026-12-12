@@ -973,7 +973,7 @@ FUNCTION {format.journal.pages}
 }
 
 FUNCTION {get.url.type}
-{s #1 #5 substring$ "http:" = {http.url}
+{s #1 #5 substring$ "http:" = s #1 #6 substring$ "https:" = or {http.url}
   {s #1 #5 substring$ "file:" = {file.url}
      {s #1 #4 substring$ "ftp:"  = {ftp.url}
        {s #1 #4 substring$ "doi:"  = {doi.url}
@@ -1035,7 +1035,7 @@ FUNCTION {compose.url}
    { "\url{" * s * "}" *} 'skip$ if$
  abnt.url.package #2 =
    {url.type http.url =
-     {"\htmladdnormallink{$<$" * filter.url.tex * "$>$}{" * filter.url.html * "}" *}
+     {"$<$\url{" * s * "}$>$" *}
      'skip$ if$
     url.type doi.url = url.type ftp.url = or url.type mailto.url = or
      {"\htmladdnormallink{$<$" *
