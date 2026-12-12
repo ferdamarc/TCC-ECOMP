@@ -409,11 +409,11 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 Os objetivos específicos deste trabalho são:
 
 \begin{itemize}
-    \item Revisar a literatura sobre a estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre a irrigação automatizada, para definir o método e os critérios de avaliação;
-    \item Estimar a evapotranspiração da cultura (ETc) e a data e as lâminas líquida e bruta de cada rega para pivôs centrais do levantamento da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa), com o Kc obtido das séries de NDVI do Sentinel-2, a ETo calculada com os dados do ERA5-Land e o balanço hídrico da zona radicular, com a água disponível obtida da textura do solo do SoilGrids;
+    \item Revisar a literatura sobre a estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre a irrigação automatizada;
+    \item Estimar a evapotranspiração da cultura (ETc) e a data e as lâminas líquida e bruta de cada rega para pivôs centrais;
     \item Validar o método de cálculo da ETc com a ETa do geeSEBAL;
-    \item Desenvolver um sistema IoT, com um protocolo de comunicação baseado no protocolo de transporte de telemetria por enfileiramento de mensagens e o \textit{firmware} de um microcontrolador ESP8266, que receba a prescrição e simule a sua aplicação em uma bancada em escala, com vazão emulada, controle pelo volume acumulado e o andamento indicado por LEDs;
-    \item Avaliar o sistema IoT em bancada, com regas calculadas para os três pivôs estudados, pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
+    \item Desenvolver um sistema IoT, com um protocolo de comunicação e o \textit{firmware} de um microcontrolador ESP8266, que receba a prescrição e simule a sua aplicação;
+    \item Avaliar o sistema IoT em bancada, pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
 \section{Organização do Trabalho}
@@ -469,7 +469,7 @@ A Figura~\ref{fig:metodos_irrigacao} mostra um exemplo de cada método. Na Figur
   \legend{Fonte: adaptada de \citeonline{andrade2021selecao}.}
 \end{figure}
 
-O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da ANA e da Embrapa, que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
+O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa), que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
 
 O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros, e uma lâmina de 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
