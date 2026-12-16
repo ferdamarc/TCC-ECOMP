@@ -905,6 +905,8 @@ Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
+O Quadro~\ref{cod:ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos \textit{pixels} válidos, isto é, dos \textit{pixels} mantidos pela máscara de nuvens, dentro do polígono, e a fração de \textit{pixels} válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de \textit{pixels} válidos.
+
 \begin{quadro}[H]
   \caption{Máscara de nuvens e cálculo do NDVI no Sentinel-2}
   \label{cod:s2}
@@ -931,8 +933,6 @@ def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict)
 \end{lstlisting}
   \legend{Fonte: Autoria própria.}
 \end{quadro}
-
-O Quadro~\ref{cod:ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos \textit{pixels} válidos, isto é, dos \textit{pixels} mantidos pela máscara de nuvens, dentro do polígono, e a fração de \textit{pixels} válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de \textit{pixels} válidos.
 
 \begin{quadro}[H]
   \caption{Média do NDVI e fração de \textit{pixels} válidos por passagem}
