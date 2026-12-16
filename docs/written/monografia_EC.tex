@@ -655,9 +655,10 @@ No balanço hídrico, a água disponível depende da textura do solo, que define
 
 A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \citeonline{willmott1981validation}, e o viés percentual (PBIAS, do inglês \textit{Percent Bias}), por \citeonline{moriasi2007guidelines}, com o sinal invertido para acompanhar o do MBE,
 
+\vspace{-0.2cm}
 \begin{gather}
 RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \qquad
-MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:metricas} \\
+MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:metricas} \\[0.2cm]
 MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) , \qquad
 PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} . \label{eq:pbias}
 \end{gather}
