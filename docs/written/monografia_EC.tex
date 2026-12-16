@@ -1508,8 +1508,6 @@ A bancada reproduz em escala a aplicação de água de um pivô central. Seus pa
 
 O andamento da rega é indicado por um conjunto de quatro LEDs, cada um correspondente a 25\% do volume prescrito, nas cores vermelho, amarelo, amarelo e verde. O brilho de cada LED é controlado por PWM, que no ESP8266 é gerada por programa, a partir das interrupções de um temporizador, com 256 níveis, de modo que o LED da faixa em curso acende aos poucos e os anteriores ficam no brilho máximo. Ao fim da rega, todos se apagam, e a bancada fica pronta para uma nova rega.
 
-Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa NodeMCU, indicados na Figura~\ref{fig:pinagem}. Os níveis das GPIO0, GPIO2 e GPIO15 no momento em que o \textit{chip} é ligado definem o seu modo de inicialização, e nenhuma delas é usada pelos LEDs. Os pinos dos LEDs são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre um desses pinos e o terra. A placa é encaixada em uma \textit{protoboard}, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o \textit{firmware} e ler a saída serial. A Figura~\ref{fig:bancada} mostra o circuito montado, visto de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
-
 \begin{figure}[H]
   \centering
   \caption{Circuito montado, visto de cima}
@@ -1517,6 +1515,8 @@ Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2
   \includegraphics[height=0.5\textheight]{figures/bancada_montada.jpeg}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa NodeMCU, indicados na Figura~\ref{fig:pinagem}. Os níveis das GPIO0, GPIO2 e GPIO15 no momento em que o \textit{chip} é ligado definem o seu modo de inicialização, e nenhuma delas é usada pelos LEDs. Os pinos dos LEDs são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre um desses pinos e o terra. A placa é encaixada em uma \textit{protoboard}, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o \textit{firmware} e ler a saída serial. A Figura~\ref{fig:bancada} mostra o circuito montado, visto de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
 
 \begin{figure}[H]
   \centering
@@ -1558,8 +1558,6 @@ A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede 
 
 Nesta seção, é apresentado o sistema de agricultura de precisão completo, formado pela integração do sistema de estimativa da lâmina com o sistema IoT.
 
-A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbitais e de reanálise climática até a água aplicada na bancada, com os componentes de cada sistema identificados pela cor. O sistema se distribui em três locais. No GEE, ficam os dados e o processamento das imagens: o NDVI das passagens do Sentinel-2, a ETa do geeSEBAL nas passagens do Landsat, as variáveis climáticas do ERA5-Land e a textura do solo do SoilGrids. No computador, ficam a modelagem, a validação, o programa de envio e o intermediário MQTT. Na placa NodeMCU, ficam o controle da aplicação da água e a indicação do andamento da rega pelo conjunto de LEDs.
-
 \begin{figure}[H]
   \centering
   \caption{Visão geral do sistema de agricultura de precisão}
@@ -1568,11 +1566,11 @@ A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbit
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
+A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbitais e de reanálise climática até a água aplicada na bancada, com os componentes de cada sistema identificados pela cor. O sistema se distribui em três locais. No GEE, ficam os dados e o processamento das imagens: o NDVI das passagens do Sentinel-2, a ETa do geeSEBAL nas passagens do Landsat, as variáveis climáticas do ERA5-Land e a textura do solo do SoilGrids. No computador, ficam a modelagem, a validação, o programa de envio e o intermediário MQTT. Na placa NodeMCU, ficam o controle da aplicação da água e a indicação do andamento da rega pelo conjunto de LEDs.
+
 O arquivo de regas é o ponto de ligação entre os dois sistemas. O sistema de estimativa grava nele a data e as lâminas de cada rega do ciclo, e o sistema IoT lê dele a lâmina bruta da rega escolhida. Com isso, os dois sistemas funcionam de forma independente: a estimativa pode ser refeita, por exemplo para outro pivô ou outra safra, sem mudança no sistema IoT, e o sistema IoT executa qualquer rega gravada no arquivo.
 
 As etapas também têm frequências diferentes. A extração e a modelagem são feitas uma vez para cada pivô e safra e produzem todas as regas do ciclo. O envio da prescrição, a execução da rega e o relatório se repetem a cada rega. Cabe ao operador acionar o programa de envio e indicar a rega; a partir daí, a confirmação, o controle do volume, o relatório e o registro dos eventos são feitos sem intervenção. Nos testes, como o envio é feito sob demanda, uma nova rega pode começar logo após o fim da anterior. Em uma operação contínua, com o sistema ligado durante a safra, o intervalo entre as regas definido pelo cálculo da lâmina seria respeitado, e cada prescrição seria enviada na data planejada.
-
-A Figura~\ref{fig:sistema_montado} mostra o sistema montado durante uma rega: o computador, com o programa de envio em execução no terminal e, no editor, o registro da repetição em curso; a bancada, com a placa NodeMCU e o conjunto de LEDs indicando o andamento da rega; e o celular que cria a rede Wi-Fi.
 
 \begin{figure}[H]
   \centering
@@ -1581,6 +1579,8 @@ A Figura~\ref{fig:sistema_montado} mostra o sistema montado durante uma rega: o 
   \includegraphics[width=0.8\textwidth]{figures/sistema_montado_hd_3.jpeg}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+A Figura~\ref{fig:sistema_montado} mostra o sistema montado durante uma rega: o computador, com o programa de envio em execução no terminal e, no editor, o registro da repetição em curso; a bancada, com a placa NodeMCU e o conjunto de LEDs indicando o andamento da rega; e o celular que cria a rede Wi-Fi.
 
 
 % ---
@@ -1692,8 +1692,6 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
-
 \begin{figure}[H]
   \centering
   \caption{ETc estimada e ETa do geeSEBAL em cada passagem do Landsat, por estágio da cultura}
@@ -1715,6 +1713,8 @@ De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferen
   \end{minipage}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
 
 No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545, como mostrado na Figura~\ref{fig:res_etc_eta}. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
 
@@ -1749,8 +1749,6 @@ As três repetições de cada rega foram acionadas em sequência por um único c
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, o LED da faixa em curso acendia aos poucos, efeito do controle de brilho por PWM. Nas fotos da Figura~\ref{fig:leds_rega}, essa diferença de brilho aparece pouco, mas ela é visível na Figura~\ref{fig:ligacao_leds}, em que o LED vermelho, de uma faixa já concluída, está no brilho máximo, e o primeiro amarelo, da faixa em curso, ainda tem brilho parcial. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
-
 \begin{figure}[H]
   \centering
   \caption{Conjunto de LEDs durante a primeira repetição da rega do pivô 93650}
@@ -1782,6 +1780,8 @@ Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a
   \end{minipage}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, o LED da faixa em curso acendia aos poucos, efeito do controle de brilho por PWM. Nas fotos da Figura~\ref{fig:leds_rega}, essa diferença de brilho aparece pouco, mas ela é visível na Figura~\ref{fig:ligacao_leds}, em que o LED vermelho, de uma faixa já concluída, está no brilho máximo, e o primeiro amarelo, da faixa em curso, ainda tem brilho parcial. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
 
 A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição na primeira bateria de testes, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
 
