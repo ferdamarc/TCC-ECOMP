@@ -1402,6 +1402,15 @@ void on_order(char*, uint8_t* payload, unsigned int length) {
   \legend{Fonte: Autoria própria.}
 \end{quadro}
 
+A aplicação é controlada pelo volume acumulado na função \texttt{control\_\allowbreak step}, mostrada no Quadro~\ref{cod:controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
+
+\begin{equation}
+V_k = V_{k-1} + Q_k \cdot \Delta t_k
+\label{eq:volume_acumulado}
+\end{equation}
+
+A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_\allowbreak irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
+
 \begin{quadro}[H]
   \caption{Início e fim da rega (\texttt{start\_\allowbreak irrigation} e \texttt{finish\_\allowbreak irrigation})}
   \label{cod:inicio_fim}
@@ -1431,15 +1440,6 @@ void finish_irrigation(uint32_t now) {
 \end{lstlisting}
   \legend{Fonte: Autoria própria.}
 \end{quadro}
-
-A aplicação é controlada pelo volume acumulado na função \texttt{control\_\allowbreak step}, mostrada no Quadro~\ref{cod:controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
-
-\begin{equation}
-V_k = V_{k-1} + Q_k \cdot \Delta t_k
-\label{eq:volume_acumulado}
-\end{equation}
-
-A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_\allowbreak irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
 
 \begin{quadro}[H]
   \caption{Passo de controle por volume acumulado (\texttt{control\_\allowbreak step})}
