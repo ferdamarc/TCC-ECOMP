@@ -1,0 +1,85 @@
+# Parâmetros do estudo. Credenciais NÃO ficam aqui (ver credentials.env).
+#
+# Cada valor indica a fonte. "SEM VALOR CANÔNICO" = a literatura não fixa o valor; ele é
+# declarado aqui.
+
+study:
+  name: oeste_baiano_inverno_2024
+  # janela de busca das imagens/clima; o ciclo da cultura é detectado dentro dela (phenology)
+  start: "2024-04-01"      # inclusivo
+  end: "2024-11-01"        # exclusivo
+  crop: maize              # chave em `crops` — confirmar pela fenologia na seleção dos pivôs
+
+pivots:
+  # Levantamento ANA & Embrapa (2019), baixado por scripts/select_pivots.py
+  geojson: data/external/pivos_ana/pivos_candidatos.geojson
+  ids: ["32439"]           # piloto de 1 pivô; meta: 3–5 OBJECTIDs escolhidos na seleção (ver data/interim/selecao/<estudo>/)
+  bbox: [-46.0, -12.4, -45.6, -11.9]   # busca de candidatos: Luís Eduardo Magalhães (BA)
+
+sentinel2:
+  collection: COPERNICUS/S2_SR_HARMONIZED
+  cloud_score_collection: GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED
+  cloud_score_band: cs_cdf
+  cloud_score_min: 0.60    # Pasquarella et al. (2023); Google recomenda 0,50–0,65
+  scale_m: 10
+  # SEM VALOR CANÔNICO — fração mínima de pixels válidos no pivô após a máscara de nuvem. O mesmo
+  # critério filtra as passagens Sentinel-2 (NDVI) e as cenas Landsat (ETa do geeSEBAL).
+  min_valid_fraction: 0.70
+
+landsat:
+  max_cloud_cover: 30      # % por cena; parâmetro livre no geeSEBAL original (Laipelt et al., 2021)
+
+ndvi_scaling:              # Carlson & Ripley (1997): extremos da própria cena/série
+  ndvi_soil: null          # null = mínimo da série diária de NDVI de todos os pivôs
+  ndvi_veg: null           # null = máximo da série diária de NDVI de todos os pivôs
+
+phenology:                 # FAO-56 cap. 5 (estágios por fração de cobertura)
+  fc_initial: 0.10         # fim do estágio inicial (≈ 10% de cobertura)
+  fc_full: 0.75            # cobertura efetiva (f_c ≈ 0,7–0,8)
+
+crops:                     # FAO-56: Kc_ini, Kc_mid e h (Tab. 12), L_ini (Tab. 11), Zr e p (Tab. 22)
+  maize:
+    kc_ini: 0.30           # grupo cereais
+    kc_mid: 1.20
+    height_m: 2.0
+    l_ini_days: 25         # Tab. 11: 20–30
+    zr_max_m: 1.2          # Tab. 22: 1,0–1,7 (1,2 no Ex. 36)
+    p: 0.55
+  beans:                   # feijão seco
+    kc_ini: 0.40
+    kc_mid: 1.15
+    height_m: 0.4
+    l_ini_days: 20         # Tab. 11: 15–25
+    zr_max_m: 0.75         # Tab. 22: 0,6–0,9
+    p: 0.45
+  wheat:                   # trigo de primavera
+    kc_ini: 0.30           # grupo cereais
+    kc_mid: 1.15
+    height_m: 1.0
+    l_ini_days: 15         # Tab. 11: 15–20
+    zr_max_m: 1.25         # Tab. 22: 1,0–1,5
+    p: 0.55
+  cotton:
+    kc_ini: 0.35
+    kc_mid: 1.18           # 1,15–1,20
+    height_m: 1.35         # 1,2–1,5
+    l_ini_days: 30         # Tab. 11
+    zr_max_m: 1.35         # Tab. 22: 1,0–1,7
+    p: 0.65
+
+soil:
+  # θCC e θPMP por classe textural USDA, com a textura do pivô obtida do SoilGrids 2.0 (Poggio
+  # et al., 2021): FAO-56 Tab. 19 e, nas classes que ela não cobre, médias medidas em solos
+  # brasileiros do HYBRAS (Ottoni et al., 2018, Tab. 3). Valores explícitos têm precedência.
+  theta_fc: null
+  theta_wp: null
+  # Zr no plantio. SEM VALOR CANÔNICO: a FAO-56 (Tab. 22) só dá o Zr máximo; 0,30 m é o Zr inicial
+  # do Ex. 38 (cap. 8), único valor de raiz jovem no boletim.
+  zr_ini_m: 0.30
+  # Depleção no plantio como fração da TAW. SEM VALOR CANÔNICO: premissa de plantio após irrigação;
+  # a FAO-56 (cap. 8, após a Eq. 87) admite Dr ≈ 0 após chuva forte ou irrigação.
+  initial_depletion_fraction: 0.0
+
+irrigation:
+  # Eficiência de aplicação do pivô central, dentro das faixas de Howell (2003, Tab. 1).
+  efficiency: 0.85

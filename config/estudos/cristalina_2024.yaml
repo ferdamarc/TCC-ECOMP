@@ -1,0 +1,16 @@
+# Estudo em Cristalina (GO). Substitui só os blocos study e pivots do config.yaml; os parâmetros
+# do método são os mesmos do estudo piloto.
+#   python scripts/select_pivots.py --config config/estudos/cristalina_2024.yaml --municipio Cristalina
+#   python scripts/run_study.py --config config/estudos/cristalina_2024.yaml --extract
+
+study:
+  name: cristalina_2024
+  start: "2024-03-01"      # inclusivo
+  end: "2024-12-01"        # exclusivo
+  crop: maize              # premissa conferida pela duração do ciclo (FAO-56 Tab. 11: 125–180 dias)
+
+pivots:
+  # Levantamento ANA & Embrapa (2019); pivôs com solo da classe argila no SoilGrids
+  geojson: data/external/pivos_ana/pivos_cristalina_2024.geojson
+  ids: ["93650"]           # ciclo único na janela (data/interim/selecao/cristalina_2024/)
+  bbox: [-47.9, -17.3, -47.3, -16.0]   # busca de candidatos: Cristalina (GO)

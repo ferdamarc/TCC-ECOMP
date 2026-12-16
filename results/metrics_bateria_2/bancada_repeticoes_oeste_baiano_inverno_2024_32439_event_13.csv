@@ -1,0 +1,4 @@
+run,event,date,gross_depth_mm,attempts,confirmed,completed,rejected_reason,ack_latency_ms,prescribed_volume_l,applied_volume_l,duration_s,volume_error_ml,volume_error_pct
+1,13,2024-09-25,66.9,1,True,True,,87.51,16.725,16.72673333,250.901,1.73333,0.01036370703
+2,13,2024-09-25,66.9,1,True,True,,58.247,16.725,16.72666667,250.9,1.66667,0.009965142003
+3,13,2024-09-25,66.9,1,True,True,,48.933,16.725,16.72666667,250.9,1.66667,0.009965142003

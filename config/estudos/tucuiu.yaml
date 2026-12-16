@@ -1,0 +1,18 @@
+# Estudo "tucuiu": pivô escolhido em scripts/gee/escolher_area.js (lat, lon = -17.55575, -46.51028),
+# em Lagoa Grande (MG). Substitui só os blocos study e pivots do config.yaml.
+#   python scripts/run_study.py --config config/estudos/tucuiu.yaml --extract --no-geesebal
+
+study:
+  name: tucuiu
+  # Só o ciclo de inverno: em 2025 o NDVI do pivô tem também a cultura de verão (jan–fev) e a do
+  # verão seguinte (nov–dez), e a fenologia usa o maior pico da janela
+  start: "2025-03-15"      # inclusivo
+  end: "2025-10-01"        # exclusivo
+  crop: maize              # premissa conferida pela duração do ciclo (FAO-56 Tab. 11: 125–180 dias)
+
+pivots:
+  # Levantamento ANA & Embrapa (2019); o mesmo pivô aparece nos mapeamentos de 2010, 2014, 2017 e
+  # 2019 (OBJECTIDs 21534, 35827, 56510, 79545): usado o de 2019
+  geojson: data/external/pivos_ana/pivos_tucuiu.geojson
+  ids: ["79545"]
+  bbox: [-46.515, -17.560, -46.505, -17.551]   # em volta do ponto escolhido

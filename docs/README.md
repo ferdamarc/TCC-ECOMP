@@ -1,8 +1,5 @@
 # Documentação
 
-Contém toda a documentação do TCC, incluindo a monografia escrita em LaTeX e as apresentações desenvolvidas em Beamer.
-
-## Estrutura
-
-- `written/` - Monografia completa
-- `presentations/` - Apresentações (defesa, qualificação, seminários)
+- `written/` — monografia (LaTeX, abnTeX2) e `refs.bib` (DOIs conferidos na Crossref)
+- `presentations/` — apresentações Beamer (defesa, seminários)
+- `others/` — contrato MQTT/JSON entre o PC e a bancada (`contrato_mqtt.md`)
