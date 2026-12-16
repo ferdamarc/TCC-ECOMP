@@ -22,6 +22,7 @@
 \usepackage{indentfirst}			% Indenta o primeiro parágrafo de cada seção.
 \usepackage{color}				% Controle das cores
 \usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{pdfpages}			% Inclusão da ficha catalográfica em PDF
 % Códigos no texto como quadros (NBR 14724), no mesmo formato das figuras e sem lista
 % própria. Precisa vir antes do pacote float, que troca o \newfloat do memoir pelo dele.
 \newfloat[chapter]{quadro}{loq}{Quadro}
@@ -170,6 +171,15 @@
 % ---
 \imprimirfolhaderosto*
 % ---
+
+% ---
+% Ficha catalográfica, no verso da folha de rosto (elaborada pela Biblioteca do ICT)
+% ---
+\begin{fichacatalografica}
+    \includepdf{ficha_catalografica.pdf}
+\end{fichacatalografica}
+% ---
+
 % ---
 % Inserir folha de aprovação
 % ---
