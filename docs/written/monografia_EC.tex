@@ -774,6 +774,12 @@ Nesta seção, são apresentados a arquitetura do sistema de estimativa da lâmi
 
 O processamento do sistema de estimativa é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
 
+Na extração, o polígono do pivô, obtido do levantamento da ANA e da Embrapa, delimita a área sobre a qual o GEE calcula o NDVI de cada passagem do Sentinel-2, a ETa do geeSEBAL em cada passagem do Landsat 8 e 9, a textura do solo do SoilGrids e as variáveis climáticas diárias do ERA5-Land. Esses valores são gravados em arquivos locais, um conjunto por pivô, e a modelagem passa a ser executada sem novas consultas ao GEE.
+
+A modelagem segue o procedimento da FAO-56. A série de NDVI fornece os estágios fenológicos e o Kc, que, multiplicado pela ETo calculada com os dados do ERA5-Land, resulta na ETc. O balanço hídrico da zona radicular, com a água disponível obtida da textura do solo, determina a data e a lâmina de cada rega, gravadas em um arquivo por pivô que é a entrada do sistema IoT. Por fim, a ETc diária do balanço é comparada com a ETa do geeSEBAL para validar a estimativa.
+
+As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A extração acessa o GEE pela sua interface para Python, a biblioteca \textit{earthengine-api}, na versão 1.7, e a modelagem usa as bibliotecas \textit{NumPy} e \textit{pandas} para os cálculos e as séries diárias.
+
 \begin{figure}[H]
   \centering
   \caption{Fluxo do sistema de estimativa da lâmina}
@@ -781,12 +787,6 @@ O processamento do sistema de estimativa é dividido em duas etapas, mostradas n
   \includegraphics[width=\textwidth]{figures/fluxo_sistema_estimativa.png}
   \legend{Fonte: Autoria própria.}
 \end{figure}
-
-Na extração, o polígono do pivô, obtido do levantamento da ANA e da Embrapa, delimita a área sobre a qual o GEE calcula o NDVI de cada passagem do Sentinel-2, a ETa do geeSEBAL em cada passagem do Landsat 8 e 9, a textura do solo do SoilGrids e as variáveis climáticas diárias do ERA5-Land. Esses valores são gravados em arquivos locais, um conjunto por pivô, e a modelagem passa a ser executada sem novas consultas ao GEE.
-
-A modelagem segue o procedimento da FAO-56. A série de NDVI fornece os estágios fenológicos e o Kc, que, multiplicado pela ETo calculada com os dados do ERA5-Land, resulta na ETc. O balanço hídrico da zona radicular, com a água disponível obtida da textura do solo, determina a data e a lâmina de cada rega, gravadas em um arquivo por pivô que é a entrada do sistema IoT. Por fim, a ETc diária do balanço é comparada com a ETa do geeSEBAL para validar a estimativa.
-
-As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A extração acessa o GEE pela sua interface para Python, a biblioteca \textit{earthengine-api}, na versão 1.7, e a modelagem usa as bibliotecas \textit{NumPy} e \textit{pandas} para os cálculos e as séries diárias.
 
 \subsection{Seleção dos pivôs}
 \label{subsec:dev_est_selecao}
