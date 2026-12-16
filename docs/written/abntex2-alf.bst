@@ -93,7 +93,7 @@ ENTRY
     booktitle booksubtitle
     chapter conference-number conference-year conference-location
     edition editor editortype
-    dimensions furtherresp
+    dimensions doi furtherresp
     howpublished illustrated institution
     isbn issn journal key month note marginnote number organization
     org-short pages pagename
@@ -973,7 +973,7 @@ FUNCTION {format.journal.pages}
 }
 
 FUNCTION {get.url.type}
-{s #1 #5 substring$ "http:" = {http.url}
+{s #1 #5 substring$ "http:" = s #1 #6 substring$ "https:" = or {http.url}
   {s #1 #5 substring$ "file:" = {file.url}
      {s #1 #4 substring$ "ftp:"  = {ftp.url}
        {s #1 #4 substring$ "doi:"  = {doi.url}
@@ -1035,7 +1035,7 @@ FUNCTION {compose.url}
    { "\url{" * s * "}" *} 'skip$ if$
  abnt.url.package #2 =
    {url.type http.url =
-     {"\htmladdnormallink{$<$" * filter.url.tex * "$>$}{" * filter.url.html * "}" *}
+     {"$<$\url{" * s * "}$>$" *}
      'skip$ if$
     url.type doi.url = url.type ftp.url = or url.type mailto.url = or
      {"\htmladdnormallink{$<$" *
@@ -1048,8 +1048,17 @@ FUNCTION {compose.url}
      {"$<$" * filter.url.tex * "$>$" *}
      'skip$ if$} 'skip$ if$
 }
+
+% DOI como elemento complementar da NBR 6023:2018, com link para doi.org
+FUNCTION {format.doi}
+{ doi empty$ 'skip$
+    { "DOI: \href{https://doi.org/" doi * "}{\nolinkurl{" * doi * "}}" * output new.sentence }
+  if$
+}
+
 FUNCTION {format.url}
-{ url empty$ 'skip$
+{ format.doi
+  url empty$ 'skip$
     {url compose.url output new.sentence }
   if$
  urlaccessdate duplicate$ empty$ 'skip$

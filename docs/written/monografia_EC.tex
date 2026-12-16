@@ -22,8 +22,21 @@
 \usepackage{indentfirst}			% Indenta o primeiro parágrafo de cada seção.
 \usepackage{color}				% Controle das cores
 \usepackage{graphicx}			% Inclusão de gráficos
+\usepackage{pdfpages}			% Inclusão da ficha catalográfica em PDF
+% Códigos no texto como quadros (NBR 14724), no mesmo formato das figuras e sem lista
+% própria. Precisa vir antes do pacote float, que troca o \newfloat do memoir pelo dele.
+\newfloat[chapter]{quadro}{loq}{Quadro}
+\counterwithout{quadro}{chapter}
 \usepackage{float}				% Posição fixa das figuras com [H]
-\usepackage{listings}			% Código nos apêndices
+\usepackage{listings}			% Código no texto e nos apêndices
+% Estilo dos códigos no texto
+\lstdefinestyle{codigo}{
+  basicstyle=\ttfamily\scriptsize, keywordstyle=\bfseries, commentstyle=\itshape,
+  frame=tb, framesep=4pt, breaklines=true, postbreak=\mbox{$\hookrightarrow$\space},
+  columns=fixed, keepspaces=true, showstringspaces=false, tabsize=4, extendedchars=true,
+  upquote=true,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'\i}}1 {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1 {Á}{{\'A}}1 {Ã}{{\~A}}1 {Ç}{{\c{C}}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {–}{{--}}1 {—}{{---}}1 {°}{{$^\circ$}}1 {²}{{$^2$}}1 {³}{{$^3$}}1 {µ}{{$\mu$}}1 {·}{{$\cdot$}}1 {×}{{$\times$}}1 {Δ}{{$\Delta$}}1 {Σ}{{$\Sigma$}}1 {θ}{{$\theta$}}1 {ρ}{{$\rho$}}1 {→}{{$\rightarrow$}}1 {−}{{$-$}}1 {≥}{{$\geq$}}1
+}
 \setlength{\emergencystretch}{3em}	% Evita linhas que passam da margem
 \usepackage{amsmath}			% Equações matemáticas
 % ---
@@ -36,6 +49,8 @@
 
 % Define comando htmladdnormallink para compatibilidade com bibliografia
 \providecommand{\htmladdnormallink}[2]{\href{#2}{#1}}
+% URLs das referências na mesma fonte do texto
+\urlstyle{same}
 
 % --- 
 % CONFIGURAÇÕES DE PACOTES
@@ -156,6 +171,15 @@
 % ---
 \imprimirfolhaderosto*
 % ---
+
+% ---
+% Ficha catalográfica, no verso da folha de rosto (elaborada pela Biblioteca do ICT)
+% ---
+\begin{fichacatalografica}
+    \includepdf{ficha_catalografica.pdf}
+\end{fichacatalografica}
+% ---
+
 % ---
 % Inserir folha de aprovação
 % ---
@@ -244,7 +268,7 @@ Por fim, agradeço a todos que, de alguma forma, contribuíram para a realizaç�
 % RESUMOS
 % ---
 \begin{resumo}
-A irrigação responde por cerca de metade da água retirada no Brasil. Para uma irrigação eficiente, é possível decidir quanto irrigar por meio da estimativa do consumo de água das culturas, com dados acessíveis e um método reprodutível. Este trabalho desenvolveu e avaliou um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que executa a aplicação dessa lâmina por meio de um sistema embarcado. A estimativa, processada no Google Earth Engine e em Python, segue o Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura: o coeficiente de cultura é obtido do índice de vegetação por diferença normalizada (NDVI) do Sentinel-2, a evapotranspiração de referência é calculada com os dados do ERA5-Land, e o balanço hídrico da zona radicular, com a água disponível obtida da textura do solo do SoilGrids, define a data e a lâmina de cada rega. Para avaliar a estimativa sem medições de campo, o algoritmo geeSEBAL foi adaptado à coleção 2 do Landsat e a evapotranspiração real resultante foi comparada com a evapotranspiração da cultura estimada. A prescrição de cada rega é enviada pelo protocolo de mensagens MQTT a um microcontrolador ESP8266, que controla o volume aplicado em uma bancada de teste em escala e indica o andamento da rega em um conjunto de diodos emissores de luz (LEDs). Em três pivôs com milho, os ciclos detectados foram compatíveis com a cultura e as regas responderam ao solo e à chuva de cada pivô. A evapotranspiração estimada ficou acima da obtida pelo geeSEBAL nos três pivôs, o que reforça a importância de verificar a estimativa de forma independente antes de aplicá-la no campo. Na bancada, todas as regas foram confirmadas e concluídas, com um pequeno erro de volume e rápida confirmação. Assim, este trabalho mostra que a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada, pode ser realizada sem sensores na lavoura.
+A irrigação responde por cerca de metade da água retirada no Brasil. Para uma irrigação eficiente, é possível decidir quanto irrigar por meio da estimativa do consumo de água das culturas, com dados acessíveis e um método reprodutível. Este trabalho desenvolveu e avaliou um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que envia essa lâmina a um sistema embarcado, que simula a sua aplicação em bancada. A estimativa, processada no Google Earth Engine e em Python, segue o Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura: o coeficiente de cultura é obtido do índice de vegetação por diferença normalizada (NDVI) do Sentinel-2, a evapotranspiração de referência é calculada com os dados do ERA5-Land e o balanço hídrico da zona radicular, com a água disponível obtida da textura do solo do SoilGrids, define a data e a lâmina de cada rega. Para avaliar a estimativa sem medições de campo, o algoritmo geeSEBAL foi adaptado à coleção 2 do Landsat e a evapotranspiração real resultante foi comparada com a evapotranspiração da cultura estimada. A prescrição de cada rega é enviada pelo protocolo de mensagens MQTT a um microcontrolador ESP8266, que simula o controle do volume em uma bancada de teste em escala, com a vazão emulada no \textit{firmware} e o andamento da rega indicado por quatro diodos emissores de luz (LEDs). Com dados de safras passadas de três pivôs com milho, os ciclos detectados foram compatíveis com a cultura e as regas responderam ao solo e à chuva de cada pivô. A evapotranspiração estimada ficou acima da obtida pelo geeSEBAL nos três pivôs, o que reforça a importância de verificar a estimativa de forma independente antes de aplicá-la no campo. Na bancada, todas as regas simuladas foram confirmadas e concluídas ao atingir o volume simulado prescrito. Assim, este trabalho simula a integração da cadeia da irrigação de precisão, da imagem de satélite ao comando da rega, sem o uso de sensores na lavoura.
 
 \vspace{\onelineskip}
 \noindent
@@ -254,7 +278,7 @@ A irrigação responde por cerca de metade da água retirada no Brasil. Para uma
 
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-Irrigation accounts for about half of the water withdrawn in Brazil. For efficient irrigation, how much to irrigate can be decided by estimating crop water use with accessible data and a reproducible method. This work developed and evaluated a precision agriculture system that estimates the irrigation depth of center pivots using only free satellite and climate reanalysis data and that applies this depth through an embedded system. The estimation, processed in Google Earth Engine and Python, follows the Irrigation and Drainage Paper No. 56 of the Food and Agriculture Organization of the United Nations: the crop coefficient is derived from the Sentinel-2 Normalized Difference Vegetation Index (NDVI), the reference evapotranspiration is computed from ERA5-Land data, and the root zone water balance, with the available water obtained from the SoilGrids soil texture, defines the date and depth of each irrigation. To evaluate the estimate without field measurements, the geeSEBAL algorithm was adapted to Landsat Collection 2 and the resulting actual evapotranspiration was compared with the estimated crop evapotranspiration. The prescription of each irrigation is sent through the MQTT messaging protocol to an ESP8266 microcontroller, which controls the volume applied on a scaled test bench and shows the irrigation progress on a set of Light-Emitting Diodes (LEDs). In three maize center pivots, the detected cycles were consistent with the crop and the irrigations responded to the soil and rainfall of each pivot. The estimated evapotranspiration was higher than that obtained by geeSEBAL in all three pivots, which reinforces the importance of independently checking the estimate before applying it in the field. On the bench, all irrigations were acknowledged and completed, with a small volume error and fast acknowledgment. Thus, this work shows that the complete precision irrigation chain, from the satellite image to the applied water, can be carried out without sensors in the field.
+Irrigation accounts for about half of the water withdrawn in Brazil. For efficient irrigation, how much to irrigate can be decided by estimating crop water use with accessible data and a reproducible method. This work developed and evaluated a precision agriculture system that estimates the irrigation depth of center pivots using only free satellite and climate reanalysis data and that sends this depth to an embedded system, which simulates its application on a test bench. The estimation, processed in Google Earth Engine and Python, follows the Irrigation and Drainage Paper No. 56 of the Food and Agriculture Organization of the United Nations: the crop coefficient is derived from the Sentinel-2 Normalized Difference Vegetation Index (NDVI), the reference evapotranspiration is computed from ERA5-Land data, and the root zone water balance, with the available water obtained from the SoilGrids soil texture, defines the date and depth of each irrigation. To evaluate the estimate without field measurements, the geeSEBAL algorithm was adapted to Landsat Collection 2 and the resulting actual evapotranspiration was compared with the estimated crop evapotranspiration. The prescription of each irrigation is sent through the MQTT messaging protocol to an ESP8266 microcontroller, which simulates the volume control on a scaled test bench, with the flow emulated in the firmware and the irrigation progress shown by four Light-Emitting Diodes (LEDs). With data from past seasons of three maize center pivots, the detected cycles were consistent with the crop and the irrigations responded to the soil and rainfall of each pivot. The estimated evapotranspiration was higher than that obtained by geeSEBAL in all three pivots, which reinforces the importance of independently checking the estimate before applying it in the field. On the bench, all simulated irrigations were acknowledged and completed upon reaching the prescribed simulated volume. Thus, this work simulates the integration of the precision irrigation chain, from the satellite image to the irrigation command, without the use of sensors in the field.
 
 \vspace{\onelineskip}
 \noindent
@@ -293,7 +317,7 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[ETa] Evapotranspiração Real
   \item[ETc] Evapotranspiração da Cultura
   \item[ETo] Evapotranspiração de Referência
-  \item[FAO] Organização das Nações Unidas para Alimentação e Agricultura (\textit{Food and Agriculture Organization of the United Nations})
+  \item[FAO] Organização das Nações Unidas para a Alimentação e a Agricultura (\textit{Food and Agriculture Organization of the United Nations})
   \item[GEE] \textit{Google Earth Engine}
   \item[GPIO] Entrada e Saída de Uso Geral (\textit{General Purpose Input/Output})
   \item[GPRS] Serviço Geral de Rádio por Pacotes (\textit{General Packet Radio Service})
@@ -303,7 +327,8 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[Kc] Coeficiente de Cultura
   \item[LED] Diodo Emissor de Luz (\textit{Light-Emitting Diode})
   \item[MAE] Erro Absoluto Médio (\textit{Mean Absolute Error})
-  \item[MATOPIBA]Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
+  \item[MAPA] Ministério da Agricultura e Pecuária
+  \item[MATOPIBA] Região formada por áreas do Maranhão, do Tocantins, do Piauí e da Bahia
   \item[MBE] Erro Médio de Viés (\textit{Mean Bias Error})
   \item[MQTT] Transporte de Telemetria por Enfileiramento de Mensagens (\textit{Message Queuing Telemetry Transport})
   \item[MSI] Instrumento Multiespectral (\textit{MultiSpectral Instrument})
@@ -317,7 +342,6 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[SEBAL] Algoritmo de Balanço de Energia da Superfície Terrestre (\textit{Surface Energy Balance Algorithm for Land})
   \item[SETMI] Interface de Modelagem Espacial da Evapotranspiração (\textit{Spatial EvapoTranspiration Modeling Interface})
   \item[SIMETAW] Simulação da Evapotranspiração de Água Aplicada (\textit{Simulation of Evapo-Transpiration of Applied Water})
-  \item[SR] Sensoriamento Remoto
   \item[SWAMP] Plataforma Inteligente de Gerenciamento de Água (\textit{Smart Water Management Platform})
   \item[TAW] Água Total Disponível (\textit{Total Available Water})
   \item[TCP/IP] Protocolo de Controle de Transmissão/Protocolo de Internet (\textit{Transmission Control Protocol/Internet Protocol})
@@ -325,7 +349,8 @@ Irrigation accounts for about half of the water withdrawn in Brazil. For efficie
   \item[USB] Barramento Serial Universal (\textit{Universal Serial Bus})
   \item[USDA] Departamento de Agricultura dos Estados Unidos (\textit{United States Department of Agriculture})
   \item[VRI] Irrigação a Taxa Variável (\textit{Variable Rate Irrigation})
-  \item[webGIS] Sistema de Informação Geográfica Baseado na Web (\textit{web-based Geographic Information System})
+  \item[webGIS] Sistema de Informação Geográfica Baseado na \textit{Web} (\textit{web-based Geographic Information System})
+  \item[ZARC] Zoneamento Agrícola de Risco Climático
 \end{siglas}
 % ---
 
@@ -352,19 +377,19 @@ A agricultura é o maior usuário de água do mundo e responde por mais de 70\% 
 
 Diante do aumento da demanda, da irregularidade das chuvas e da competição pelo recurso, a decisão de irrigar não pode se limitar a calendários fixos ou à percepção visual do produtor. É preciso estimar, com dados acessíveis e método reprodutível, quanta água a cultura consome e repor apenas essa quantidade. O Boletim 56 da Organização das Nações Unidas para a Alimentação e a Agricultura (FAO, do inglês \textit{Food and Agriculture Organization of the United Nations}), conhecido como FAO-56 \cite{allen1998fao56}, organiza esse cálculo a partir da evapotranspiração de referência, dos coeficientes de cultura e do balanço hídrico do solo, e permanece a base mais consolidada para o manejo da irrigação.
 
-A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares: estimar a necessidade de água da cultura e executar essa decisão no campo, aplicando a lâmina de irrigação recomendada. A lâmina de irrigação é a quantidade de água aplicada por unidade de área, expressa como a altura de uma camada de água, em milímetros: 1~mm corresponde a 1~L de água por metro quadrado, ou 10~m$^3$ por hectare \cite{allen1998fao56}.
+A agricultura de precisão combina sensores, sistemas de informação, máquinas e gestão para ajustar o uso de insumos à variabilidade espacial e temporal da produção, o que poupa recursos e reduz impactos ambientais \cite{gebbers2010precision}. Aplicada à irrigação, ela exige duas capacidades complementares, a estimativa da necessidade de água da cultura e a execução dessa decisão no campo, com a aplicação da lâmina de irrigação recomendada. A lâmina de irrigação é a quantidade de água aplicada por unidade de área, expressa como a altura de uma camada de água, em milímetros. Uma lâmina de 1~mm corresponde a 1~L de água por metro quadrado, ou 10~m$^3$ por hectare \cite{allen1998fao56}.
 
-Para a primeira capacidade, o sensoriamento remoto (SR) permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal dos satélites da série Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
+Para a primeira capacidade, o sensoriamento remoto permite acompanhar o desenvolvimento da cultura em toda a área irrigada e ao longo de toda a safra. Imagens multiespectrais do satélite Sentinel-2, com 10~m de resolução e revisita de cinco dias \cite{drusch2012sentinel2}, viabilizam séries de índices de vegetação em nível de talhão, como o índice de vegetação por diferença normalizada (NDVI, do inglês \textit{Normalized Difference Vegetation Index}). Relações entre esses índices e o coeficiente de cultura (Kc) são uma forma operacional e bem documentada de espacializar e atualizar a demanda hídrica \cite{pocas2020kcbvi,kamble2013ndvikc,allen2009fc}. Em paralelo, modelos de balanço de energia, como o algoritmo de balanço de energia da superfície terrestre (SEBAL, do inglês \textit{Surface Energy Balance Algorithm for Land}), estimam a evapotranspiração real (ETa) a partir da banda termal dos satélites da série Landsat \cite{bastiaanssen1998sebal,allen2007metric}, e a implementação geeSEBAL tornou esse cálculo automático na plataforma \textit{Google Earth Engine} (GEE) \cite{laipelt2021geesebal,gorelick2017gee}.
 
 Para a segunda capacidade, sistemas embarcados e a Internet das Coisas (IoT, do inglês \textit{Internet of Things}) permitem executar a irrigação sem intervenção manual, com dispositivos conectados que recebem comandos pela rede, acionam o sistema de irrigação e informam o que foi aplicado. Sistemas desse tipo já automatizam a irrigação, mas em geral a partir de sensores de umidade do solo instalados na lavoura \cite{gutierrez2014wsn,kamienski2019swamp}.
 
 Essas duas capacidades costumam ser tratadas separadamente. Os serviços baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor, que decide e opera a irrigação. Os sistemas automatizados executam a rega, mas dependem de sensores que precisam ser instalados, calibrados e mantidos em cada área. Além disso, quando uma prescrição obtida por satélite é executada automaticamente, os erros da estimativa chegam diretamente ao campo \cite{barker2018vri}, o que exige avaliá-la de forma independente.
 
-Diante disso, este trabalho propõe um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que executa a aplicação dessa lâmina por meio de um sistema embarcado.
+Diante disso, este trabalho propõe um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que envia essa lâmina a um sistema embarcado, responsável pela sua aplicação. A estimativa é avaliada com dados de safras passadas de pivôs reais, sem que as regas calculadas sejam aplicadas no campo, e a aplicação é simulada em uma bancada em escala, sem equipamento de irrigação.
 
 Na estimativa, o Kc obtido do NDVI do Sentinel-2 e a evapotranspiração de referência (ETo), calculada com dados de reanálise climática, alimentam o balanço hídrico da FAO-56, sem sensores de campo na entrada do cálculo. Essa escolha dispensa a instalação, a calibração e a manutenção de equipamentos na lavoura, permite estudar safras passadas e possibilita avaliar a estimativa de forma independente, comparando a demanda calculada com a ETa do geeSEBAL, obtida por um princípio físico diferente.
 
-Na execução, um sistema IoT envia pela rede a prescrição de irrigação calculada a um microcontrolador, que aciona a aplicação da água e controla o volume entregue. O sistema é demonstrado em uma bancada em escala, que executa uma rega calculada para uma safra real com o atuador emulado por quatro diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}). Cada LED corresponde a um nível do volume prescrito e varia de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange a cadeia completa da irrigação de precisão, da imagem de satélite à água aplicada.
+Na execução, um sistema IoT envia pela rede a prescrição de irrigação calculada a um microcontrolador, que controla a aplicação pelo volume entregue. Na bancada, não há bomba, válvula nem sensor de vazão. A vazão é emulada no \textit{firmware}, e o atuador é representado por quatro diodos emissores de luz (LEDs, do inglês \textit{Light-Emitting Diodes}). Cada LED corresponde a um nível do volume prescrito e varia de intensidade para indicar quanto já foi irrigado, e a aplicação termina quando o volume acumulado atinge o valor prescrito. Com isso, o trabalho abrange, em ambiente simulado, a cadeia da irrigação de precisão, da imagem de satélite ao comando da rega.
 
 
 \section{Objetivos}
@@ -373,7 +398,7 @@ Na execução, um sistema IoT envia pela rede a prescrição de irrigação calc
 \subsection{Objetivo Geral}
 \label{subsec:objetivo_geral}
 
-Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmina de irrigação de áreas agrícolas a partir de imagens de satélite e de dados climáticos e que execute automaticamente a aplicação dessa lâmina por meio de um sistema embarcado, contribuindo para o manejo sustentável dos recursos hídricos.
+Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmina de irrigação de áreas agrícolas a partir de imagens de satélite e de dados climáticos e que envie essa lâmina a um sistema embarcado capaz de controlar a sua aplicação, simulada em bancada, contribuindo para o manejo sustentável dos recursos hídricos.
 
 \subsection{Objetivos Específicos}
 \label{subsec:objetivos_especificos}
@@ -381,24 +406,17 @@ Desenvolver e avaliar um sistema de agricultura de precisão que estime a lâmin
 Os objetivos específicos deste trabalho são:
 
 \begin{itemize}
-    \item Revisar a literatura sobre estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre irrigação automatizada, para definir o método e os critérios de avaliação;
-    \item Selecionar pivôs centrais irrigados a partir do levantamento oficial da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa);
-    \item Obter, para cada pivô, as séries de NDVI das passagens do Sentinel-2 sem nuvens, os dados climáticos do ERA5-Land e a textura do solo do SoilGrids;
-    \item Calcular a ETo a partir do ERA5-Land;
-    \item Detectar os estágios fenológicos da cultura nas séries de NDVI e estimar o Kc por sensoriamento remoto;
-    \item Calcular a evapotranspiração da cultura (ETc), o balanço hídrico da zona radicular, as lâminas líquida e bruta e o volume de irrigação;
-    \item Adaptar o geeSEBAL à coleção 2 do Landsat e validar a ETc estimada pela comparação com a ETa resultante;
-    \item Definir um protocolo de comunicação baseado no protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}), para enviar a prescrição ao sistema embarcado e receber a confirmação e o relatório do volume aplicado;
-    \item Desenvolver o firmware de um microcontrolador ESP8266 que controla a aplicação pelo volume acumulado, com vazão emulada;
-    \item Simular o manejo sustentável de recursos hídricos em bancada por meio de um sistema embarcado que converte a lâmina prescrita em volume pela área irrigada da bancada e indica o andamento de cada rega;
-    \item Integrar o sistema de estimativa da lâmina ao sistema IoT e simular, em bancada, regas calculadas para os três pivôs estudados;
-    \item Avaliar o sistema IoT pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
+    \item Revisar a literatura sobre a estimativa da demanda hídrica das culturas por sensoriamento remoto e sobre a irrigação automatizada;
+    \item Estimar a evapotranspiração da cultura (ETc) e a data e as lâminas líquida e bruta de cada rega para pivôs centrais;
+    \item Validar o método de cálculo da ETc com a ETa do geeSEBAL;
+    \item Desenvolver um sistema IoT, com um protocolo de comunicação e o \textit{firmware} de um microcontrolador ESP8266, que receba a prescrição e simule a sua aplicação;
+    \item Avaliar o sistema IoT em bancada, pelo erro entre os volumes prescrito e aplicado, pela variação do tempo de aplicação entre repetições e pela entrega e confirmação das mensagens.
 \end{itemize}
 
 \section{Organização do Trabalho}
 \label{sec:organizacao}
 
-O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{cap_fund_teorica} apresenta a fundamentação teórica: o manejo da irrigação segundo a FAO-56, o sensoriamento remoto aplicado à estimativa da demanda hídrica, os sistemas embarcados e a Internet das Coisas. O Capítulo~\ref{cap_revisao} revisa trabalhos sobre a estimativa da demanda por satélite e sobre a irrigação automatizada. O Capítulo~\ref{cap_desenvolvimento} descreve o desenvolvimento do sistema de estimativa da lâmina e do sistema IoT e a integração dos dois no sistema de agricultura de precisão. O Capítulo~\ref{cap_results} apresenta e discute os resultados dos dois sistemas, e o Capítulo~\ref{cap_conclusao} traz as conclusões, as limitações e os trabalhos futuros.
+O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{cap_fund_teorica} apresenta a fundamentação teórica: o manejo da irrigação segundo a FAO-56, o sensoriamento remoto aplicado à estimativa da demanda hídrica, os sistemas embarcados e a Internet das Coisas. O Capítulo~\ref{cap_revisao} revisa trabalhos sobre a estimativa da demanda por satélite e sobre a irrigação automatizada. O Capítulo~\ref{cap_desenvolvimento} descreve o desenvolvimento do sistema de estimativa da lâmina e do sistema IoT e a integração dos dois no sistema de agricultura de precisão. O Capítulo~\ref{cap_results} apresenta e discute os resultados dos dois sistemas e as limitações da solução, e o Capítulo~\ref{cap_conclusao} traz as conclusões, as limitações e os trabalhos futuros.
 
 
 % --------------------------------------------------
@@ -407,7 +425,7 @@ O restante deste trabalho está organizado da seguinte forma. O Capítulo~\ref{c
 \chapter{Fundamentação Teórica}
 \label{cap_fund_teorica}
 
-Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados e os microcontroladores, e a quarta, a Internet das Coisas e o protocolo MQTT.
+Neste capítulo, são apresentados os conceitos em que o trabalho se apoia, organizados em quatro seções. A primeira trata da agricultura de precisão e do manejo da irrigação por pivô central, com a evapotranspiração, o coeficiente de cultura e o balanço hídrico da zona radicular segundo a FAO-56. A segunda trata do sensoriamento remoto, dos índices de vegetação, da estimativa da evapotranspiração real por balanço de energia, da plataforma GEE e das métricas de avaliação. A terceira apresenta os sistemas embarcados, os microcontroladores e a placa NodeMCU, e a quarta, a Internet das Coisas e o protocolo de transporte de telemetria por enfileiramento de mensagens (MQTT, do inglês \textit{Message Queuing Telemetry Transport}).
 
 \section{Agricultura de precisão e manejo da irrigação}
 \label{sec:agricultura_precisao}
@@ -417,9 +435,40 @@ A agricultura de precisão ajusta o uso de insumos à variabilidade espacial e t
 \subsection{Irrigação por pivô central}
 \label{sec:irrigacao}
 
-A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada. O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da ANA e da Embrapa, que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
+A irrigação é o conjunto de equipamentos e técnicas usado para suprir a deficiência total ou parcial de água para as culturas. Os métodos são agrupados pela forma de aplicação da água: por superfície, subterrânea, por aspersão e localizada, que inclui o gotejamento. Na irrigação por superfície, o próprio solo conduz a água, que escoa por gravidade em sulcos, faixas ou tabuleiros e se infiltra à medida que se distribui pela área. Nos sulcos, a água corre até que a lâmina desejada chegue ao fim da área, o que aplica água em excesso no início dos sulcos e pode causar perdas por escoamento. Na irrigação subterrânea, ou subirrigação, a profundidade do lençol freático é controlada para que a água chegue às raízes por capilaridade, o que exige condições especiais de topografia, solo e clima. Na aspersão, a água é lançada ao ar por aspersores e cai sobre a cultura como chuva, e as tubulações que levam os aspersores podem ficar fixas ou se mover pela área. Na irrigação localizada, emissores de baixa vazão, como os gotejadores, aplicam a água com frequência apenas junto às plantas \cite{andrade2021selecao}.
 
-O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros: 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
+A Figura~\ref{fig:metodos_irrigacao} mostra um exemplo de cada método. Na Figura~\ref{fig:metodos_irrigacao}(a), a água corre entre os camalhões de uma área preparada em sulcos. Na (b), um esquema mostra a subirrigação, em que a água dos drenos abertos se infiltra no solo e eleva o lençol freático até perto das raízes. Na (c), um pivô central aplica a água por aspersores pendurados ao longo da tubulação. Na (d), um gotejador libera a água no solo junto a uma muda, sem molhar o restante da superfície.
+
+\begin{figure}[H]
+  \centering
+  \caption{Métodos de irrigação}
+  \label{fig:metodos_irrigacao}
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_superficie.jpg}\\
+    (a) por superfície, em sulcos
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_subterranea.jpg}\\
+    (b) subterrânea, pelo lençol freático
+  \end{minipage}\\[1ex]
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_aspersao.jpg}\\
+    (c) por aspersão, com pivô central
+  \end{minipage}\hfill
+  \begin{minipage}{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/metodo_irrigacao_localizada.jpg}\\
+    (d) localizada, por gotejamento
+  \end{minipage}
+  \legend{Fonte: adaptada de \citeonline{andrade2021selecao}.}
+\end{figure}
+
+O pivô central é um sistema de aspersão formado por torres metálicas sobre rodas que sustentam uma tubulação fixada no centro da área, o ponto-pivô. A tubulação recebe água sob pressão e a distribui por aspersores enquanto as torres giram em torno do centro, o que resulta em áreas irrigadas circulares ou semicirculares. Em 2017, o Brasil tinha 23.181 pivôs centrais e 1,48 milhão de hectares equipados, cerca de 20\% da área irrigada do país, e o oeste baiano era um dos polos dessa atividade, segundo o levantamento da Agência Nacional de Águas e Saneamento Básico (ANA) e da Empresa Brasileira de Pesquisa Agropecuária (Embrapa), que delimitou os polígonos dos pivôs centrais do país \cite{ana2019pivos}.
+
+O manejo da irrigação consiste em aplicar a água no momento certo e na quantidade certa. A quantidade é expressa como lâmina, em milímetros, e uma lâmina de 1~mm equivale a 10~m$^3$ de água por hectare \cite{allen1998fao56}. A lâmina líquida ($L_{liq}$) é a água que deve ficar disponível para a cultura na zona radicular. Como parte da água se perde durante a aplicação, o sistema precisa entregar uma lâmina bruta ($L_{bruta}$) maior, obtida pela eficiência de aplicação $E_a$ \cite{brouwer1989scheduling}:
 
 \begin{equation}
 L_{bruta} = \frac{L_{liq}}{E_a} ,
@@ -433,7 +482,7 @@ V = \frac{L_{bruta} \cdot A}{1000} .
 \label{eq:volume}
 \end{equation}
 
-\noindent Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo.
+\noindent Como valores indicativos, a FAO adota eficiência de 60\% para a irrigação por superfície, 75\% para a aspersão e 90\% para o gotejamento \cite{brouwer1989scheduling}. Apesar de ser menos eficiente que o gotejamento, o pivô central é o sistema tratado neste trabalho, porque o levantamento da ANA e da Embrapa delimita os pivôs do país, e cada pivô, com cerca de 64~ha em média, forma uma área contínua grande o bastante para ser acompanhada por imagens de satélite. A lâmina líquida, por sua vez, depende da demanda hídrica da cultura e da água armazenada no solo.
 
 \subsection{Evapotranspiração e coeficiente de cultura}
 \label{sec:et_kc}
@@ -507,7 +556,7 @@ Chuvas diárias menores que cerca de 0,2\,ETo são normalmente evaporadas por co
 
 O sensoriamento remoto obtém informações sobre a superfície terrestre sem contato físico com ela, a partir do registro da radiação eletromagnética que a superfície reflete ou emite. Os sensores ópticos a bordo de satélites medem a radiação solar refletida em faixas do espectro chamadas bandas. A grandeza usada nas análises é a reflectância, razão entre a radiação refletida e a incidente, que após a correção dos efeitos da atmosfera é chamada reflectância de superfície. Os sensores termais registram a radiação emitida pela própria superfície, da qual se obtém a sua temperatura \cite{jensen2007remote}.
 
-Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o tamanho da área representada por cada pixel; a espectral, dada pelo número e pela largura das bandas; a temporal, que é o intervalo entre duas passagens sobre o mesmo local; e a radiométrica, que é a capacidade de distinguir níveis de intensidade da radiação \cite{jensen2007remote}. No acompanhamento de uma lavoura, a resolução espacial define se o talhão é observado por inteiro, e a temporal, com que frequência o crescimento da cultura é registrado.
+Um sistema sensor é caracterizado por quatro resoluções: a espacial, que é o tamanho da área representada por cada \textit{pixel}; a espectral, dada pelo número e pela largura das bandas; a temporal, que é o intervalo entre duas passagens sobre o mesmo local; e a radiométrica, que é a capacidade de distinguir níveis de intensidade da radiação \cite{jensen2007remote}. No acompanhamento de uma lavoura, a resolução espacial define se o talhão é observado por inteiro, e a temporal, com que frequência o crescimento da cultura é registrado.
 
 \subsection{Sistemas orbitais ópticos}
 \label{subsec:sistemas_opticos}
@@ -526,17 +575,17 @@ NDVI = \frac{NIR - Red}{NIR + Red} ,
 \label{eq:ndvi}
 \end{equation}
 
-\noindent em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado entre o solo exposto e a vegetação densa,
+\noindent em que $NIR$ e $Red$ são as reflectâncias no infravermelho próximo e no vermelho, respectivamente. O índice cresce com a cobertura verde e a área foliar. Para relacioná-lo à cobertura do solo, \citeonline{carlson1997ndvi} propõem o NDVI escalonado ($N^*$) entre o solo exposto e a vegetação densa,
 
 \begin{equation}
 N^* = \frac{NDVI - NDVI_{solo}}{NDVI_{veg} - NDVI_{solo}} ,
 \label{eq:nstar}
 \end{equation}
 
-\noindent com os extremos obtidos da própria imagem ou série, e mostram que a fração do solo coberta pela vegetação, $f_c$, pode ser aproximada por
+\noindent com os extremos obtidos da própria imagem ou série, e mostram que a fração do solo coberta pela vegetação, $f_c$, pode ser aproximada pelo quadrado do NDVI escalonado,
 
 \begin{equation}
-f_c \approx N^{*2} .
+f_c \approx \left(N^*\right)^2 .
 \label{eq:fc}
 \end{equation}
 
@@ -546,9 +595,9 @@ K_{c,SR} = K_{c,ini} + (K_{c,mid} - K_{c,ini}) \cdot N^* ,
 \label{eq:kcsr}
 \end{equation}
 
-\noindent que reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
+\noindent em que o índice SR indica que o coeficiente é obtido por sensoriamento remoto. O $K_{c,SR}$ reproduz os extremos tabelados da FAO-56 e acompanha a cobertura efetivamente observada.
 
-Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos pixels válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
+Séries ópticas contêm lacunas causadas por nuvens. Para mascarar as nuvens do Sentinel-2, pode-se usar o Cloud Score+ \cite{pasquarella2023csplus}. As passagens em que a máscara deixa poucos \textit{pixels} válidos sobre a área são descartadas, e o NDVI diário é obtido por interpolação linear entre as passagens limpas.
 
 Como a FAO-56 define os estágios da cultura pela cobertura do solo, as datas dos estágios podem ser obtidas da série diária de $f_c$, pelos dias em que ela cruza os limiares de cobertura de cada estágio. O plantio não é visível no NDVI, porque o solo ainda está exposto, e sua data pode ser estimada recuando, a partir do fim do estágio inicial, a duração tabelada desse estágio \cite{allen1998fao56}.
 
@@ -562,7 +611,7 @@ LE = R_n - G - H ,
 \label{eq:be}
 \end{equation}
 
-\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$, em que $\rho$ é a densidade do ar, $c_p$ o calor específico do ar à pressão constante e $r_{ah}$ a resistência aerodinâmica ao transporte de calor, depende da diferença de temperatura $dT$ próxima à superfície, modelada como $dT = a\,T_s + b$, em que $T_s$ é a temperatura da superfície. Os coeficientes $a$ e $b$ são calibrados internamente em um pixel frio, úmido e com $H \approx 0$, e em um pixel quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa ($EF$), suposta constante ao longo do dia,
+\noindent em que $R_n$ é o saldo de radiação, $G$ o fluxo de calor no solo e $H$ o fluxo de calor sensível, todos em W\,m$^{-2}$. O fluxo de calor sensível $H = \rho\,c_p\,dT / r_{ah}$, em que $\rho$ é a densidade do ar, $c_p$ o calor específico do ar à pressão constante e $r_{ah}$ a resistência aerodinâmica ao transporte de calor, depende da diferença de temperatura $dT$ próxima à superfície, modelada como $dT = a\,T_s + b$, em que $T_s$ é a temperatura da superfície. Os coeficientes $a$ e $b$ são calibrados internamente em um \textit{pixel} frio, úmido e com $H \approx 0$, e em um \textit{pixel} quente, seco e com $LE \approx 0$, com correções iterativas de estabilidade atmosférica. A evapotranspiração diária é obtida da fração evaporativa ($EF$), suposta constante ao longo do dia,
 
 \begin{equation}
 EF = \frac{LE}{R_n - G} ,
@@ -578,16 +627,16 @@ ET_{24h} = \frac{0{,}0864 \cdot EF \cdot R_{n,24h}}{\lambda}
 
 \noindent em que $R_{n,24h}$ é o saldo de radiação diário (W\,m$^{-2}$) e $\lambda$ o calor latente de vaporização (MJ\,kg$^{-1}$).
 
-O geeSEBAL automatiza a seleção dos pixels com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração de evapotranspiração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
+O geeSEBAL automatiza a seleção dos \textit{pixels} com uma versão simplificada do procedimento de calibração por modelagem inversa em condições extremas (CIMEC, do inglês \textit{Calibration using Inverse Modeling at Extreme Conditions}) \cite{laipelt2021geesebal}. O albedo é calculado pelo método de \citeonline{tasumi2008albedo}, com coeficientes de \citeonline{ke2016albedo} para o sensor OLI. Entre duas passagens do Landsat, a ETa diária é estimada interpolando a fração de evapotranspiração $ETf = ETa/ETo$ e multiplicando-a pela ETo diária \cite{allen2007metric}. Em áreas bem irrigadas, $ETa \approx ETc$, de modo que a comparação entre as duas grandezas avalia a estimativa da demanda. Desvios sistemáticos indicam erro de um dos modelos ou estresse hídrico real \cite{allen1998fao56,goncalves2022geesebal}.
 
 \subsection{Google Earth Engine e produtos de dados}
 \label{sec:fontes_dados}
 
 O GEE é uma plataforma de computação em nuvem para análise geoespacial em escala planetária. Ela reúne um catálogo de vários petabytes de imagens de satélite e outros dados geoespaciais prontos para análise e um serviço de computação paralela, acessados por uma interface de programação de aplicações (API, do inglês \textit{Application Programming Interface}) \cite{gorelick2017gee}. O processamento ocorre nos servidores da plataforma, junto aos dados, e o usuário recebe apenas os resultados, sem precisar baixar as imagens.
 
-A plataforma é acessada pelo editor de código, um ambiente no navegador em que scripts em JavaScript são escritos e executados, com os resultados exibidos no mapa e no console, e por uma API para Python. O catálogo de dados descreve cada conjunto disponível, com a sua origem, as suas bandas, a sua resolução e o identificador usado para carregá-lo nos scripts \cite{gorelick2017gee}.
+A plataforma é acessada pelo editor de código, um ambiente no navegador em que \textit{scripts} em JavaScript são escritos e executados, com os resultados exibidos no mapa e no console, e por uma API para Python. O catálogo de dados descreve cada conjunto disponível, com a sua origem, as suas bandas, a sua resolução e o identificador usado para carregá-lo nos \textit{scripts} \cite{gorelick2017gee}.
 
-A Figura~\ref{fig:gee_editor} mostra o editor de código. No painel da esquerda, a aba \textit{Scripts} guarda os scripts do usuário, os compartilhados com ele e os de exemplo; a aba \textit{Docs} traz a documentação da API; e a aba \textit{Assets} gerencia os dados enviados pelo próprio usuário. No centro fica o editor, com os botões para executar, salvar e compartilhar o script. No painel da direita, a aba \textit{Inspector} mostra os valores das camadas no ponto clicado do mapa, a aba \textit{Console} exibe as saídas do script e a aba \textit{Tasks} acompanha as tarefas longas, como as exportações. Na parte de baixo fica o mapa, com ferramentas para desenhar pontos, linhas e polígonos, e, no topo, a busca de lugares e de conjuntos de dados \cite{google2026codeeditor}.
+A Figura~\ref{fig:gee_editor} mostra o editor de código. No painel da esquerda, a aba \textit{Scripts} guarda os \textit{scripts} do usuário, os compartilhados com ele e os de exemplo; a aba \textit{Docs} traz a documentação da API; e a aba \textit{Assets} gerencia os dados enviados pelo próprio usuário. No centro fica o editor, com os botões para executar, salvar e compartilhar o \textit{script}. No painel da direita, a aba \textit{Inspector} mostra os valores das camadas no ponto clicado do mapa, a aba \textit{Console} exibe as saídas do \textit{script} e a aba \textit{Tasks} acompanha as tarefas longas, como as exportações. Na parte de baixo fica o mapa, com ferramentas para desenhar pontos, linhas e polígonos, e, no topo, a busca de lugares e de conjuntos de dados \cite{google2026codeeditor}.
 
 \begin{figure}[H]
   \centering
@@ -609,39 +658,36 @@ A Figura~\ref{fig:gee_catalogo} mostra a página inicial do catálogo de dados, 
 
 Uma reanálise climática combina observações históricas com um modelo numérico de previsão do tempo, por meio de assimilação de dados, e produz um registro contínuo e consistente das condições da atmosfera e da superfície \cite{hersbach2020era5}. O ERA5-Land é o componente de superfície terrestre da quinta geração de reanálises do Centro Europeu de Previsões Meteorológicas a Médio Prazo (ECMWF, do inglês \textit{European Centre for Medium-Range Weather Forecasts}). Ele fornece dados horários desde 1950, com cerca de 9~km de resolução espacial \cite{munozsabater2021era5land}, e pode substituir as medições de uma estação meteorológica no cálculo da ETo.
 
-No balanço hídrico, a água disponível depende da textura do solo, que define as umidades na capacidade de campo e no ponto de murcha. O SoilGrids 2.0 fornece mapas globais dos teores de areia, silte e argila até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. Com esses teores, o solo pode ser enquadrado em uma classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}) \cite{usda2017soilsurvey}, para a qual a FAO-56 indica faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$. Para as classes que a FAO-56 não tabela, podem ser usadas as médias medidas em solos brasileiros do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}.
+No balanço hídrico, a água disponível depende da textura do solo, que define as umidades na capacidade de campo e no ponto de murcha. O SoilGrids 2.0 fornece mapas globais dos teores de areia, silte e argila até 2~m de profundidade, com incerteza quantificada \cite{poggio2021soilgrids}. Com esses teores, o solo pode ser enquadrado em uma classe textural do Departamento de Agricultura dos Estados Unidos (USDA, do inglês \textit{United States Department of Agriculture}), para a qual a FAO-56 indica faixas típicas de $\theta_{CC}$ e $\theta_{PMP}$. Para as classes que a FAO-56 não tabela, podem ser usadas as médias do banco de dados hidrofísicos de solos brasileiros (HYBRAS, do inglês \textit{Hydrophysical Database for Brazilian Soils}) \cite{ottoni2018hybras}.
 
 \subsection{Métricas de avaliação}
 \label{sec:avaliacao}
 
-A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \cite{willmott1981validation}
+A concordância entre uma estimativa e uma referência é avaliada por medidas de erro calculadas sobre os $n$ pares de valores estimados ($P_i$) e de referência ($O_i$). A raiz do erro quadrático médio (RMSE, do inglês \textit{Root Mean Square Error}), o erro absoluto médio (MAE, do inglês \textit{Mean Absolute Error}) e o erro médio de viés (MBE, do inglês \textit{Mean Bias Error}) são dados por \citeonline{willmott1981validation}, e o viés percentual (PBIAS, do inglês \textit{Percent Bias}), por \citeonline{moriasi2007guidelines}, com o sinal invertido para acompanhar o do MBE,
 
-\begin{align}
-RMSE &= \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \label{eq:rmse} \\
-MAE &= \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:mae} \\
-MBE &= \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) . \label{eq:mbe}
-\end{align}
+\vspace{-0.2cm}
+\begin{gather}
+RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(P_i - O_i)^2} , \qquad
+MAE = \frac{1}{n}\sum_{i=1}^{n}\left|P_i - O_i\right| , \label{eq:metricas} \\[0.2cm]
+MBE = \frac{1}{n}\sum_{i=1}^{n}(P_i - O_i) , \qquad
+PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} . \label{eq:pbias}
+\end{gather}
 
-O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O viés percentual (PBIAS, do inglês \textit{Percent Bias}) expressa esse erro sistemático em relação ao total de referência. Ele é dado por \citeonline{moriasi2007guidelines} com o sinal invertido; aqui, para acompanhar o do MBE, é calculado por:
-
-\begin{equation}
-PBIAS = 100 \cdot \frac{\sum_{i=1}^{n}(P_i - O_i)}{\sum_{i=1}^{n} O_i} .
-\label{eq:pbias}
-\end{equation}
+O RMSE e o MAE têm a unidade da grandeza avaliada e medem o tamanho típico do erro, e o RMSE dá mais peso aos erros grandes. O MBE indica o erro sistemático: valores positivos correspondem a superestimativa e negativos, a subestimativa. O PBIAS expressa esse erro sistemático em relação ao total de referência.
 
 \section{Sistemas embarcados}
 \label{sec:embarcados}
 
-Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica, em geral sujeito a restrições de custo, energia e tempo de resposta. Ele interage com o ambiente físico por meio de sensores, que medem grandezas do ambiente, e de atuadores, que agem sobre ele \cite{marwedel2021embedded}.
+Um sistema embarcado é um sistema de processamento de informação integrado a um produto maior e dedicado a uma função específica. Ele interage com o ambiente físico por meio de sensores, que medem grandezas do ambiente, e de atuadores, que agem sobre ele \cite{marwedel2021embedded}.
 
-Os sistemas embarcados têm características comuns que os distinguem dos computadores de uso geral. Eles são dedicados a uma aplicação, precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, lendo grandezas físicas por meio de sensores e agindo sobre ele por meio de atuadores, no ritmo que o ambiente determina \cite{marwedel2021embedded}.
+Diferentemente dos computadores de uso geral, os sistemas embarcados precisam ser confiáveis e eficientes no uso de energia, de memória e de custo, e muitos devem responder ao ambiente dentro de prazos definidos, isto é, operam em tempo real. São também sistemas reativos: permanecem em interação contínua com o ambiente, no ritmo que ele determina \cite{marwedel2021embedded}.
 
 \subsection{Microcontroladores}
 \label{subsec:microcontroladores}
 
 Em muitos sistemas embarcados, o processamento fica a cargo de um microcontrolador, um pequeno computador em um único circuito integrado, formado por uma unidade central de processamento (CPU, do inglês \textit{Central Processing Unit}) relativamente simples e por periféricos como memórias, dispositivos de entrada e saída e temporizadores \cite{leeseshia2017embedded}. Os microcontroladores mais simples operam com palavras de 8 bits e atendem aplicações que exigem pouca memória e funções lógicas simples.
 
-Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada em 1980 e hoje produzida por vários fabricantes, e a AVR, da Atmel, também de 8 bits e uma das primeiras a guardar o programa em memória flash no próprio chip. Muitos microcontroladores de 32 bits implementam alguma variante do conjunto de instruções ARM \cite{leeseshia2017embedded}. A Figura~\ref{fig:microcontrolador} mostra, como exemplo, o diagrama de blocos do ESP8266EX, um microcontrolador com rádio Wi-Fi integrado. À esquerda ficam os circuitos de rádio e, à direita, a memória, a CPU e as interfaces com os periféricos, entre elas as de entrada e saída.
+Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada em 1980 e hoje produzida por vários fabricantes, e a AVR, da Atmel, também de 8 bits e uma das primeiras a guardar o programa em memória \textit{flash} no próprio \textit{chip}. Muitos microcontroladores de 32 bits implementam alguma variante do conjunto de instruções ARM \cite{leeseshia2017embedded}. A Figura~\ref{fig:microcontrolador} mostra, como exemplo, o diagrama de blocos do ESP8266EX, um microcontrolador com rádio Wi-Fi integrado. À esquerda ficam os circuitos de rádio e, à direita, a memória, a CPU e as interfaces com os periféricos, entre elas as de entrada e saída.
 
 \begin{figure}[H]
   \centering
@@ -657,6 +703,19 @@ Entre as arquiteturas mais difundidas estão a Intel 8051, de 8 bits, lançada e
 Muitos microcontroladores têm pinos de entrada e saída de uso geral (GPIO, do inglês \textit{General Purpose Input/Output}), pelos quais o programa lê ou escreve níveis de tensão que representam os valores lógicos zero e um. Configurado como saída, um pino GPIO tem a sua tensão definida pela escrita em um registrador, e assim o programa controla diretamente dispositivos externos, desde que respeitados os limites de tensão e de corrente especificados para o pino \cite{leeseshia2017embedded}.
 
 Como os circuitos digitais produzem apenas dois níveis de tensão, um valor intermediário, como o brilho de um LED, é obtido por modulação por largura de pulso (PWM, do inglês \textit{Pulse Width Modulation}). O sinal PWM alterna entre os níveis alto e baixo em uma frequência fixa, e a fração do período em que fica em nível alto, chamada ciclo de trabalho, define a potência entregue à carga. LEDs, lâmpadas e motores de corrente contínua toleram esse chaveamento rápido e podem ser controlados dessa forma \cite{leeseshia2017embedded}. Por usar apenas circuitos digitais, a PWM é fácil de integrar ao microcontrolador, e o sinal pode ser gerado pela comparação de um contador com um valor gravado em um registrador \cite{marwedel2021embedded}.
+
+\subsection{Placa NodeMCU}
+\label{subsec:nodemcu}
+
+A NodeMCU V2 é uma placa de desenvolvimento com o módulo ESP-12E e 4~MB de memória \textit{flash}, baseada no microcontrolador ESP8266. Esse \textit{chip} reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O \textit{firmware} fica na memória \textit{flash} do módulo, ligada ao \textit{chip} por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta de barramento serial universal (USB, do inglês \textit{Universal Serial Bus}), usada para gravar o \textit{firmware} e ler a saída serial, e deixa as GPIO do \textit{chip} disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}.
+
+\begin{figure}[H]
+  \centering
+  \caption{Pinagem da placa NodeMCU com o ESP8266}
+  \label{fig:pinagem}
+  \includegraphics[width=0.7\textwidth]{figures/pinagem_esp8266.png}
+  \legend{Fonte: \citeonline{souza2019micropython}.}
+\end{figure}
 
 \section{Internet das Coisas}
 \label{sec:iot}
@@ -694,7 +753,7 @@ Ao se conectar, o cliente informa um intervalo de manutenção (\textit{keep ali
 
 Este capítulo apresenta trabalhos sobre a estimativa da demanda hídrica por satélite, a avaliação dessas estimativas sem medições de campo e a execução automática da irrigação, e situa este trabalho em relação a eles.
 
-Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na web (webGIS, do inglês \textit{web-based Geographic Information Systems}). Em \citeonline{vuolo2015advisory}, são descritos serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
+Na estimativa da demanda hídrica por satélite, \citeonline{calera2017services} revisam três décadas de uso de imagens multiespectrais no manejo da irrigação. Os autores concluem que séries densas de imagens de alta resolução, combinadas a previsões meteorológicas, já permitem estimar a necessidade hídrica das culturas em nível de talhão e entregá-la ao usuário por sistemas de informação geográfica na \textit{web} (webGIS, do inglês \textit{web-based Geographic Information Systems}). Em \citeonline{vuolo2015advisory}, são descritos serviços desse tipo em operação no sul da Itália, na Baixa Áustria e no sul da Austrália. Neles, mapas de índice de área foliar, albedo e cobertura do solo, obtidos de imagens de 20~m em 24 a 36 horas e combinados a dados agrometeorológicos, alimentam recomendações de irrigação publicadas em um webGIS de acesso restrito aos produtores. A decisão final e a operação do sistema de irrigação continuam com o produtor.
 
 Outros trabalhos aproximam-se do método deste trabalho no cálculo da demanda. Em \citeonline{french2023yuma}, séries de NDVI do Sentinel-2 foram processadas no GEE, e delas foram derivados os estágios de crescimento no formato da FAO-56 e estimada, com coeficientes de cultura tabelados, a ETc diária de quatro lavouras irrigadas no Arizona e na Califórnia. Comparadas a 13 torres de covariância turbulenta, as estimativas diferiram entre 1\% e 14\%. Em \citeonline{rouault2025simetaw}, o Kc fixo por cultura do modelo de balanço hídrico de simulação da evapotranspiração de água aplicada (SIMETAW, do inglês \textit{Simulation of Evapo-Transpiration of Applied Water}) foi substituído por um Kc obtido do Sentinel-2, o que melhorou em 17\% a estimativa do volume de irrigação de uma bacia mediterrânea em relação à versão padrão do modelo. Esses dois estudos mostram que o Kc derivado de imagens capta a variação da demanda entre talhões, mas terminam na estimativa ou no apoio à decisão, sem levar a lâmina a um equipamento.
 
@@ -702,9 +761,9 @@ Para avaliar estimativas desse tipo sem medições de campo, em \citeonline{gonc
 
 Indo além da estimativa, em \citeonline{barker2018vri} a prescrição obtida por satélite foi levada até a aplicação da água. Um modelo de evapotranspiração e balanço hídrico alimentado por imagens Landsat, implementado na interface de modelagem espacial da evapotranspiração (SETMI, do inglês \textit{Spatial EvapoTranspiration Modeling Interface}), gerou prescrições de irrigação a taxa variável (VRI, do inglês \textit{Variable Rate Irrigation}) para pivôs centrais com milho e soja em Nebraska, nos Estados Unidos. O tratamento guiado pelo modelo foi o que mais aplicou água em todos os casos, sem produtividade superior à dos demais tratamentos. Os autores atribuíram o excesso ao acúmulo de erros no balanço hídrico, provavelmente pela superestimativa da evaporação do solo, e recomendaram imagens sem nuvens mais frequentes e o uso de medições de umidade do solo. O estudo indica que, quando a prescrição é executada automaticamente, os erros da estimativa chegam diretamente ao campo, o que reforça a necessidade de avaliá-la de forma independente.
 
-Entre os métodos de irrigação automática, \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação web pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. Já em \citeonline{kamienski2019swamp}, foi apresentada a plataforma inteligente de gerenciamento de água (SWAMP, do inglês \textit{Smart Water Management Platform}), de IoT, projetada a partir de quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia): um pivô central de 100~ha com irrigação a taxa variável, que alterna soja e algodão, e sondas que medem umidade, temperatura e condutividade elétrica do solo em três profundidades, com as leituras enviadas à plataforma por um intermediário (\textit{broker}) MQTT. O artigo não traz resultados de campo dos pilotos. A plataforma foi avaliada com dados sintéticos, gerados por um simulador de sensores, e a análise mostrou que ela suporta a carga prevista para os pilotos, desde que alguns componentes sejam ajustados. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
+Entre os métodos de irrigação automática, \citeonline{gutierrez2014wsn} desenvolveram um sistema em que uma rede sem fio de sensores de umidade e temperatura do solo envia leituras a uma unidade central com microcontrolador. Essa unidade aciona a irrigação por limiares e se comunica com uma aplicação \textit{web} pela rede celular, por meio do serviço geral de rádio por pacotes (GPRS, do inglês \textit{General Packet Radio Service}). Em 136 dias de teste em uma cultura de sálvia, o sistema economizou até 90\% de água em relação à prática tradicional da região. Já em \citeonline{kamienski2019swamp}, foi apresentada a plataforma inteligente de gerenciamento de água (SWAMP, do inglês \textit{Smart Water Management Platform}), de IoT, projetada a partir de quatro pilotos no Brasil e na Europa. Um deles fica em Luís Eduardo Magalhães, no oeste baiano, região do MATOPIBA (áreas do Maranhão, do Tocantins, do Piauí e da Bahia): um pivô central de 100~ha com irrigação a taxa variável, que alterna soja e algodão, e sondas que medem umidade, temperatura e condutividade elétrica do solo em três profundidades, com as leituras enviadas à plataforma por um intermediário (\textit{broker}) MQTT. O artigo não traz resultados de campo dos pilotos. A plataforma foi avaliada com dados sintéticos, gerados por um simulador de sensores, e a análise mostrou que ela suporta a carga prevista para os pilotos, desde que alguns componentes sejam ajustados. Nesses sistemas, a decisão depende de sensores que precisam ser instalados, calibrados e mantidos em cada área.
 
-Como observado nesses trabalhos, geralmente os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Por outro lado, os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. O trabalho atual une as duas abordagens: estima a lâmina de irrigação apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume de água aplicado.
+Como observado nesses trabalhos, geralmente os serviços e modelos baseados em satélite estimam a demanda sem equipamentos na lavoura, mas entregam a recomendação ao produtor ou a um equipamento comercial. Por outro lado, os sistemas automatizados executam a irrigação, mas dependem de sensores de campo. O trabalho atual une as duas abordagens. Ele estima a lâmina de irrigação apenas com dados orbitais e de reanálise, avalia a estimativa contra a ETa do geeSEBAL e envia a prescrição, por MQTT, a um sistema embarcado que controla o volume aplicado em uma bancada com vazão emulada.
 
 
 % --------------------------------------------------
@@ -723,15 +782,7 @@ Nesta seção, são apresentados a arquitetura do sistema de estimativa da lâmi
 \subsection{Arquitetura}
 \label{subsec:dev_est_arquitetura}
 
-O sistema de estimativa calcula, para um pivô central, a data e a lâmina de cada rega ao longo do ciclo da cultura, usando apenas dados orbitais e de reanálise climática. O processamento é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
-
-\begin{figure}[H]
-  \centering
-  \caption{Fluxo do sistema de estimativa da lâmina}
-  \label{fig:fluxo_estimativa}
-  \includegraphics[width=0.8\textwidth]{figures/fluxo_sistema_estimativa.png}
-  \legend{Fonte: Autoria própria.}
-\end{figure}
+O processamento do sistema de estimativa é dividido em duas etapas, mostradas na Figura~\ref{fig:fluxo_estimativa}: a extração dos dados no GEE e a modelagem no computador.
 
 Na extração, o polígono do pivô, obtido do levantamento da ANA e da Embrapa, delimita a área sobre a qual o GEE calcula o NDVI de cada passagem do Sentinel-2, a ETa do geeSEBAL em cada passagem do Landsat 8 e 9, a textura do solo do SoilGrids e as variáveis climáticas diárias do ERA5-Land. Esses valores são gravados em arquivos locais, um conjunto por pivô, e a modelagem passa a ser executada sem novas consultas ao GEE.
 
@@ -739,10 +790,22 @@ A modelagem segue o procedimento da FAO-56. A série de NDVI fornece os estágio
 
 As duas etapas são programadas em Python 3.12, no editor Visual Studio Code. A extração acessa o GEE pela sua interface para Python, a biblioteca \textit{earthengine-api}, na versão 1.7, e a modelagem usa as bibliotecas \textit{NumPy} e \textit{pandas} para os cálculos e as séries diárias.
 
+\begin{figure}[H]
+  \centering
+  \caption{Fluxo do sistema de estimativa da lâmina}
+  \label{fig:fluxo_estimativa}
+  \includegraphics[width=0.9\textwidth]{figures/fluxo_sistema_estimativa.png}
+  \legend{Fonte: Autoria própria.}
+\end{figure}
+
 \subsection{Seleção dos pivôs}
 \label{subsec:dev_est_selecao}
 
 Os pivôs são escolhidos em uma ferramenta desenvolvida em JavaScript no editor de código do GEE, mostrada na Figura~\ref{fig:escolha_pivo}. Para a janela de estudo informada, a ferramenta exibe o mosaico da mediana das passagens do Sentinel-2, no qual os pivôs aparecem como círculos. Ao clicar dentro de um pivô, ela mostra as coordenadas do ponto, a textura do solo do SoilGrids e a série de NDVI das passagens do Sentinel-2 sem nuvens na janela.
+
+Dois critérios orientam a escolha. O primeiro é que a janela contenha um único ciclo da cultura, que comece e termine com o solo exposto, porque os estágios fenológicos são detectados no maior pico de NDVI da janela. O segundo é que haja passagens do Landsat sem nuvens ao longo do ciclo, necessárias para a validação com o geeSEBAL.
+
+O polígono do pivô escolhido vem do levantamento da ANA e da Embrapa, que mapeou os pivôs centrais do país \cite{ana2019pivos}. Ele é baixado, com a biblioteca \textit{Requests} do Python, do serviço público de dados geográficos do Sistema Nacional de Informações sobre Recursos Hídricos, mantido pela ANA, que devolve em formato \textit{GeoJSON} os polígonos dos pivôs que intersectam um retângulo definido em volta da área escolhida. Cada pivô é identificado pelo número do seu polígono no levantamento.
 
 \begin{figure}[H]
   \centering
@@ -755,11 +818,9 @@ Os pivôs são escolhidos em uma ferramenta desenvolvida em JavaScript no editor
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-Dois critérios orientam a escolha. O primeiro é que a janela contenha um único ciclo da cultura, que comece e termine com o solo exposto, porque os estágios fenológicos são detectados no maior pico de NDVI da janela. O segundo é que haja passagens do Landsat sem nuvens ao longo do ciclo, necessárias para a validação com o geeSEBAL.
+A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. Para a avaliação do sistema, foram usados três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, são indicados ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}.
 
-O polígono do pivô escolhido vem do levantamento da ANA e da Embrapa, que mapeou os pivôs centrais do país. Ele é baixado, com a biblioteca \textit{Requests} do Python, do serviço público de dados geográficos do Sistema Nacional de Informações sobre Recursos Hídricos, mantido pela ANA, que devolve em formato \textit{GeoJSON} os polígonos dos pivôs que intersectam um retângulo definido em volta da área escolhida. Cada pivô é identificado pelo número do seu polígono no levantamento.
-
-A cultura não é identificada pelas imagens e é adotada como premissa, conferida pela duração do ciclo detectado, que deve estar dentro da faixa indicada pela FAO-56 para a cultura. Para a avaliação do sistema, foram usados três pivôs, apresentados na Tabela~\ref{tab:pivos_estudo}, todos com milho como cultura. Para o milho, são indicados ciclos de 125 a 180 dias, conforme a Tabela~\ref{tab:fases_milho}. Como a tabela não inclui regiões brasileiras, a premissa é conferida apenas pela faixa total de duração do ciclo, e não pela duração de cada fase.
+Já no Brasil, o Zoneamento Agrícola de Risco Climático (ZARC), do Ministério da Agricultura e Pecuária (MAPA), agrupa as cultivares de milho pela duração do ciclo e divide o ciclo nas fases de germinação e emergência (I), crescimento e desenvolvimento (II), florescimento e enchimento de grãos (III) e maturação (IV). A Tabela~\ref{tab:fases_milho_zarc} mostra essas durações para o milho 1ª safra em Minas Gerais. Essas fases, porém, são delimitadas por eventos da planta, como o florescimento, e não pela cobertura do solo, como as da FAO-56, usadas no cálculo do Kc. Com isso, a Tabela~\ref{tab:fases_milho_zarc} é mostrada apenas para evidenciar o ciclo médio da cultura do milho.
 
 \begin{table}[htb]
   \centering
@@ -796,6 +857,22 @@ A cultura não é identificada pelas imagens e é adotada como premissa, conferi
   \legend{Fonte: adaptada de \citeonline{allen1998fao56}.}
 \end{table}
 
+\begin{table}[htb]
+  \centering
+  \caption{Duração do ciclo e das fases do milho por grupo de cultivares no ZARC, em dias}
+  \label{tab:fases_milho_zarc}
+  \begin{tabular}{ccccccc}
+    \hline
+    Grupo & Ciclo médio & Faixa do ciclo & Fase I & Fase II & Fase III & Fase IV \\
+    \hline
+    I & 100 & $<$ 110 & 15 & 35 & 30 & 20 \\
+    II & 120 & 110 a 130 & 15 & 45 & 40 & 20 \\
+    III & 140 & $>$ 130 & 15 & 55 & 50 & 20 \\
+    \hline
+  \end{tabular}
+  \legend{Fonte: adaptada de \citeonline{brasil2025zarcmilho}.}
+\end{table}
+
 \subsection{Dados e extração}
 \label{subsec:dev_est_dados}
 
@@ -811,7 +888,7 @@ A extração é feita no GEE para cada pivô, com o seu polígono como área de 
     Produto & Identificador no GEE & Dados usados \\
     \hline
     Sentinel-2 & \texttt{COPERNICUS/\allowbreak S2\_SR\_HARMONIZED} & bandas do vermelho (B4) e do infravermelho próximo (B8) \\
-    Cloud Score+ & \texttt{GOOGLE/\allowbreak CLOUD\_SCORE\_PLUS/\allowbreak V1/\allowbreak S2\_HARMONIZED} & índice de limpeza de cada pixel (\texttt{cs\_cdf}) \\
+    Cloud Score+ & \texttt{GOOGLE/\allowbreak CLOUD\_SCORE\_PLUS/\allowbreak V1/\allowbreak S2\_HARMONIZED} & índice de limpeza de cada \textit{pixel} (\texttt{cs\_cdf}) \\
     ERA5-Land & \texttt{ECMWF/\allowbreak ERA5\_LAND/\allowbreak DAILY\_AGGR} & temperaturas, vento, radiação solar e precipitação diários \\
     SoilGrids 2.0 & \texttt{projects/\allowbreak soilgrids-isric/\allowbreak sand\_mean}, \texttt{silt\_mean} e \texttt{clay\_mean} & teores de areia, silte e argila por camada \\
     \hline
@@ -819,7 +896,7 @@ A extração é feita no GEE para cada pivô, com o seu polígono como área de 
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada pixel um índice entre 0 e 1 que cresce com a limpeza da observação, e os pixels com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra a Figura~\ref{fig:cod_s2}.
+Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-2 que cobrem o pivô. A busca começa 15 dias antes do início da janela de estudo e termina 15 dias depois do fim, para que haja passagens além das duas extremidades e a série diária de NDVI possa ser interpolada em toda a janela. O Cloud Score+ atribui a cada \textit{pixel} um índice entre 0 e 1 que cresce com a limpeza da observação, e os \textit{pixels} com índice abaixo de 0,60 são mascarados. Esse limiar foi adotado porque, com ele, a remoção das nuvens é perceptível nas imagens. A Figura~\ref{fig:mascara_nuvens} mostra o efeito da máscara em uma passagem sobre um dos pivôs. O NDVI é calculado com as bandas do infravermelho próximo e do vermelho, de 10~m de resolução espacial, como mostra o Quadro~\ref{cod:s2}.
 
 \begin{figure}[H]
   \centering
@@ -833,48 +910,136 @@ Para o NDVI, são usadas as imagens de reflectância de superfície do Sentinel-
   \begin{minipage}[t]{0.48\textwidth}
     \centering
     \includegraphics[width=\textwidth]{figures/mascara_com.png}\\
-    (b) Com a máscara, com os pixels removidos em preto
+    (b) Com a máscara, com os \textit{pixels} removidos em preto
   \end{minipage}
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
+O Quadro~\ref{cod:ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos \textit{pixels} válidos, isto é, dos \textit{pixels} mantidos pela máscara de nuvens, dentro do polígono, e a fração de \textit{pixels} válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de \textit{pixels} válidos.
+
+\begin{quadro}[H]
   \caption{Máscara de nuvens e cálculo do NDVI no Sentinel-2}
-  \label{fig:cod_s2}
-  \includegraphics[width=0.8\textwidth]{figures/extracao_sentinel2.png}
+  \label{cod:s2}
+\begin{lstlisting}[language=Python, style=codigo]
+def sentinel2_ndvi_collection(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> ee.ImageCollection:
+    """Sentinel-2 SR com máscara Cloud Score+ e banda NDVI. """
+    s2cfg = cfg["sentinel2"]
+    cs_plus = ee.ImageCollection(s2cfg["cloud_score_collection"])
+    band = s2cfg["cloud_score_band"]
+    threshold = s2cfg["cloud_score_min"]
+
+    def add_ndvi(img):
+        ndvi = img.normalizedDifference(["B8", "B4"]).rename("NDVI")
+        return img.addBands(ndvi)
+
+    return (
+        ee.ImageCollection(s2cfg["collection"])
+        .filterBounds(aoi)
+        .filterDate(start, end)
+        .linkCollection(cs_plus, [band])
+        .map(lambda img: img.updateMask(img.select(band).gte(threshold)))
+        .map(add_ndvi)
+    )
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-A Figura~\ref{fig:cod_ndvi} mostra o que o GEE devolve para cada passagem: a média do NDVI dos pixels válidos, isto é, dos pixels mantidos pela máscara de nuvens, dentro do polígono, e a fração de pixels válidos, que é a média da máscara no polígono. Quando duas imagens vizinhas do Sentinel-2 cobrem o pivô no mesmo dia, é usada a média dos valores das duas. Na modelagem, são descartadas as passagens com menos de 70\% de pixels válidos.
+\begin{quadro}[H]
+  \caption{Média do NDVI e fração de \textit{pixels} válidos por passagem}
+  \label{cod:ndvi}
+\begin{lstlisting}[language=Python, style=codigo]
+def ndvi_time_series(aoi: ee.Geometry, start: str, end: str, cfg: dict) -> pd.DataFrame:
+    """NDVI médio na AOI e fração de pixels válidos por data de passagem.
 
-\begin{figure}[H]
-  \centering
-  \caption{Média do NDVI e fração de pixels válidos por passagem}
-  \label{fig:cod_ndvi}
-  \includegraphics[width=0.8\textwidth]{figures/extracao_ndvi_passagem.png}
+    Colunas: ndvi, valid_frac.
+    """
+    scale = cfg["sentinel2"]["scale_m"]
+    col = sentinel2_ndvi_collection(aoi, start, end, cfg)
+
+    def stats(img):
+        ndvi = img.select("NDVI")
+        mean = ndvi.reduceRegion(ee.Reducer.mean(), aoi, scale, maxPixels=1e9).get("NDVI")
+        # fração de pixels válidos = média da máscara
+        valid = ndvi.mask().reduceRegion(ee.Reducer.mean(), aoi, scale, maxPixels=1e9).get("NDVI")
+        return ee.Feature(None, {"date": img.date().format("YYYY-MM-dd"), "ndvi": mean, "valid_frac": valid})
+
+    cols = ["ndvi", "valid_frac"]
+    feats = col.map(stats).filter(ee.Filter.notNull(["ndvi"])).getInfo()["features"]
+    rows = [f["properties"] for f in feats]
+    if not rows:
+        return pd.DataFrame(columns=cols, index=pd.DatetimeIndex([], name="date"))
+    df = pd.DataFrame(rows)
+    df["date"] = pd.to_datetime(df["date"])
+    # mais de uma cena no mesmo dia (tiles vizinhos): média
+    return df.groupby("date")[cols].mean()
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-Os dados climáticos vêm dos agregados diários do ERA5-Land, no pixel que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. A Figura~\ref{fig:cod_era5} mostra a extração dessas variáveis e a conversão da temperatura, da radiação diária e da precipitação de kelvin para graus Celsius, de J\,m$^{-2}$ para MJ\,m$^{-2}$ e de metros para milímetros, respectivamente. Essas são as unidades usadas no método da FAO-56. A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
+Os dados climáticos vêm dos agregados diários do ERA5-Land, no \textit{pixel} que contém o centro do pivô. São extraídas as temperaturas máxima e mínima do ar e a temperatura do ponto de orvalho a 2~m de altura, as componentes do vento a 10~m, a radiação solar incidente e a precipitação. O Quadro~\ref{cod:era5} mostra a extração dessas variáveis e a conversão da temperatura, da radiação diária e da precipitação de kelvin para graus Celsius, de J\,m$^{-2}$ para MJ\,m$^{-2}$ e de metros para milímetros, respectivamente. Essas são as unidades usadas no método da FAO-56. A precipitação entra no balanço hídrico, e as demais variáveis, no cálculo da ETo.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Extração e conversão das variáveis diárias do ERA5-Land}
-  \label{fig:cod_era5}
-  \includegraphics[width=0.8\textwidth]{figures/extracao_era5.png}
+  \label{cod:era5}
+\begin{lstlisting}[language=Python, style=codigo]
+def era5_daily(aoi: ee.Geometry, start: str, end: str) -> pd.DataFrame:
+    """Meteorologia diária no centroide da AOI (pixel ERA5-Land de ~11 km).
+
+    Colunas: tmax, tmin (°C), td (°C), u10, v10 (m/s), rs (MJ m-2 dia-1), precip (mm).
+    """
+    point = aoi.centroid(1)
+
+    def extract(img):
+        vals = img.select(ERA5_BANDS).reduceRegion(ee.Reducer.first(), point, ERA5_SCALE_M)
+        return ee.Feature(None, vals).set("date", img.date().format("YYYY-MM-dd"))
+
+    col = ee.ImageCollection(ERA5_DAILY).filterDate(start, end)
+    feats = col.map(extract).getInfo()["features"]
+    if not feats:
+        raise RuntimeError(f"ERA5-Land sem dados entre {start} e {end} (latência de alguns dias).")
+    raw = pd.DataFrame([f["properties"] for f in feats])
+    raw["date"] = pd.to_datetime(raw["date"])
+    raw = raw.set_index("date").sort_index()
+
+    return pd.DataFrame({
+        "tmax": raw["temperature_2m_max"] - 273.15,
+        "tmin": raw["temperature_2m_min"] - 273.15,
+        "td": raw["dewpoint_temperature_2m"] - 273.15,
+        "u10": raw["u_component_of_wind_10m"],
+        "v10": raw["v_component_of_wind_10m"],
+        "rs": raw["surface_solar_radiation_downwards_sum"] / 1e6,
+        "precip": raw["total_precipitation_sum"] * 1000.0,
+    })
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-Do SoilGrids são extraídos os teores médios de areia, silte e argila no polígono, em cada camada de profundidade do produto. Os teores do pivô são a média das camadas, ponderada pela espessura, até a profundidade máxima das raízes da cultura, de 1,2~m para o milho, conforme a Figura~\ref{fig:cod_solo}. Com esses teores, o solo é enquadrado em uma classe textural do USDA. Os valores de $\theta_{CC}$ e $\theta_{PMP}$ da classe são o ponto médio das faixas da FAO-56 ou, nas classes que ela não tabela, as médias do HYBRAS.
+Do SoilGrids são extraídos os teores médios de areia, silte e argila no polígono, em cada camada de profundidade do produto. Os teores do pivô são a média das camadas, ponderada pela espessura, até a profundidade máxima das raízes da cultura, de 1,2~m para o milho, conforme o Quadro~\ref{cod:solo}. Com esses teores, o solo é enquadrado em uma classe textural do USDA. Os valores de $\theta_{CC}$ e $\theta_{PMP}$ da classe são o ponto médio das faixas da FAO-56 ou, nas classes que ela não tabela, as médias do HYBRAS.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Teores de areia, silte e argila ponderados pela espessura das camadas do SoilGrids}
-  \label{fig:cod_solo}
-  \includegraphics[width=0.64\textwidth]{figures/extracao_soilgrids.png}
+  \label{cod:solo}
+\begin{lstlisting}[language=Python, style=codigo]
+def soilgrids_texture(aoi: ee.Geometry, max_depth_cm: float) -> dict:
+    """Areia, silte e argila (%) médios na AOI, ponderados pela espessura das camadas do
+    SoilGrids 2.0 até max_depth_cm."""
+    weights = {}
+    for top, bottom in SOILGRIDS_LAYERS:
+        thick = min(bottom, max_depth_cm) - top
+        if thick > 0:
+            weights[f"{top}-{bottom}cm"] = thick
+    total = sum(weights.values())
+    out = {}
+    for prop in ("sand", "silt", "clay"):
+        img = ee.Image(f"projects/soilgrids-isric/{prop}_mean")
+        bands = [f"{prop}_{layer}_mean" for layer in weights]
+        means = img.select(bands).reduceRegion(ee.Reducer.mean(), aoi, 250).getInfo()
+        # g/kg → %
+        out[prop] = sum(means[b] * w for b, w in zip(bands, weights.values())) / total / 10
+    return out
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
 \subsection{Fenologia e coeficiente de cultura}
 \label{subsec:dev_est_fenologia}
@@ -888,42 +1053,112 @@ NDVI(t) = NDVI(t_1) + \left[NDVI(t_2) - NDVI(t_1)\right]\frac{t - t_1}{t_2 - t_1
 
 \noindent ou seja, o valor varia em linha reta entre as duas passagens, o que dá um NDVI para cada dia da janela de estudo. Antes da primeira passagem e depois da última, é repetido o valor da passagem mais próxima.
 
-Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária dos pivôs do estudo, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
+Os extremos do escalonamento da Equação~\ref{eq:nstar}, $NDVI_{solo}$ e $NDVI_{veg}$, são o menor e o maior valor da série diária de NDVI de cada pivô, de modo que $N^*$ e $f_c$ são calculados com valores da própria série.
 
-A Figura~\ref{fig:cod_estagios} mostra a detecção dos estágios na série diária de $f_c$, feita a partir do maior pico da janela, que separa o ramo ascendente do descendente. Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
+O Quadro~\ref{cod:estagios} mostra a detecção dos estágios na série diária de $f_c$, feita a partir do maior pico da janela, que separa o ramo ascendente do descendente. Nos dois ramos, os limiares são $f_c = 0{,}10$ e $f_c = 0{,}75$, este dentro da faixa de cobertura efetiva da FAO-56. O plantio é estimado recuando 25 dias a partir do fim do estágio inicial, ponto médio da faixa de 20 a 30 dias da fase inicial do milho na Tabela~\ref{tab:fases_milho}. As durações dos demais estágios e a data da colheita vêm das imagens, e não da tabela.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Detecção das datas dos estágios na série diária de $f_c$}
-  \label{fig:cod_estagios}
-  \includegraphics[width=0.8\textwidth]{figures/fenologia_estagios.png}
+  \label{cod:estagios}
+\begin{lstlisting}[language=Python, style=codigo]
+def detect_stages(ndvi: pd.Series, ndvi_soil: float, ndvi_veg: float, l_ini_days: int,
+                  fc_initial: float = 0.10, fc_full: float = 0.75) -> Stages:
+    """Detecta as datas dos estágios em uma série diária de NDVI.
+
+    """
+    fc = fc_from_ndvi(ndvi.to_numpy(dtype=float), ndvi_soil, ndvi_veg)
+    dates = ndvi.index
+    peak = int(np.nanargmax(fc))
+
+    rise = fc[: peak + 1]
+    i_dev = _first_crossing(rise, fc_initial, rising=True)
+    i_mid = _first_crossing(rise, fc_full, rising=True)
+    if i_dev is None or i_mid is None:
+        raise ValueError("a série não atinge a cobertura inicial/efetiva — verifique NDVI_solo/NDVI_veg")
+
+    fall = fc[peak:]
+    j_late = _first_crossing(fall, fc_full, rising=False)
+    j_end = _first_crossing(fall, fc_initial, rising=False)
+    i_late = peak + j_late if j_late is not None else len(fc) - 1
+    i_end = peak + j_end if j_end is not None else len(fc) - 1
+
+    dev_start = dates[i_dev]
+    return Stages(
+        planting=dev_start - pd.Timedelta(days=int(l_ini_days)),
+        dev_start=dev_start,
+        mid_start=dates[i_mid],
+        late_start=dates[max(i_late, i_mid)],
+        harvest=dates[max(i_end, i_late, i_mid)],
+    )
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_\allowbreak pivot}, na Figura~\ref{fig:cod_kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
+O Kc diário do ciclo, do plantio à colheita, é obtido pela Equação~\ref{eq:kcsr}, com $K_{c,ini} = 0{,}30$, valor do grupo dos cereais, e $K_{c,mid} = 1{,}20$, valor do milho. Antes, o $K_{c,mid}$ é ajustado ao clima pela Equação~\ref{eq:kcmid}, com as médias de $u_2$ e de $UR_{min}$ no estágio intermediário, obtidas dos dados do ERA5-Land, e altura da cultura de 2~m. Assim, o Kc varia entre 0,30, com o solo exposto, e o $K_{c,mid}$ ajustado, na cobertura plena, acompanhando o NDVI observado. O trecho da função \texttt{run\_\allowbreak pivot}, no Quadro~\ref{cod:kc}, mostra o ajuste do $K_{c,mid}$ e o cálculo do Kc diário a partir do NDVI.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Do NDVI diário ao Kc do ciclo}
-  \label{fig:cod_kc}
-  \includegraphics[width=0.8\textwidth]{figures/fenologia_kc.png}
+  \label{cod:kc}
+\begin{lstlisting}[language=Python, style=codigo]
+def run_pivot(p: PivotData, cfg: dict, bounds: tuple[float, float]) -> pd.DataFrame:
+    """Balanço hídrico diário de um pivô no ciclo detectado."""
+    crop = cfg["crops"][cfg["study"]["crop"]]
+    mvf = cfg["sentinel2"]["min_valid_fraction"]
+    ndvi = daily_ndvi(p, mvf)
+    soil_ndvi, veg_ndvi = bounds
+    stages = detect_stages(ndvi, soil_ndvi, veg_ndvi, crop["l_ini_days"],
+                           cfg["phenology"]["fc_initial"], cfg["phenology"]["fc_full"])
+    if stages.planting < p.met.index[0]:
+        raise ValueError(f"pivô {p.pivot_id}: plantio estimado ({stages.planting.date()}) antes do "
+                         f"início dos dados — antecipe study.start")
+    cycle = pd.date_range(stages.planting, stages.harvest)
+    met = p.met.loc[cycle]
+
+    mid = met.loc[stages.mid_start:stages.late_start]
+    kc_mid = kc_ndvi.adjust_kc_for_climate(crop["kc_mid"], mid["u2"].mean(), mid["rh_min"].mean(),
+                                           crop["height_m"])
+    kc = kc_ndvi.kc_scaled(ndvi[cycle], soil_ndvi, veg_ndvi, crop["kc_ini"], kc_mid)
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
 \subsection{Evapotranspiração e balanço hídrico}
 \label{subsec:dev_est_balanco}
 
-A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. A Figura~\ref{fig:cod_eto} mostra as funções \texttt{wind\_\allowbreak 2m}, que converte o vento para 2~m, \texttt{rh\_\allowbreak min}, que calcula a $UR_{min}$, e \texttt{compute\_\allowbreak eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
+A ETo diária é calculada pela Equação~\ref{eq:eto} com as variáveis do ERA5-Land, e as grandezas que a reanálise não fornece diretamente são estimadas pelos procedimentos da FAO-56. A velocidade do vento a 10~m, obtida das duas componentes horizontais, é convertida para 2~m pelo comportamento do vento. A pressão real de vapor é a pressão de saturação na temperatura do ponto de orvalho, e a razão entre ela e a pressão de saturação na temperatura máxima dá a $UR_{min}$ usada na Equação~\ref{eq:kcmid}. O saldo de radiação é estimado a partir da radiação solar incidente, das temperaturas máxima e mínima e da pressão real de vapor. O Quadro~\ref{cod:eto} mostra as funções \texttt{wind\_\allowbreak 2m}, que converte o vento para 2~m, \texttt{rh\_\allowbreak min}, que calcula a $UR_{min}$, e \texttt{compute\_\allowbreak eto}, que reúne essas variáveis no cálculo da ETo diária. A ETc diária é o produto do Kc do ciclo pela ETo, conforme a Equação~\ref{eq:etc}.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Vento a 2~m, umidade relativa mínima e ETo diária a partir do ERA5-Land}
-  \label{fig:cod_eto}
-  \includegraphics[width=0.8\textwidth]{figures/balanco_eto.png}
-  \legend{Fonte: Autoria própria.}
-\end{figure}
+  \label{cod:eto}
+\begin{lstlisting}[language=Python, style=codigo]
+def wind_2m(met: pd.DataFrame) -> pd.Series:
+    """Velocidade do vento a 2 m a partir das componentes u/v a 10 m."""
+    return pd.Series(eto.wind_10m_to_2m(np.hypot(met["u10"], met["v10"])), index=met.index, name="u2")
 
-O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$, fração de TAW que a cultura extrai sem estresse, é ajustado a cada dia pela Equação~\ref{eq:p}, com a ETc do dia. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
+
+def rh_min(met: pd.DataFrame) -> pd.Series:
+    """UR mínima diária (%)."""
+    return pd.Series(eto.rh_min_from_dewpoint(met["td"], met["tmax"]), index=met.index, name="rh_min")
+
+
+def compute_eto(met: pd.DataFrame, lat_deg: float, elevation_m: float) -> pd.Series:
+    """ETo diária (mm/dia) a partir do DataFrame retornado por `era5_daily`."""
+    values = eto.eto_fao56(
+        tmax_c=met["tmax"],
+        tmin_c=met["tmin"],
+        ea_kpa=eto.actual_vapour_pressure_from_dewpoint(met["td"]),
+        u2=wind_2m(met),
+        rs=met["rs"],
+        lat_deg=lat_deg,
+        doy=met.index.dayofyear,
+        elevation_m=elevation_m,
+    )
+    return pd.Series(values, index=met.index, name="eto")
+\end{lstlisting}
+  \legend{Fonte: Autoria própria.}
+\end{quadro}
+
+O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colheita, pela Equação~\ref{eq:depl}, com os parâmetros da Tabela~\ref{tab:param_balanco}. A TAW de cada dia vem da Equação~\ref{eq:taw}, com $\theta_{CC}$ e $\theta_{PMP}$ da classe textural do pivô. A profundidade das raízes cresce linearmente do plantio até o início do estágio intermediário, quando atinge o valor máximo, e se mantém assim até a colheita. O valor de $p$, fração da TAW que a cultura extrai sem estresse, é ajustado a cada dia pela Equação~\ref{eq:p}, com a ETc do dia. A depleção no plantio é nula, o que equivale a considerar o solo na capacidade de campo após uma irrigação de plantio. O escoamento superficial é desprezado, e as chuvas diárias abaixo do mínimo da Tabela~\ref{tab:param_balanco} são ignoradas, porque evaporam quase inteiramente na superfície \cite{allen1998fao56}.
 
 \begin{table}[htb]
   \centering
@@ -944,15 +1179,44 @@ O balanço hídrico da zona radicular é calculado dia a dia, do plantio à colh
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, dada pela Equação~\ref{eq:raw}, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_\allowbreak water\_\allowbreak balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto na Figura~\ref{fig:cod_balanco}.
+A cada dia, a chuva é descontada da depleção do dia anterior. Se a depleção resultante atinge a RAW, dada pela Equação~\ref{eq:raw}, o pivô irriga no início do dia, e a lâmina líquida é a própria depleção, o que leva o solo de volta à capacidade de campo. Em seguida, a ETc do dia é somada à depleção, e a água que a chuva deixa acima da capacidade de campo é contada como percolação. Como a rega acontece assim que a depleção atinge a RAW, a cultura não passa por estresse hídrico, e o $K_s$ da Equação~\ref{eq:ks} permanece igual a 1 em todo o ciclo. Um trecho da função \texttt{soil\_\allowbreak water\_\allowbreak balance}, que calcula o balanço dia a dia e decide as regas, pode ser visto no Quadro~\ref{cod:balanco}.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Balanço hídrico diário da zona radicular com as regas}
-  \label{fig:cod_balanco}
-  \includegraphics[width=0.8\textwidth]{figures/balanco_diario.png}
+  \label{cod:balanco}
+\begin{lstlisting}[language=Python, style=codigo]
+eff = irrigation["efficiency"]
+taw = total_available_water(soil["theta_fc"], soil["theta_wp"], df["zr"])
+p = depletion_fraction(crop["p"], df["etc"]) if adjust_p else np.full(len(df), float(crop["p"]))
+raw = p * taw
+p_ef = effective_precipitation(df["precip"], df["eto"])
+etc = df["etc"].to_numpy(dtype=float)
+
+n = len(df)
+out = {k: np.zeros(n) for k in ("ks", "etc_adj", "dp", "depletion", "irr_net")}
+d = initial_depletion_fraction * taw[0]
+for i in range(n):
+    d -= p_ef[i]
+    irr = max(d, 0.0) if policy == "optimal" and d >= raw[i] else 0.0
+    d -= irr
+
+    ks = 1.0 if d <= raw[i] else max(0.0, (taw[i] - d) / ((1 - p[i]) * taw[i]))
+    et_adj = min(ks * etc[i], max(taw[i] - max(d, 0.0), 0.0))
+    d += et_adj
+    dp = max(-d, 0.0)
+    d = max(d, 0.0)
+
+    out["ks"][i], out["etc_adj"][i], out["dp"][i] = ks, et_adj, dp
+    out["depletion"][i], out["irr_net"][i] = d, irr
+
+res = df.copy()
+res["p"], res["taw"], res["raw"], res["p_ef"] = p, taw, raw, p_ef
+for k, v in out.items():
+    res[k] = v
+res["irr_gross"] = gross_irrigation(res["irr_net"], eff)
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
 A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pelas Equações~\ref{eq:lamina} e \ref{eq:volume}, com a área do polígono do pivô e a eficiência de aplicação da Tabela~\ref{tab:param_balanco}, que está dentro das faixas apresentadas por \citeonline{howell2003efficiency} para pivôs centrais. Por fim, a data e as lâminas líquida e bruta de cada rega são gravadas em um arquivo por pivô, para que sejam consultadas pelo sistema IoT.
 
@@ -961,53 +1225,61 @@ A lâmina líquida de cada rega é convertida em lâmina bruta e em volume pelas
 
 A ETc diária estimada pelo sistema, que representa a demanda de água da cultura e define as regas no balanço hídrico, é validada pela comparação com a ETa obtida pelo geeSEBAL, na versão 0.1.1, de código aberto, desenvolvida para as imagens da coleção 1 do Landsat. Neste trabalho, o código foi adaptado à coleção 2, que reúne as imagens do Landsat 8 e 9. Parte dos autores do geeSEBAL mantém uma versão para a coleção 2, mas ela usa dados meteorológicos que não cobrem o Brasil \cite{ruhoff2024openetgeesebal} e, por isso, não foi usada.
 
-Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou. A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada pixel. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do sensor TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 e mantém os mesmos pixels do original: claros ou de água, sem nuvem, sombra de nuvem ou neve. A Figura~\ref{fig:cod_geesebal} mostra essa adaptação para as imagens da coleção 2, que segue o guia do produto publicado pelo \citeonline{usgs2024c2l2}.
+Na adaptação, o algoritmo e a meteorologia do ERA5-Land foram mantidos, e só a preparação de cada cena mudou. A reflectância de superfície da coleção 2 é convertida, pelos fatores de escala da coleção, para a escala da coleção 1, esperada pelas funções originais. O produto de reflectância de superfície da coleção 2 traz a temperatura da superfície já corrigida, e não a temperatura de brilho, que o geeSEBAL converte em temperatura da superfície com a emissividade de cada \textit{pixel}. Na coleção 1, a temperatura de brilho vinha no próprio produto de reflectância de superfície. Na adaptação, ela é lida da banda 10 do sensor TIRS no produto de reflectância no topo da atmosfera da coleção 2, na cena da mesma passagem, e levada à escala usada pelo original. A máscara de nuvens passa a ler a banda de qualidade da coleção 2 e mantém os mesmos \textit{pixels} do original: claros ou de água, sem nuvem, sombra de nuvem ou neve. O Quadro~\ref{cod:geesebal} mostra essa adaptação para as imagens da coleção 2, que segue o guia do produto publicado pelo \citeonline{usgs2024c2l2}.
 
 Na meteorologia, as variáveis do ERA5-Land são interpoladas linearmente para o instante da passagem, entre uma imagem horária anterior e uma posterior a ela. O original buscava cada imagem em uma janela de 3 horas e, pela ordem usada na busca, tomava na janela anterior a imagem mais próxima da passagem, mas, na posterior, a mais distante, de modo que a interpolação era feita entre imagens separadas por 3 horas. A adaptação passa a tomar também a imagem posterior mais próxima, e a interpolação passa a usar as duas horas consecutivas que cercam a passagem. Como a temperatura, a umidade e a radiação não variam linearmente ao longo do dia, quanto menor o intervalo entre as imagens, mais a interpolação se aproxima das condições no instante da passagem.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Preparação de uma cena da coleção 2 para o geeSEBAL}
-  \label{fig:cod_geesebal}
-  \includegraphics[width=0.8\textwidth]{figures/validacao_geesebal.png}
+  \label{cod:geesebal}
+\begin{lstlisting}[language=Python, style=codigo]
+# ENTRADA COLLECTION 2 → CONVENÇÃO DA COLLECTION 1
+sr = (self.image.select(SR_BANDS).multiply(0.0000275).add(-0.2)
+      .multiply(10000).rename(SR_NAMES))
+toa = ee.Image(TOA_COLLECTION[self.landsat_version] + '/' + self._index.getInfo())
+brt = toa.select('B10').multiply(10).rename('BRT')
+qa = self.image.select('QA_PIXEL').rename('pixel_qa')
+prepared = (sr.addBands([brt, qa])
+            .copyProperties(self.image, ['system:time_start', 'system:index'])
+            .set('system:time_start', self.time_start))
+
+# CLOUD REMOVAL
+self.image = ee.ImageCollection([ee.Image(prepared)]).map(f_cloudMaskL89_C2)
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada pixel, e o GEE devolve a média no polígono e a fração de pixels válidos. São mantidas as passagens que atingem a mesma fração mínima de pixels válidos adotada para o Sentinel-2.
+São usadas as cenas de reflectância de superfície do Landsat 8 e 9 que cobrem o pivô na janela de estudo, e as cenas com grande cobertura de nuvens, informada nos metadados, são descartadas antes do processamento. Quando o pivô fica na sobreposição de duas cenas consecutivas da mesma órbita, que têm a mesma data, é usada a de centro mais próximo do pivô. Em cada passagem, o geeSEBAL calcula a ETa diária de cada \textit{pixel}, e o GEE devolve a média no polígono e a fração de \textit{pixels} válidos. São mantidas as passagens que atingem a mesma fração mínima de \textit{pixels} válidos adotada para o Sentinel-2.
 
-A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:rmse} a \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. A Figura~\ref{fig:cod_eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
+A comparação é feita em duas escalas. Na diária, cada passagem dentro do ciclo forma um par entre a ETa do geeSEBAL e a ETc do balanço no mesmo dia, e os pares de cada pivô são avaliados pelo RMSE, pelo MAE, pelo MBE e pelo PBIAS, das Equações~\ref{eq:metricas} e \ref{eq:pbias}, com a ETc como estimativa e a ETa como referência. Na escala do ciclo, a ETc acumulada do plantio à colheita é comparada com a ETa acumulada no mesmo período. Como a ETa só é conhecida nas passagens, a ETa diária é obtida pela fração $ETf = ETa/ETo$, calculada em cada passagem com a ETo do dia. O Quadro~\ref{cod:eta} mostra esse cálculo: entre as passagens, a $ETf$ é interpolada como o NDVI, pela Equação~\ref{eq:interp}, e multiplicada pela ETo diária.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{ETa diária pela interpolação da fração ETa/ETo}
-  \label{fig:cod_eta}
-  \includegraphics[width=0.8\textwidth]{figures/validacao_eta.png}
+  \label{cod:eta}
+\begin{lstlisting}[language=Python, style=codigo]
+def daily_eta(eta_obs: pd.Series, eto_daily: pd.Series) -> pd.Series:
+    """ETa diária = ETf interpolada · ETo, com ETf = ETa/ETo nas datas de passagem."""
+    etf = (eta_obs / eto_daily.reindex(eta_obs.index)).dropna()
+    return (interpolate_daily(etf, eto_daily.index) * eto_daily).rename("eta")
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
 \section{Sistema IoT}
 \label{sec:dev_embarcado}
 
-Nesta seção, são apresentados a arquitetura do sistema IoT, o protocolo de comunicação, o firmware da placa, a bancada e o procedimento de teste. O código completo do sistema está no Apêndice B.
+Nesta seção, são apresentados a arquitetura do sistema IoT, o protocolo de comunicação, o \textit{firmware} da placa, a bancada e o procedimento de teste. O código completo do sistema está no Apêndice B.
 
 \subsection{Arquitetura}
 \label{subsec:dev_arquitetura}
 
 O sistema IoT tem três componentes, mostrados na Figura~\ref{fig:arquitetura}: o computador, que guarda as regas calculadas e envia a prescrição; o intermediário (\textit{broker}) MQTT, que entrega as mensagens; e o sistema embarcado, formado pela placa NodeMCU, que controla a aplicação da água e indica o andamento da rega. O sistema embarcado executa, em uma bancada em escala, a lâmina calculada pelo sistema de estimativa.
 
-O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega, que contém a data e as lâminas líquida e bruta. No computador, um programa de envio escrito em Python 3.12, no Visual Studio Code, lê desse arquivo a lâmina bruta da rega escolhida e a publica como prescrição. O envio é feito sob demanda: o operador aciona o programa e indica qual rega do arquivo deve ser executada, e a lâmina enviada é sempre a calculada. O mesmo programa recebe a confirmação e o relatório da placa e registra cada evento da comunicação com o instante em que ocorreu, registro que serve de base para a avaliação do sistema.
+O cálculo da lâmina grava, para cada pivô, um arquivo com uma linha por rega, que contém a data e as lâminas líquida e bruta. No computador, um programa de envio escrito em Python 3.12, no Visual Studio Code, lê desse arquivo a lâmina bruta da rega escolhida e a publica como prescrição. O envio é feito sob demanda: o operador aciona o programa e indica qual rega do arquivo deve ser executada, e a lâmina enviada é sempre a calculada. O mesmo programa recebe a confirmação e o relatório da placa e registra cada evento da comunicação com o instante em que ocorreu, sendo esse registro a base para a avaliação do sistema.
 
 O intermediário é o Mosquitto, na versão 2.1.4, uma implementação de código aberto do MQTT, executado como serviço no próprio computador. O programa de envio se conecta a ele pela biblioteca \textit{paho-mqtt}, na versão 2.2. O programa de envio e a placa não se comunicam diretamente: cada um publica e assina tópicos no intermediário, no modelo de publicação e assinatura do MQTT.
 
-A placa com o microcontrolador é uma NodeMCU V2, com o módulo ESP-12E e 4~MB de memória flash, baseada no microcontrolador ESP8266. Esse chip reúne um processador Tensilica L106 de 32 bits, com frequência de até 160~MHz, memória interna, um rádio Wi-Fi no padrão 802.11 b/g/n, na faixa de 2,4~GHz, e os protocolos da internet já implementados \cite{espressif2025esp8266}. O firmware fica na memória flash do módulo, ligada ao chip por uma interface serial, e é carregado quando a placa é ligada. A placa acrescenta ao módulo a alimentação e a ligação ao computador pela porta de barramento serial universal (USB, do inglês \textit{Universal Serial Bus}), usada para gravar o firmware e ler a saída serial, e deixa as GPIO do chip disponíveis em pinos identificados de D0 a D8, com a correspondência mostrada na Figura~\ref{fig:pinagem}. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
-
-\begin{figure}[H]
-  \centering
-  \caption{Pinagem da placa NodeMCU com o ESP8266}
-  \label{fig:pinagem}
-  \includegraphics[width=0.7\textwidth]{figures/pinagem_esp8266.png}
-  \legend{Fonte: \citeonline{souza2019micropython}.}
-\end{figure}
+O sistema embarcado usa a placa NodeMCU V2, com o microcontrolador ESP8266. Ela se conecta por Wi-Fi à mesma rede local do computador, recebe a prescrição, converte a lâmina em volume pela área da bancada, controla a aplicação pelo volume acumulado e indica o andamento da rega em um conjunto de quatro LEDs.
 
 Cada rega segue a mesma sequência de mensagens, mostrada na Figura~\ref{fig:arquitetura}. O programa de envio publica a prescrição; a placa responde com uma confirmação de recebimento, executa a rega e, ao atingir o volume prescrito, publica um relatório com o volume aplicado e a duração da aplicação. O conteúdo das mensagens e o tratamento de perdas e duplicatas são definidos pelo protocolo de comunicação.
 
@@ -1022,7 +1294,7 @@ Cada rega segue a mesma sequência de mensagens, mostrada na Figura~\ref{fig:arq
 \subsection{Protocolo de comunicação}
 \label{subsec:dev_protocolo}
 
-O protocolo de comunicação usa três tópicos MQTT, um para cada mensagem, apresentados na Tabela~\ref{tab:topicos}. Nenhuma mensagem é retida pelo intermediário: uma mensagem retida é entregue a cada nova assinatura, e a placa receberia de novo a última prescrição a cada reconexão.
+O protocolo de comunicação usa três tópicos MQTT, um para cada mensagem, apresentados na Tabela~\ref{tab:topicos}. Nenhuma mensagem é retida pelo intermediário, porque uma mensagem retida seria entregue a cada nova assinatura, e a placa receberia de novo a última prescrição a cada reconexão.
 
 \begin{table}[htb]
   \centering
@@ -1073,20 +1345,36 @@ O MQTT pode confirmar a entrega de uma mensagem ao intermediário, mas essa conf
 
 Como a mesma prescrição pode chegar mais de uma vez, a placa decide pela chave. Se a rega está em execução, ela reenvia a confirmação; se a rega já foi concluída, reenvia o relatório, sem executar a rega de novo; se a rega é nova e outra está em execução, rejeita a prescrição como ocupada; nos demais casos, confirma a prescrição e executa a rega. Para isso, a placa guarda apenas a chave da rega em execução e a da última rega concluída. Os dois lados se conectam com sessão limpa, de modo que o intermediário não guarda prescrições para a placa enquanto ela está desconectada. A retransmissão do programa de envio cobre essa situação e impede que uma prescrição antiga seja executada fora de hora.
 
-\subsection{Firmware}
+A placa executa uma rega por vez e não guarda uma fila de prescrições. Por isso, o programa de envio só publica uma nova prescrição depois de encerrar a anterior, com o relatório, a rejeição ou o fim das tentativas. Se uma prescrição for rejeitada como ocupada, a rejeição e o seu motivo ficam no registro do envio, e a rega pode ser enviada de novo pelo operador. Assim, mesmo com várias regas solicitadas em sequência, nenhuma é descartada sem registro.
+
+\subsection{\texorpdfstring{\textit{Firmware}}{Firmware}}
 \label{subsec:dev_firmware}
 
-O firmware da placa foi escrito em C++ no Visual Studio Code, com a extensão PlatformIO, sobre o \textit{framework} Arduino para o ESP8266, na versão 3.1.2. O PlatformIO compila o programa, grava-o na placa pela porta USB e fixa a versão de cada biblioteca usada: a \textit{PubSubClient} 2.8, cliente MQTT, e a \textit{ArduinoJson} 7.4.3, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas na Figura~\ref{fig:fw_setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e o conjunto de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_\allowbreak order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
+O \textit{firmware} da placa foi escrito em C++ no Visual Studio Code, com a extensão PlatformIO, sobre o \textit{framework} Arduino para o ESP8266, na versão 3.1.2. O PlatformIO compila o programa, grava-o na placa pela porta USB e fixa a versão de cada biblioteca usada: a \textit{PubSubClient} 2.8, cliente MQTT, e a \textit{ArduinoJson} 7.4.3, que lê e monta as mensagens. Como todo programa Arduino, ele se organiza em duas funções, mostradas no Quadro~\ref{cod:setup_loop}. A função \texttt{setup} roda uma vez, quando a placa é ligada: inicia a porta serial e o conjunto de LEDs, conecta a placa à rede Wi-Fi e configura o cliente MQTT, registrando a função \texttt{on\_\allowbreak order} para tratar as mensagens recebidas. A função \texttt{loop} é chamada repetidamente e não bloqueia a execução: a cada volta, mantém a conexão com o intermediário, com uma nova tentativa a cada 5~s quando ela cai, processa as mensagens recebidas e, durante uma rega, executa o passo de controle.
 
-\begin{figure}[H]
-  \centering
-  \caption{Funções \texttt{setup} e \texttt{loop} do firmware}
-  \label{fig:fw_setup_loop}
-  \includegraphics[width=0.8\textwidth]{figures/firmware_setup_loop.png}
+\begin{quadro}[H]
+  \caption{Funções \texttt{setup} e \texttt{loop} do \textit{firmware}}
+  \label{cod:setup_loop}
+\begin{lstlisting}[language=C++, style=codigo]
+void setup() {
+    Serial.begin(115200);
+    leds.begin();
+    WiFi.mode(WIFI_STA);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD);  // o ESP8266 reconecta o Wi-Fi sozinho
+    mqtt.setServer(MQTT_HOST, MQTT_PORT);
+    mqtt.setCallback(on_order);
+}
+
+void loop() {
+    keep_mqtt_connected();
+    mqtt.loop();
+    if (running) control_step();
+}
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-A Figura~\ref{fig:fw_on_order} mostra a função \texttt{on\_\allowbreak order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_\allowbreak irrigation}, apresentada na Figura~\ref{fig:fw_inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:volume} dá o volume diretamente em litros:
+O Quadro~\ref{cod:on_order} mostra a função \texttt{on\_\allowbreak order}, que trata cada prescrição recebida. Ela verifica se a prescrição é um objeto JSON com a chave da rega formada por inteiros positivos e com uma lâmina bruta positiva. Uma prescrição válida passa pelas regras de duplicata, na mesma ordem em que aparecem no código. Se for uma rega nova, a função \texttt{start\_\allowbreak irrigation}, apresentada no Quadro~\ref{cod:inicio_fim}, converte a lâmina em volume pela área da bancada. Com a lâmina em milímetros e a área em metros quadrados, a relação da Equação~\ref{eq:volume} dá o volume diretamente em litros:
 
 \begin{equation}
 V_p = L_{bruta} \cdot A_b
@@ -1095,23 +1383,36 @@ V_p = L_{bruta} \cdot A_b
 
 \noindent em que $V_p$ é o volume prescrito (L) e $A_b$ é a área da bancada (m$^2$).
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Tratamento da prescrição recebida (\texttt{on\_\allowbreak order})}
-  \label{fig:fw_on_order}
-  \includegraphics[width=0.8\textwidth]{figures/firmware_on_order.png}
-  \legend{Fonte: Autoria própria.}
-\end{figure}
+  \label{cod:on_order}
+\begin{lstlisting}[language=C++, style=codigo]
+void on_order(char*, uint8_t* payload, unsigned int length) {
+    // A PubSubClient reaproveita o buffer da mensagem recebida ao publicar, por isso a ordem é
+    // lida por completo antes de qualquer publicação.
+    Order order;
+    const char* reason = parse_order(payload, length, order);
+    if (reason) {
+        publish_ack(order.run, order.event, reason);
+        return;
+    }
 
-\begin{figure}[H]
-  \centering
-  \caption{Início e fim da rega (\texttt{start\_\allowbreak irrigation} e \texttt{finish\_\allowbreak irrigation})}
-  \label{fig:fw_inicio_fim}
-  \includegraphics[width=0.8\textwidth]{figures/firmware_inicio_fim_rega.png}
+    if (running && order.run == current_run && order.event == current_event) {
+        publish_ack(order.run, order.event, nullptr);
+    } else if (order.run == done_run && order.event == done_event) {
+        mqtt.publish(TOPIC_REPORT, last_report);
+        Serial.printf("rega %u/%u: relatorio reenviado\n", order.run, order.event);
+    } else if (running) {
+        publish_ack(order.run, order.event, "busy");
+    } else {
+        start_irrigation(order);
+    }
+}
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-A aplicação é controlada pelo volume acumulado na função \texttt{control\_\allowbreak step}, mostrada na Figura~\ref{fig:fw_controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
+A aplicação é controlada pelo volume acumulado na função \texttt{control\_\allowbreak step}, mostrada no Quadro~\ref{cod:controle}. A cada passo $k$ do controle, de período nominal $\Delta t = 100$~ms, ela lê a vazão $Q_k$ (L/s) e soma ao volume aplicado o produto dessa vazão pelo intervalo $\Delta t_k$ (s) efetivamente decorrido desde o passo anterior:
 
 \begin{equation}
 V_k = V_{k-1} + Q_k \cdot \Delta t_k
@@ -1120,23 +1421,82 @@ V_k = V_{k-1} + Q_k \cdot \Delta t_k
 
 A rega termina no primeiro passo em que $V_k \geq V_p$. Nesse instante, a função \texttt{finish\_\allowbreak irrigation} apaga os LEDs e publica o relatório com os volumes prescrito e aplicado e com a duração da aplicação, medida pelo relógio da placa. Como a comparação só ocorre a cada passo, o volume aplicado pode ultrapassar o prescrito em até o volume de um passo, $Q \cdot \Delta t$, desde que o laço cumpra o período.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
+  \caption{Início e fim da rega (\texttt{start\_\allowbreak irrigation} e \texttt{finish\_\allowbreak irrigation})}
+  \label{cod:inicio_fim}
+\begin{lstlisting}[language=C++, style=codigo]
+void start_irrigation(const Order& order) {
+    running = true;
+    current_run = order.run;
+    current_event = order.event;
+    target_l = order.gross_depth_mm * BENCH_AREA_M2;  // 1 mm = 1 L/m²
+    volume_l = 0.0;
+    start_ms = last_step_ms = millis();
+    leds.show(0.0);
+    publish_ack(order.run, order.event, nullptr);
+}
+
+void finish_irrigation(uint32_t now) {
+    running = false;
+    leds.off();
+    Report report{current_run, current_event, BENCH_AREA_M2, target_l, volume_l, now - start_ms};
+    build_report(last_report, sizeof(last_report), report);
+    done_run = current_run;
+    done_event = current_event;
+    // Se esta publicação se perder, o PC reenvia a ordem e a placa reenvia este relatório.
+    mqtt.publish(TOPIC_REPORT, last_report);
+    Serial.printf("rega %u/%u concluida: %s\n", done_run, done_event, last_report);
+}
+\end{lstlisting}
+  \legend{Fonte: Autoria própria.}
+\end{quadro}
+
+\begin{quadro}[H]
   \caption{Passo de controle por volume acumulado (\texttt{control\_\allowbreak step})}
-  \label{fig:fw_controle}
-  \includegraphics[width=0.8\textwidth]{figures/firmware_passo_controle.png}
+  \label{cod:controle}
+\begin{lstlisting}[language=C++, style=codigo]
+void control_step() {
+    uint32_t now = millis();
+    if (now - last_step_ms < CONTROL_STEP_MS) return;
+    // Integra com o tempo real decorrido, que passa de Δt quando o laço atrasa.
+    volume_l += flow.flow_l_per_s() * (now - last_step_ms) / 1000.0;
+    last_step_ms = now;
+    if (volume_l >= target_l) {
+        finish_irrigation(now);
+    } else {
+        leds.show(volume_l / target_l);
+    }
+}
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
-A Figura~\ref{fig:fw_fonte_vazao} mostra a interface \texttt{FlowSource}, que define a fonte da vazão com uma única operação: informar a vazão atual. Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do firmware.
+O Quadro~\ref{cod:fonte_vazao} mostra a interface \texttt{FlowSource}, que define a fonte da vazão com uma única operação: informar a vazão atual. Neste trabalho, a implementação dessa interface, \texttt{EmulatedFlow}, é emulada e devolve uma vazão constante, igual à vazão nominal da bancada. O controle usa apenas a interface, de modo que um sensor de vazão real pode substituir a fonte emulada implementando a mesma operação, sem mudança no restante do \textit{firmware}.
 
-\begin{figure}[H]
-  \centering
+\begin{quadro}[H]
   \caption{Interface da fonte de vazão e implementação emulada}
-  \label{fig:fw_fonte_vazao}
-  \includegraphics[width=0.8\textwidth]{figures/firmware_fonte_vazao.png}
+  \label{cod:fonte_vazao}
+\begin{lstlisting}[language=C++, style=codigo]
+// Fonte da vazão usada pelo controle. Um sensor de vazão real pode substituir a emulada
+// implementando esta mesma interface.
+class FlowSource {
+public:
+    virtual ~FlowSource() = default;
+    virtual double flow_l_per_s() = 0;
+};
+
+// Vazão constante, igual à nominal, sem ruído.
+class EmulatedFlow : public FlowSource {
+public:
+    explicit EmulatedFlow(double nominal_l_per_s) : nominal_l_per_s_(nominal_l_per_s) {}
+    double flow_l_per_s() override { return nominal_l_per_s_; }
+
+private:
+    double nominal_l_per_s_;
+};
+\end{lstlisting}
   \legend{Fonte: Autoria própria.}
-\end{figure}
+\end{quadro}
 
 \subsection{Bancada}
 \label{subsec:dev_bancada}
@@ -1145,8 +1505,6 @@ A bancada reproduz em escala a aplicação de água de um pivô central. Seus pa
 
 O andamento da rega é indicado por um conjunto de quatro LEDs, cada um correspondente a 25\% do volume prescrito, nas cores vermelho, amarelo, amarelo e verde. O brilho de cada LED é controlado por PWM, que no ESP8266 é gerada por programa, a partir das interrupções de um temporizador, com 256 níveis, de modo que o LED da faixa em curso acende aos poucos e os anteriores ficam no brilho máximo. Ao fim da rega, todos se apagam, e a bancada fica pronta para uma nova rega.
 
-Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa NodeMCU, indicados na Figura~\ref{fig:pinagem}. Os níveis das GPIO0, GPIO2 e GPIO15 no momento em que o chip é ligado definem o seu modo de inicialização, e nenhuma delas é usada pelos LEDs. Os pinos dos LEDs são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre um desses pinos e o terra. A placa é encaixada em uma protoboard, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o firmware e ler a saída serial. A Figura~\ref{fig:bancada} mostra o circuito montado, visto de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
-
 \begin{figure}[H]
   \centering
   \caption{Circuito montado, visto de cima}
@@ -1154,6 +1512,8 @@ Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2
   \includegraphics[height=0.5\textheight]{figures/bancada_montada.jpeg}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2, D5 e D6 da placa NodeMCU, indicados na Figura~\ref{fig:pinagem}. Os níveis das GPIO0, GPIO2 e GPIO15 no momento em que o \textit{chip} é ligado definem o seu modo de inicialização, e nenhuma delas é usada pelos LEDs. Os pinos dos LEDs são configurados como saídas. Cada LED fica em série com um resistor de 220~$\Omega$, entre um desses pinos e o terra. A placa é encaixada em uma \textit{protoboard}, e as ligações são feitas com fios de conexão macho-macho. A placa é alimentada pelo cabo USB ligado ao computador, o mesmo usado para gravar o \textit{firmware} e ler a saída serial. A Figura~\ref{fig:bancada} mostra o circuito montado, visto de cima, e a Figura~\ref{fig:ligacao_leds} mostra os fios que saem das GPIO para os LEDs, durante uma rega.
 
 \begin{figure}[H]
   \centering
@@ -1166,7 +1526,7 @@ Os LEDs são ligados a quatro GPIO do ESP8266, que correspondem aos pinos D1, D2
 \subsection{Procedimento de teste}
 \label{subsec:dev_procedimento}
 
-Antes de ser gravado na placa NodeMCU, o firmware recebe, em um arquivo de configuração mantido fora do controle de versão, o nome e a senha da rede Wi-Fi e o endereço, nessa rede, do computador em que roda o intermediário. A rede Wi-Fi dos testes é criada por um celular, que funciona como ponto de acesso e atribui um endereço a cada dispositivo conectado. Para um teste, o computador é conectado à rede configurada na placa, com o intermediário em execução. A placa informa pela porta serial cada conexão ao intermediário, cada prescrição recebida e o fim de cada rega, o que permite acompanhar o teste também pelo lado da placa.
+Antes de ser gravado na placa NodeMCU, o \textit{firmware} recebe, em um arquivo de configuração mantido fora do controle de versão, o nome e a senha da rede Wi-Fi e o endereço, nessa rede, do computador em que roda o intermediário. A rede Wi-Fi dos testes é criada por um celular, que funciona como ponto de acesso e atribui um endereço a cada dispositivo conectado. Para um teste, o computador é conectado à rede configurada na placa, com o intermediário em execução. A placa informa pela porta serial cada conexão ao intermediário, cada prescrição recebida e o fim de cada rega, o que permite acompanhar o teste também pelo lado da placa.
 
 Em cada repetição de um teste, o operador aciona o programa de envio, \texttt{run\_\allowbreak replay.py}, indicando o arquivo de regas do pivô, o número da rega e o número da repetição, como mostra a Figura~\ref{fig:cmd_envio}. Como a repetição faz parte da chave, a placa trata cada repetição como uma rega nova, e não como uma duplicata.
 
@@ -1188,14 +1548,12 @@ O registro de cada repetição fica em um arquivo próprio, com um objeto JSON p
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede Wi-Fi se perde, e precisa ser refeita sem intervenção do operador. Quando o sinal volta, o ESP8266 se reconecta sozinho à rede, e o firmware se reconecta ao intermediário e assina de novo o tópico de prescrições. Durante a desconexão, uma rega em execução continua, pois o controle é feito na própria placa NodeMCU. A queda da rede afeta apenas a conexão da placa, já que o programa de envio se conecta ao intermediário dentro do próprio computador. Para verificar a reconexão, com a placa conectada ao intermediário, a rede Wi-Fi é desligada e religada, e a saída serial da placa é acompanhada até que ela se conecte de novo ao intermediário.
+A conexão da placa pode cair durante o uso, por exemplo quando o sinal da rede Wi-Fi se perde, e precisa ser refeita sem intervenção do operador. Quando o sinal volta, o ESP8266 se reconecta sozinho à rede, e o \textit{firmware} se reconecta ao intermediário e assina de novo o tópico de prescrições. Durante a desconexão, uma rega em execução continua, pois o controle é feito na própria placa NodeMCU. A queda da rede afeta apenas a conexão da placa, já que o programa de envio se conecta ao intermediário dentro do próprio computador. Para verificar a reconexão, com a placa conectada ao intermediário, a rede Wi-Fi é desligada e religada, e a saída serial da placa é acompanhada até que ela se conecte de novo ao intermediário.
 
 \section{Sistema de agricultura de precisão}
 \label{sec:dev_integracao}
 
 Nesta seção, é apresentado o sistema de agricultura de precisão completo, formado pela integração do sistema de estimativa da lâmina com o sistema IoT.
-
-A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbitais e de reanálise climática até a água aplicada na bancada, com os componentes de cada sistema identificados pela cor. O sistema se distribui em três locais. No GEE, ficam os dados e o processamento das imagens: o NDVI das passagens do Sentinel-2, a ETa do geeSEBAL nas passagens do Landsat, as variáveis climáticas do ERA5-Land e a textura do solo do SoilGrids. No computador, ficam a modelagem, a validação, o programa de envio e o intermediário MQTT. Na placa NodeMCU, ficam o controle da aplicação da água e a indicação do andamento da rega pelo conjunto de LEDs.
 
 \begin{figure}[H]
   \centering
@@ -1204,6 +1562,8 @@ A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbit
   \includegraphics[width=\textwidth]{figures/visao_geral_sistema.png}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+A Figura~\ref{fig:visao_geral} mostra o caminho da informação, dos dados orbitais e de reanálise climática até a água aplicada na bancada, com os componentes de cada sistema identificados pela cor. O sistema se distribui em três locais. No GEE, ficam os dados e o processamento das imagens: o NDVI das passagens do Sentinel-2, a ETa do geeSEBAL nas passagens do Landsat, as variáveis climáticas do ERA5-Land e a textura do solo do SoilGrids. No computador, ficam a modelagem, a validação, o programa de envio e o intermediário MQTT. Na placa NodeMCU, ficam o controle da aplicação da água e a indicação do andamento da rega pelo conjunto de LEDs.
 
 O arquivo de regas é o ponto de ligação entre os dois sistemas. O sistema de estimativa grava nele a data e as lâminas de cada rega do ciclo, e o sistema IoT lê dele a lâmina bruta da rega escolhida. Com isso, os dois sistemas funcionam de forma independente: a estimativa pode ser refeita, por exemplo para outro pivô ou outra safra, sem mudança no sistema IoT, e o sistema IoT executa qualquer rega gravada no arquivo.
 
@@ -1226,12 +1586,12 @@ A Figura~\ref{fig:sistema_montado} mostra o sistema montado durante uma rega: o 
 \chapter{Resultados e Discussão}
 \label{cap_results}
 
-Este capítulo apresenta e discute os resultados dos dois sistemas projetados. Para o sistema de estimativa, são mostrados as fases da cultura detectadas, o balanço hídrico e as regas calculadas para os três pivôs e a comparação da ETc estimada com a ETa do geeSEBAL. Para o sistema IoT, são exibidos os testes na bancada, com as regas executadas, o erro de volume, a duração das regas, a latência da confirmação e o comportamento da comunicação.
+Este capítulo apresenta e discute os resultados dos dois sistemas projetados. Para o sistema de estimativa, são mostrados as fases da cultura detectadas, o balanço hídrico e as regas calculadas para os três pivôs e a comparação da ETc estimada com a ETa do geeSEBAL. Para o sistema IoT, são exibidos os testes na bancada, com as regas executadas, o erro de volume, a duração das regas, a latência da confirmação e o comportamento da comunicação. Por fim, são discutidas as limitações da solução e as suas vantagens e desvantagens em relação a outras abordagens.
 
 \section{Sistema de estimativa da lâmina}
 \label{sec:res_estimativa}
 
-A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho na Tabela~\ref{tab:fases_milho}, o que confere com a cultura adotada como premissa nos três pivôs.
+A Tabela~\ref{tab:res_fases} mostra as fases detectadas nos três pivôs, e a Figura~\ref{fig:res_ndvi}, as séries de NDVI com as datas das fases. Os ciclos tiveram entre cerca de 140 e 165 dias, dentro da faixa de 125 a 180 dias indicada pela FAO-56 para o milho na Tabela~\ref{tab:fases_milho}, o que confere com a cultura adotada como premissa nos três pivôs. Essas durações também são compatíveis com as das cultivares de ciclo mais longo do ZARC, o Grupo III, com mais de 130 dias, na Tabela~\ref{tab:fases_milho_zarc}.
 
 \begin{table}[htb]
   \centering
@@ -1265,7 +1625,7 @@ A duração das fases, porém, variou entre os pivôs, como mostram a Tabela~\re
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm.
+A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\ref{fig:res_balanco} mostra a depleção e as regas de cada pivô. A textura do solo definiu o tamanho das regas. Os pivôs 32439 e 79545 têm solo de textura franco-argilosa, com TAW de cerca de 95~mm na profundidade máxima das raízes, e receberam regas de cerca de 55 a 70~mm de lâmina bruta. O 93650, de solo argiloso, tem TAW de cerca de 170~mm, e as suas regas foram menos frequentes e maiores, de cerca de 95 a 120~mm. O intervalo entre as regas foi de 7 a 13 dias no 32439, de 14 a 16 dias no 79545 e de 24 a 30 dias no 93650.
 
 \begin{table}[htb]
   \centering
@@ -1283,6 +1643,7 @@ A Tabela~\ref{tab:res_balanco} resume o balanço hídrico do ciclo e a Figura~\r
     Chuva considerada no balanço (mm) & 0 & 173 & 76 \\
     Percolação (mm) & 0 & 129 & 35 \\
     Número de regas & 13 & 5 & 7 \\
+    Intervalo entre regas (dias) & 7 a 13 & 24 a 30 & 14 a 16 \\
     Lâmina bruta por rega (mm) & 55 a 67 & 94 a 122 & 66 a 71 \\
     Lâmina bruta total (mm) & 806 & 577 & 479 \\
     Volume total (mil m$^3$) & 810 & 688 & 477 \\
@@ -1328,8 +1689,6 @@ A Tabela~\ref{tab:res_validacao} apresenta as medidas de concordância entre a E
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
-
 \begin{figure}[H]
   \centering
   \caption{ETc estimada e ETa do geeSEBAL em cada passagem do Landsat, por estágio da cultura}
@@ -1351,6 +1710,8 @@ De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferen
   \end{minipage}
   \legend{Fonte: Autoria própria.}
 \end{figure}
+
+De acordo com os resultados mostrados na Figura~\ref{fig:res_etc_eta}, a diferença se concentrou no estágio intermediário, com a cultura cobrindo o solo, em que a ETc superou a ETa, em média, em cerca de 0,6 a 1,9~mm/dia, conforme o pivô. A ETc estimada representa a demanda da cultura sem restrição de água e com manejo ótimo, enquanto a ETa do geeSEBAL reflete a lavoura como ela foi de fato manejada. Assim, uma irrigação real menor que a demanda deixaria a ETa abaixo da ETc. A diferença também pode vir de um Kc acima do real nessas lavouras ou de erros do próprio geeSEBAL, e os dados disponíveis não permitem separar essas causas.
 
 No início do ciclo, ao contrário, houve passagens em que a ETa ficou bem acima da ETc, nos pivôs 32439 e 79545, como mostrado na Figura~\ref{fig:res_etc_eta}. Com o solo quase exposto, a evapotranspiração vem principalmente da evaporação do solo, que é maior quando a superfície está molhada. O $K_{c,ini}$ adotado é um valor fixo e não acompanha esse efeito, e a superfície pode ter sido molhada por chuvas anteriores ou por irrigações do produtor, que o balanço não conhece.
 
@@ -1375,7 +1736,7 @@ A bancada foi testada com uma rega de cada um dos três pivôs, apresentadas na 
   \legend{Fonte: Autoria própria.}
 \end{table}
 
-As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas.
+As três repetições de cada rega foram acionadas em sequência por um único comando, e as nove foram confirmadas na primeira tentativa e concluídas, com o relatório recebido, sem nenhuma retransmissão. A Figura~\ref{fig:terminal_93650} mostra a saída do programa de envio nas três repetições da rega do pivô 93650, seguida do resumo calculado pelo programa de avaliação. Nessa rega, as repetições terminaram com intervalos de aproximadamente 7 minutos, praticamente a sua duração: cada uma começou logo após o fim da anterior, sem espera entre as regas. Como o programa de envio aguarda o relatório de uma rega para enviar a seguinte, nenhuma prescrição chegou com a placa ocupada. Em uma operação contínua, as prescrições seriam bem mais espaçadas, já que as regas calculadas ficaram separadas por 7 a 30 dias, enquanto cada rega na bancada durou de cerca de 4 a 8 minutos.
 
 \begin{figure}[H]
   \centering
@@ -1384,8 +1745,6 @@ As três repetições de cada rega foram acionadas em sequência por um único c
   \includegraphics[width=\textwidth]{figures/terminal_rega_3_bench_93650.jpeg}
   \legend{Fonte: Autoria própria.}
 \end{figure}
-
-Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, o LED da faixa em curso acendia aos poucos, efeito do controle de brilho por PWM. Nas fotos da Figura~\ref{fig:leds_rega}, essa diferença de brilho aparece pouco, mas ela é visível na Figura~\ref{fig:ligacao_leds}, em que o LED vermelho, de uma faixa já concluída, está no brilho máximo, e o primeiro amarelo, da faixa em curso, ainda tem brilho parcial. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
 
 \begin{figure}[H]
   \centering
@@ -1419,7 +1778,9 @@ Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a
   \legend{Fonte: Autoria própria.}
 \end{figure}
 
-A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
+Durante as regas, o conjunto de LEDs acompanhou o volume aplicado, como mostra a Figura~\ref{fig:leds_rega} para a primeira repetição da rega do pivô 93650. Com a vazão constante, cada LED corresponde a um quarto da duração, cerca de 2 minutos nessa rega. Nos testes, o LED da faixa em curso acendia aos poucos, efeito do controle de brilho por PWM. Nas fotos da Figura~\ref{fig:leds_rega}, essa diferença de brilho aparece pouco, mas ela é visível na Figura~\ref{fig:ligacao_leds}, em que o LED vermelho, de uma faixa já concluída, está no brilho máximo, e o primeiro amarelo, da faixa em curso, ainda tem brilho parcial. Ao fim da rega, os quatro LEDs se apagaram, e a bancada ficou pronta para a repetição seguinte.
+
+A Tabela~\ref{tab:repeticoes_bancada} mostra o resultado de cada repetição na primeira bateria de testes, e a Tabela~\ref{tab:resumo_bancada}, o resumo por rega.
 
 \begin{table}[htb]
   \centering
@@ -1471,7 +1832,7 @@ O volume prescrito, calculado pela placa NodeMCU e informado no relatório, foi 
 
 Pode-se observar também, na Tabela~\ref{tab:repeticoes_bancada}, que a duração foi praticamente constante entre as repetições, com diferenças de no máximo 1~ms, e coincidiu com a esperada, mostrada na Tabela~\ref{tab:regas_bancada}, a menos do arredondamento ao passo de 100~ms. Já a latência da confirmação ficou entre cerca de 35 e 170~ms, valores baixos. Ela inclui a passagem da prescrição e da confirmação pela rede Wi-Fi e o tratamento da prescrição pela placa. Como o programa de envio e o intermediário rodam no mesmo computador, a rede sem fio é o único trecho da comunicação fora dele. Nesta aplicação, a latência não é um ponto crítico, já que mesmo o maior valor é desprezível diante da duração de uma rega, de alguns minutos. O essencial é a integridade da prescrição, que chegou à placa sem alteração em todas as repetições.
 
-Para verificar se os resultados se repetem, a bateria foi refeita dias depois, com as mesmas regas e três repetições por rega. A Tabela~\ref{tab:repeticoes_bancada_2} mostra os resultados dessa segunda bateria, em que as nove repetições foram novamente confirmadas na primeira tentativa e concluídas. Comparados aos da primeira bateria, na Tabela~\ref{tab:repeticoes_bancada}, os erros de volume e as durações foram praticamente os mesmos: o erro foi de cerca de 0,01\% no pivô 32439, nulo no 93650 e de cerca de 0,02\% no 79545, e a duração variou no máximo 1~ms entre as repetições. Já a latência da confirmação ficou entre cerca de 35 e 120~ms, dentro da faixa da primeira bateria. Esse comportamento é esperado, pois, depois de recebida a prescrição, o volume e a duração dependem apenas do controle na placa, enquanto a latência depende das condições da rede Wi-Fi a cada envio.
+Para verificar se os resultados se repetem, a bateria de testes foi refeita dias depois, com as mesmas regas e três repetições por rega. A Tabela~\ref{tab:repeticoes_bancada_2} mostra os resultados dessa segunda bateria, em que as nove repetições foram novamente confirmadas na primeira tentativa e concluídas. Comparados aos da primeira bateria, na Tabela~\ref{tab:repeticoes_bancada}, os erros de volume e as durações foram praticamente os mesmos: o erro foi de cerca de 0,01\% no pivô 32439, nulo no 93650 e de cerca de 0,02\% no 79545, e a duração variou no máximo 1~ms entre as repetições. Já a latência da confirmação ficou entre cerca de 35 e 120~ms, dentro da faixa da primeira bateria. Esse comportamento é esperado, pois, depois de recebida a prescrição, o volume e a duração dependem apenas do controle na placa, enquanto a latência depende das condições da rede Wi-Fi a cada envio.
 
 \begin{table}[htb]
   \centering
@@ -1501,7 +1862,16 @@ Além das regas, foram verificados dois aspectos da comunicação: a reconexão 
 
 Para verificar a reconexão da placa à rede Wi-Fi e ao intermediário MQTT, a rede foi desligada e religada duas vezes, com a placa conectada. Nas duas vezes, a placa voltou a se conectar sozinha, sem reinício. Na segunda, acompanhada pela saída serial, a placa ficou cerca de 1 minuto sem rede, voltou à rede antes do computador e passou a tentar a conexão com o intermediário a cada 5~s, refazendo-a poucos segundos depois de o computador, em que roda o intermediário, voltar à rede.
 
-O comportamento do protocolo sem o intermediário foi observado em uma falha real, na primeira tentativa de teste no pivô 93650. O celular foi religado e atribuiu ao computador um endereço diferente do gravado no firmware, e a placa não encontrou o intermediário. O protocolo detectou a falha: sem a confirmação, o programa de envio esgotou as tentativas e registrou as repetições como não confirmadas, e nenhuma rega foi executada. Com o novo endereço gravado na placa, o teste foi refeito e concluído. A falha mostra que o endereço gravado no firmware é o ponto frágil da configuração; em uso contínuo, o computador precisaria de um endereço fixo na rede, ou o intermediário precisaria ser localizado pelo nome.
+O comportamento do protocolo sem o intermediário foi observado em uma falha real, na primeira tentativa de teste no pivô 93650. O celular foi religado e atribuiu ao computador um endereço diferente do gravado no \textit{firmware}, e a placa não encontrou o intermediário. O protocolo detectou a falha: sem a confirmação, o programa de envio esgotou as tentativas e registrou as repetições como não confirmadas, e nenhuma rega foi executada. Com o novo endereço gravado na placa, o teste foi refeito e concluído. A falha mostra que o endereço gravado no \textit{firmware} é o ponto frágil da configuração; em uso contínuo, o computador precisaria de um endereço fixo na rede, ou o intermediário precisaria ser localizado pelo nome.
+
+\section{Limitações da solução}
+\label{sec:res_limitacoes}
+
+A solução estima a demanda hídrica por sensoriamento remoto, enquanto sistemas de irrigação automática como os de \citeonline{gutierrez2014wsn} e \citeonline{kamienski2019swamp} a obtêm de sensores de umidade do solo instalados na lavoura. O sensoriamento remoto cobre grandes áreas e, em geral, é mais econômico que as medições pontuais, já que, com dados gratuitos, o mesmo processamento pode ser aplicado a qualquer pivô do levantamento da ANA e da Embrapa, sem equipamentos no campo. Em contrapartida, a demanda é estimada, e não medida. O balanço hídrico depende das propriedades do solo, pouco conhecidas em grandes áreas, e da chuva. Neste trabalho, a textura do solo vem do SoilGrids, e não de análises do solo do pivô, e a chuva vem do ERA5-Land, com células de cerca de 9~km, bem maiores que um pivô. Os sensores instalados na lavoura, por sua vez, medem diretamente a umidade do solo e acompanham cada chuva ou rega, mas representam apenas os pontos em que estão e exigem equipamentos instalados e mantidos em cada área. As duas abordagens podem se complementar, como recomendam \citeonline{barker2018vri}, com medições de umidade do solo junto à prescrição obtida por satélite.
+
+Em relação aos serviços de recomendação por satélite, como os descritos por \citeonline{vuolo2015advisory}, em que a decisão e a operação da irrigação ficam com o produtor, a solução leva a prescrição até o sistema embarcado e registra a execução de cada rega. Por outro lado, neste trabalho, a execução das regas foi avaliada apenas em bancada e a estimativa foi comparada com outro modelo, o geeSEBAL, e não com medições de campo.
+
+As nuvens são outra limitação das imagens ópticas obtidas dos satélites, porque reduzem o número de passagens aproveitáveis. Nos ciclos estudados, o maior intervalo entre passagens limpas do Sentinel-2 foi de 10 a 20 dias. Durante um período nublado longo, de uma semana ou mais, o cálculo não é interrompido. A ETo vem do ERA5-Land, que não depende das imagens, e o NDVI dos dias sem passagem limpa é interpolado em linha reta entre a última passagem antes das nuvens e a primeira depois delas. Assim, o Kc e o balanço hídrico continuam a ser obtidos, mas com menos exatidão, uma vez que a reta não acompanha as variações da vegetação dentro da lacuna. Essa interpolação só foi possível porque as safras estudadas já tinham terminado. Assim, todas as imagens do ciclo estavam disponíveis, inclusive a primeira passagem limpa depois de cada período nublado. Em uma operação em tempo real, a rega de cada dia seria calculada sem as imagens dos dias seguintes, e, durante um período nublado, ainda não haveria essa passagem posterior para completar a interpolação. O NDVI seria, então, mantido no valor da última passagem limpa até a chegada de uma nova imagem sem nuvens, e o Kc, calculado a partir do NDVI, também ficaria constante nesse intervalo, mesmo que a cobertura do solo pela cultura mudasse. Em regiões e épocas com nuvens frequentes, combinar imagens de mais de um satélite pode ser um método para se ter passagens limpas com maior frequência.
 
 
 % ---
@@ -1510,17 +1880,21 @@ O comportamento do protocolo sem o intermediário foi observado em uma falha rea
 \chapter{Conclusão}
 \label{cap_conclusao}
 
-Este trabalho apresentou um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que executa a aplicação dessa lâmina por meio de um sistema embarcado. A estimativa combina o Kc obtido do NDVI do Sentinel-2, a ETo calculada com os dados do ERA5-Land e o balanço hídrico da zona radicular da FAO-56. A prescrição de cada rega é enviada por MQTT a um microcontrolador ESP8266, que controla o volume aplicado.
+Este trabalho apresentou um sistema de agricultura de precisão que estima a lâmina de irrigação de pivôs centrais apenas com dados orbitais e de reanálise climática gratuitos e que envia essa lâmina a um sistema embarcado. A estimativa combina o Kc obtido do NDVI do Sentinel-2, a ETo calculada com os dados do ERA5-Land e o balanço hídrico da zona radicular da FAO-56. A prescrição de cada rega é enviada por MQTT a um microcontrolador ESP8266, que controla o volume aplicado em um ambiente simulado, uma bancada em escala com vazão emulada e LEDs indicando o andamento da rega simulada.
 
-O sistema de estimativa foi avaliado em três pivôs com milho, na Bahia, em Goiás e em Minas Gerais. Os ciclos detectados nas séries de NDVI tiveram duração compatível com a da cultura, e as regas calculadas responderam ao solo e à chuva de cada pivô: o solo argiloso, com mais água disponível, levou a regas maiores e menos frequentes, e o ciclo quase sem chuva exigiu o maior número de regas. Para avaliar a estimativa sem medições de campo, o geeSEBAL foi adaptado à coleção 2 do Landsat, e a ETa resultante foi comparada com a ETc. A ETc ficou acima da ETa nos três pivôs, com viés de cerca de 9\% a 29\% nas datas das passagens, concentrado no estágio intermediário.
+O sistema de estimativa foi avaliado com dados de safras passadas de três pivôs com milho, na Bahia, em Goiás e em Minas Gerais. Os ciclos detectados nas séries de NDVI tiveram duração compatível com a da cultura e as regas calculadas responderam ao solo e à chuva de cada pivô. O solo argiloso, com mais água disponível, levou a regas maiores e menos frequentes e o ciclo quase sem chuva exigiu o maior número de regas. Para avaliar a estimativa sem medições de campo, o geeSEBAL foi adaptado à coleção 2 do Landsat e a ETa resultante foi comparada com a ETc. A ETc ficou acima da ETa nos três pivôs, com viés de cerca de 9\% a 29\% nas datas das passagens, concentrado no estágio intermediário.
 
-O sistema IoT foi avaliado em uma bancada em escala, que executou uma rega calculada para cada um dos três pivôs, em três repetições, e a bateria, refeita dias depois, teve os mesmos resultados. Todas as prescrições foram confirmadas na primeira tentativa e concluídas, a lâmina chegou à placa sem alteração, e o volume aplicado superou o prescrito em no máximo cerca de 0,02\%, diferença atribuída à discretização do controle. A confirmação chegou em menos de 0,2~s, e a placa voltou a se conectar sozinha depois das quedas da rede. Com isso, a cadeia completa da irrigação de precisão funcionou, da imagem de satélite à água aplicada na bancada.
+O sistema IoT foi avaliado por simulação na bancada em escala, que executou uma rega calculada para cada um dos três pivôs, em três repetições, e a bateria de testes, refeita dias depois, teve os mesmos resultados. Todas as prescrições foram confirmadas na primeira tentativa e concluídas, a lâmina chegou à placa sem alteração e o volume aplicado, calculado pela vazão emulada, superou o prescrito em no máximo cerca de 0,02\%, diferença atribuída à discretização do controle. A confirmação chegou em menos de 0,2~s e a placa voltou a se conectar sozinha depois das quedas da rede. Com isso, a cadeia da irrigação de precisão funcionou em ambiente simulado, da imagem de satélite ao comando da rega na bancada.
 
-O principal benefício do trabalho é estimar a demanda de água sem sensores na lavoura. Os dados usados são gratuitos e podem ser obtidos para qualquer pivô do levantamento da ANA e da Embrapa, sem instalação, calibração ou manutenção de equipamentos, o que permite também estudar safras passadas. A comparação com a ETa do geeSEBAL, obtida por um princípio físico diferente, permite verificar a estimativa antes que ela chegue ao campo. Essa verificação é importante porque a lâmina calculada é executada sem ajuste e uma superestimativa da demanda se converte em água aplicada a mais. O sistema IoT, por sua vez, mostra que a prescrição pode ser executada com controle preciso do volume e com o registro de cada etapa da comunicação.
+O principal benefício do trabalho é estimar a demanda de água sem sensores na lavoura. Os dados usados são gratuitos e podem ser obtidos para qualquer pivô do levantamento da ANA e da Embrapa, sem instalação, calibração ou manutenção de equipamentos, o que permite também estudar safras passadas. A comparação com a ETa do geeSEBAL, obtida por um princípio físico diferente, permite verificar a estimativa antes que ela chegue ao campo. Essa verificação é importante porque a lâmina calculada é executada sem ajuste e uma superestimativa da demanda se converte em água aplicada a mais. O sistema IoT, por sua vez, mostra em bancada que a prescrição calculada pode chegar à placa e ser executada com controle do volume, com o registro de cada etapa da comunicação.
 
-No entanto, o trabalho tem limitações. A cultura é adotada como premissa, conferida apenas pela duração do ciclo, e não há medições de campo nem registros das irrigações feitas pelos produtores. Por isso, não é possível separar a diferença entre a ETc e a ETa em erros da estimativa, erros do geeSEBAL e efeitos do manejo real da lavoura. Além disso, as nuvens reduzem as passagens disponíveis, e o $K_{c,ini}$ fixo não acompanha a evaporação do solo molhado no início do ciclo. Já no sistema IoT, a vazão é emulada e constante. Assim, o controle por volume acumulado não foi testado com as variações de vazão de um sistema real nem com o erro de um sensor, e o erro de volume medido reflete apenas a discretização do controle. Cada pivô foi testado com uma única rega, em duas baterias de três repetições, o que verifica a execução de uma prescrição, mas não a operação ao longo de uma safra, com várias regas em dias diferentes e a placa ligada por longos períodos. Os testes usaram a rede Wi-Fi de um celular, com a placa e o computador lado a lado, condição diferente da de um pivô no campo, em que as distâncias chegam a centenas de metros e o sinal pode ser mais fraco ou sofrer interferência. Por fim, o endereço do intermediário gravado no firmware mostrou-se o ponto frágil da configuração: quando o computador recebeu outro endereço na rede, a placa deixou de encontrar o intermediário e precisou ser gravada de novo.
+No entanto, o trabalho tem limitações. A cultura é adotada como premissa, conferida apenas pela duração do ciclo, e não há medições de campo nem registros das irrigações feitas pelos produtores. Por isso, não é possível separar a diferença entre a ETc e a ETa em erros da estimativa, erros do geeSEBAL e efeitos do manejo real da lavoura. Além disso, as nuvens reduzem as passagens disponíveis e o $K_{c,ini}$ fixo não acompanha a evaporação do solo molhado no início do ciclo. Já no sistema IoT, a vazão é emulada e constante, e nenhum equipamento de irrigação é acionado. Assim, o controle por volume acumulado não foi testado com as variações de vazão de um sistema real nem com o erro de um sensor, e o erro de volume medido reflete apenas a discretização do controle. Cada pivô foi testado com uma única rega, em duas baterias de três repetições, o que verifica a execução de uma prescrição, mas não a operação ao longo de uma safra, com várias regas em dias diferentes e a placa ligada por longos períodos. Os testes usaram a rede Wi-Fi de um celular, com a placa e o computador lado a lado, condição diferente da de um pivô no campo, em que as distâncias chegam a centenas de metros e o sinal pode ser mais fraco ou sofrer interferência. Por fim, o endereço do intermediário gravado no \textit{firmware} mostrou-se o ponto frágil da configuração. Quando o computador recebeu outro endereço na rede, a placa deixou de encontrar o intermediário e precisou ser gravada de novo.
 
-Como trabalhos futuros, sugere-se substituir a vazão emulada por um sensor de vazão real e acionar um atuador, como uma válvula; identificar a cultura pelas próprias imagens de satélite; ajustar o $K_{c,ini}$ pela frequência com que a superfície é molhada; validar a estimativa com medições de campo, como a umidade do solo, e com os registros de irrigação dos produtores; e fixar o endereço do computador na rede ou localizar o intermediário pelo nome. Assim, o sistema poderia ser avaliado com a vazão real de um sistema de irrigação e passar a controlar a própria aplicação da água, e não apenas indicá-la; ser aplicado a qualquer pivô sem depender de informação do produtor sobre a cultura; estimar melhor a demanda no início do ciclo, em que a ETa superou a ETc; ter a sua exatidão quantificada, com as fontes de erro separadas; e operar continuamente, sem que uma mudança na rede exija gravar de novo a placa.
+Como trabalhos futuros, sugerem-se melhorias nos dois sistemas. No sistema de estimativa, a cultura de cada pivô foi adotada como premissa, o que depende de informação do produtor. A sua identificação pelas próprias imagens de satélite permitiria aplicar o sistema a qualquer pivô. Por outro lado, o $K_{c,ini}$ fixo não acompanhou a evaporação do solo molhado no início do ciclo, em que a ETa superou a ETc. O seu ajuste pela frequência com que a superfície é molhada poderia melhorar a estimativa da demanda nessa fase. Além disso, sem medições de campo, as fontes de erro da diferença entre a ETc e a ETa não podem ser separadas. A validação com medições, como a umidade do solo, e com os registros de irrigação dos produtores permitiria separá-las e quantificar uma estimativa mais precisa.
+
+Quanto ao sistema IoT, a vazão foi emulada e nenhum equipamento de irrigação foi acionado, de modo que a placa apenas indicou a aplicação da água. Um sensor de vazão real e um atuador, como uma válvula, permitiriam avaliar diretamente o controle com a vazão de um sistema de irrigação e fariam a placa controlar a própria aplicação. Adicionalmente, a chave e o volume já aplicado da rega em execução ficam apenas armazenados na memória volátil da placa e se perdem em um reinício do sistema. Guardá-los em uma memória não volátil permitiria retomar uma rega interrompida, sem aplicar água a mais.
+
+Já em relação à comunicação, o endereço do intermediário gravado no \textit{firmware} exige gravar a placa de novo quando o computador muda de endereço na rede. Isso poderia ser evitado fixando esse endereço ou localizando o intermediário pelo nome. O intermediário também aceita conexões sem autenticação e qualquer dispositivo na mesma rede pode ler ou enviar prescrições. A autenticação dos clientes, com permissões de acesso por tópico, impediria acessos indevidos. Por fim, as mensagens publicadas pela placa não usam a confirmação de entrega do MQTT e dependem apenas da retransmissão feita pelo programa de envio. O uso dessa confirmação também nessas mensagens permitiria manter a troca de mensagens mesmo com perdas na rede.
 
 
 \bookmarksetup{startatroot}% 
